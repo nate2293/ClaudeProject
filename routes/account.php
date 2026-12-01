@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\ContactPreferencesController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Account\SocialAccountsController;
@@ -17,6 +18,12 @@ Route::middleware('auth')->prefix('account')->group(function () {
 
     Route::get('orders', [OrderController::class, 'index'])->name('account.orders');
     Route::get('orders/{reference}', [OrderController::class, 'show'])->name('account.orders.show');
+
+    Route::get('addresses', [AddressController::class, 'index'])->name('account.addresses');
+    Route::post('addresses', [AddressController::class, 'store'])->name('account.addresses.store');
+    Route::put('addresses/{address}', [AddressController::class, 'update'])->name('account.addresses.update');
+    Route::post('addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('account.addresses.default');
+    Route::delete('addresses/{address}', [AddressController::class, 'destroy'])->name('account.addresses.destroy');
 
     Route::get('details', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('details', [ProfileController::class, 'update'])->name('profile.update');

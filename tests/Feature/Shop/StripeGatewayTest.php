@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Models\Order;
+use App\Models\User;
 use App\Payments\CheckoutStatus;
 use App\Payments\PaymentException;
 use App\Payments\Stripe\StripeGateway;
@@ -70,6 +71,42 @@ class StripeGatewayTest extends TestCase
         $this->assertSame('true', $params['allow_promotion_codes']); // Stripe's client form-encodes booleans
         // The payment page (and so the stock reservation) expires just over 30 minutes from now.
         $this->assertEqualsWithDelta(now()->addMinutes(31)->getTimestamp(), $params['expires_at'], 5);
+    }
+
+    public function test_a_saved_default_address_is_prefilled_through_a_stripe_customer()
+    {
+        $user = User::factory()->create(['email' => 'jane@example.com']);
+        $user->addresses()->create(['name' => 'Jane Doe', 'line1' => '1 High Street', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'is_default' => true]);
+        $order = Order::create(['user_id' => $user->id, 'email' => $user->email, 'currency' => 'gbp', 'subtotal' => 3000, 'shipping' => 495, 'total' => 3495]);
+
+        $this->http->thenRespondWith(['id' => 'cus_123', 'object' => 'customer'])
+            ->respondWith(['id' => 'cs_test_1', 'object' => 'checkout.session', 'url' => 'https://checkout.stripe.com/c/cs_test_1']);
+
+        $this->gateway->createCheckout($order->load('items'));
+
+        [$customer, $session] = $this->http->requests;
+        $this->assertStringEndsWith('/v1/customers', $customer['url']);
+        $this->assertSame('Jane Doe', $customer['params']['shipping']['name']);
+        $this->assertSame('LS1 1AA', $customer['params']['shipping']['address']['postal_code']);
+        $this->assertSame('cus_123', $session['params']['customer']);
+        $this->assertSame(['shipping' => 'auto', 'name' => 'auto'], $session['params']['customer_update']);
+        $this->assertArrayNotHasKey('customer_email', $session['params']);
+        $this->assertSame('cus_123', $user->refresh()->stripe_customer_id);
+    }
+
+    public function test_checkout_still_works_if_stripe_refuses_the_customer()
+    {
+        $user = User::factory()->create();
+        $user->addresses()->create(['name' => 'Jane', 'line1' => '1 High St', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'is_default' => true]);
+        $order = Order::create(['user_id' => $user->id, 'email' => $user->email, 'currency' => 'gbp', 'subtotal' => 3000, 'shipping' => 495, 'total' => 3495]);
+
+        $this->http->thenRespondWith(['error' => ['type' => 'invalid_request_error', 'message' => 'Nope']], 400)
+            ->respondWith(['id' => 'cs_test_1', 'object' => 'checkout.session', 'url' => 'https://checkout.stripe.com/c/cs_test_1']);
+
+        $session = $this->gateway->createCheckout($order->load('items'));
+
+        $this->assertSame('cs_test_1', $session->id);
+        $this->assertSame($user->email, $this->http->requests[1]['params']['customer_email']);
     }
 
     public function test_a_paid_session_is_mapped_with_customer_and_shipping_details()
@@ -169,15 +206,31 @@ class FakeStripeHttpClient implements ClientInterface
 
     private int $status = 200;
 
+    /** @var list<array{0: string, 1: int}> Responses to give, in order, before falling back to respondWith(). */
+    private array $queue = [];
+
     public function respondWith(array $body, int $status = 200): void
     {
         $this->body = json_encode($body);
         $this->status = $status;
     }
 
+    public function thenRespondWith(array $body, int $status = 200): self
+    {
+        $this->queue[] = [json_encode($body), $status];
+
+        return $this;
+    }
+
     public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
     {
         $this->requests[] = ['method' => $method, 'url' => $absUrl, 'headers' => $headers, 'params' => $params];
+
+        if ($this->queue !== []) {
+            [$body, $status] = array_shift($this->queue);
+
+            return [$body, $status, []];
+        }
 
         return [$this->body, $this->status, []];
     }

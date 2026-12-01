@@ -3,7 +3,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Heart, KeyRound, LifeBuoy, Link2, LogOut, Mail, Package, Palette, RotateCcw, UserRound, type LucideIcon } from 'lucide-react';
+import { Heart, KeyRound, LifeBuoy, Link2, LogOut, Mail, MapPin, Package, Palette, RotateCcw, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 interface Item {
@@ -23,6 +23,7 @@ const groups = (): Item[][] => [
     ],
     [
         { label: 'My details', href: route('profile.edit'), icon: UserRound },
+        { label: 'Addresses', href: route('account.addresses'), icon: MapPin },
         { label: 'Password', href: route('password.edit'), icon: KeyRound },
         { label: 'Contact preferences', href: route('account.contact'), icon: Mail },
         { label: 'Social accounts', href: route('account.social'), icon: Link2 },

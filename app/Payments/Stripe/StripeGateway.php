@@ -63,7 +63,12 @@ class StripeGateway implements PaymentGateway
             'cancel_url' => route('cart.index'),
         ];
 
-        if ($order->email) {
+        $customer = $this->customerWithSavedAddress($order);
+        if ($customer) {
+            // Stripe pre-fills the payment page from the customer, saved address included.
+            $params['customer'] = $customer;
+            $params['customer_update'] = ['shipping' => 'auto', 'name' => 'auto'];
+        } elseif ($order->email) {
             $params['customer_email'] = $order->email;
         }
 
@@ -123,6 +128,43 @@ class StripeGateway implements PaymentGateway
      * @param  callable(StripeClient): T  $callback
      * @return T
      */
+    /**
+     * The Stripe customer for a signed-in shopper with a default address, created
+     * or brought up to date with that address. Null when there's nothing to
+     * pre-fill, or if Stripe refuses (checkout then simply asks for the address).
+     */
+    private function customerWithSavedAddress(Order $order): ?string
+    {
+        $user = $order->user;
+        $address = $user?->defaultAddress();
+        if (! $user || ! $address) {
+            return null;
+        }
+
+        $details = ['email' => $user->email, 'name' => $address->name, 'shipping' => $address->toStripeShipping()];
+
+        try {
+            if ($user->stripe_customer_id) {
+                try {
+                    $this->call(fn (StripeClient $stripe) => $stripe->customers->update($user->stripe_customer_id, $details));
+
+                    return $user->stripe_customer_id;
+                } catch (PaymentException) {
+                    // E.g. the customer was deleted in Stripe: make a new one below.
+                }
+            }
+
+            $customer = $this->call(fn (StripeClient $stripe) => $stripe->customers->create([...$details, 'metadata' => ['user_id' => $user->id]]));
+            $user->forceFill(['stripe_customer_id' => $customer->id])->save();
+
+            return $customer->id;
+        } catch (PaymentException $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
     private function call(callable $callback): mixed
     {
         if ($this->stripe === null) {
