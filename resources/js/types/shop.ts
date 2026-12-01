@@ -51,6 +51,8 @@ export interface Product {
     colours: ColourOption[];
     sizes: string[];
     image: string | null;
+    /** Every photo, main one first (the product page gallery). */
+    images?: string[];
     swatch: string;
     href: string;
     category?: { name: string; slug: string; href: string };

@@ -30,7 +30,7 @@ class ImportDemoProductsTest extends TestCase
             'dummyjson.com/products/category/mens-shirts*' => Http::response(['products' => [[
                 'id' => 83, 'title' => 'Blue & Black Check Shirt', 'description' => 'A check shirt.',
                 'price' => 29.99, 'discountPercentage' => 15.35, 'stock' => 38,
-                'images' => ['https://cdn.dummyjson.com/product-images/mens-shirts/check/1.webp'],
+                'images' => ['https://cdn.dummyjson.com/product-images/mens-shirts/check/1.webp', 'https://cdn.dummyjson.com/product-images/mens-shirts/check/2.webp', 'https://cdn.dummyjson.com/product-images/mens-shirts/check/3.webp'],
             ]]]),
             'dummyjson.com/products/category/womens-bags*' => Http::response(['products' => [[
                 'id' => 120, 'title' => 'Leather Tote', 'description' => 'A tote.',
@@ -56,6 +56,10 @@ class ImportDemoProductsTest extends TestCase
         $this->assertSame(5, $shirt->stockLevels()->count());
         $this->assertSame(7, $shirt->stockLevels()->first()->on_hand); // 38 spread over 5 sizes
         Storage::disk(config('shop.media_disk'))->assertExists($shirt->image);
+        $this->assertSame(['products/demo/demo-blue-black-check-shirt-83-2.webp', 'products/demo/demo-blue-black-check-shirt-83-3.webp'], $shirt->images);
+        Storage::disk(config('shop.media_disk'))->assertExists($shirt->images[1]);
+
+        $this->get(route('products.show', $shirt))->assertInertia(fn ($page) => $page->has('product.images', 3));
         $this->assertTrue($shirt->is_featured);
 
         $tote = Product::where('slug', 'demo-leather-tote-120')->firstOrFail();

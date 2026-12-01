@@ -3,8 +3,8 @@ import { Container } from '@/components/shop/container';
 import { Breadcrumbs, type Crumb } from '@/components/shop/page-header';
 import { Price } from '@/components/shop/price';
 import { SwingTag } from '@/components/shop/product-card';
-import { ProductImage } from '@/components/shop/product-image';
 import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
+import { ProductGallery } from '@/components/shop/product/product-gallery';
 import { FeaturedProducts } from '@/components/shop/sections/featured-products';
 import { Separator } from '@/components/ui/separator';
 import ShopLayout from '@/layouts/shop-layout';
@@ -38,15 +38,13 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                 <Breadcrumbs items={breadcrumbs} />
 
                 <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
-                    <div className="bg-muted rounded-card relative aspect-[4/5] overflow-hidden">
-                        <ProductImage
-                            src={product.image}
-                            alt={`${product.name} in ${selectedColour?.name ?? 'its default colour'}`}
-                            swatch={selectedColour?.hex ?? product.swatch}
-                            className="transition-colors duration-300 motion-reduce:transition-none"
-                        />
+                    <ProductGallery
+                        images={product.images?.length ? product.images : product.image ? [product.image] : []}
+                        alt={`${product.name} in ${selectedColour?.name ?? 'its default colour'}`}
+                        swatch={selectedColour?.hex ?? product.swatch}
+                    >
                         {product.badge && <SwingTag badge={product.badge} className="top-5 left-5 text-sm" />}
-                    </div>
+                    </ProductGallery>
 
                     <div className="lg:sticky lg:top-24 lg:self-start">
                         <h1 className="font-display text-3xl leading-tight sm:text-[2.625rem]">{product.name}</h1>

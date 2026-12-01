@@ -27,6 +27,8 @@ class ProductResource extends JsonResource
             'colours' => $this->colours,
             'sizes' => $this->sizes,
             'image' => Media::url($this->image),
+            // Every photo, main one first, for the product page gallery.
+            'images' => collect([$this->image, ...($this->images ?? [])])->filter()->map(fn (string $path) => Media::url($path))->values(),
             'swatch' => $this->swatch,
             // Listings: whether anything can be bought (see Product::scopeWithStockStatus).
             'inStock' => $this->when(isset($this->in_stock), fn () => (bool) $this->in_stock),

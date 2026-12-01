@@ -25,7 +25,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'type', 'description', 'materials', 'price', 'compare_at_price',
-        'badge', 'colours', 'sizes', 'image', 'swatch', 'is_featured', 'is_active',
+        'badge', 'colours', 'sizes', 'image', 'images', 'swatch', 'is_featured', 'is_active',
     ];
 
     protected function casts(): array
@@ -36,6 +36,7 @@ class Product extends Model
             'badge' => ProductBadge::class,
             'colours' => 'array',
             'sizes' => 'array',
+            'images' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
         ];

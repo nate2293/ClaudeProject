@@ -43,6 +43,9 @@ class ImportDemoProducts extends Command
 
     private const API = 'https://dummyjson.com';
 
+    /** Extra gallery photos kept per product, after the main one. */
+    private const EXTRA_PHOTOS = 3;
+
     public function handle(DemoMedia $media, OpenversePhotoFinder $finder): int
     {
         if (! $this->confirmedOutsideProduction()) {
@@ -151,9 +154,27 @@ class ImportDemoProducts extends Command
         $product = Product::updateOrCreate(['slug' => $slug], [
             ...Mapper::attributes($item, $category->id, $type, $sizes),
             'image' => $media->download($photoUrl, $slug, DemoMedia::DUMMYJSON_CDN),
+            'images' => $this->downloadExtraPhotos($item, $slug, $media),
         ]);
 
         $this->replaceStock($product, $sizes, Mapper::stockPerSize((int) ($item['stock'] ?? 0), count($sizes)));
+    }
+
+    /**
+     * DummyJSON's other photos of the product (up to three), for the gallery.
+     *
+     * @param  array<string, mixed>  $item
+     * @return list<string>
+     */
+    private function downloadExtraPhotos(array $item, string $slug, DemoMedia $media): array
+    {
+        $urls = array_slice(array_values($item['images'] ?? []), 1, self::EXTRA_PHOTOS);
+
+        return array_values(array_filter(array_map(
+            fn (string $url, int $index) => $media->download($url, $slug.'-'.($index + 2), DemoMedia::DUMMYJSON_CDN),
+            $urls,
+            array_keys($urls),
+        )));
     }
 
     /** @param  list<string>  $sizes */
@@ -220,7 +241,7 @@ class ImportDemoProducts extends Command
         $products = $this->demoProducts()->get();
 
         foreach ($products as $product) {
-            $media->delete($product->image);
+            collect([$product->image, ...($product->images ?? [])])->each(fn (?string $path) => $media->delete($path));
             // Order lines keep the product's name; their link to it is cleared.
             $product->delete();
         }
