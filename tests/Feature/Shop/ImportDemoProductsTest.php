@@ -20,7 +20,13 @@ class ImportDemoProductsTest extends TestCase
 
         Storage::fake(config('shop.media_disk'));
 
+        Http::preventStrayRequests();
         Http::fake([
+            'api.openverse.org/*' => Http::response(['results' => [[
+                'title' => 'Wool scarf', 'url' => 'https://live.staticflickr.com/1/scarf.jpg', 'license' => 'by', 'license_version' => '2.0',
+                'creator' => 'A. Photographer', 'foreign_landing_url' => 'https://www.flickr.com/photos/x/1',
+            ]]]),
+            'live.staticflickr.com/*' => Http::response('fake-photo-bytes', 200, ['Content-Type' => 'image/jpeg']),
             'dummyjson.com/products/category/mens-shirts*' => Http::response(['products' => [[
                 'id' => 83, 'title' => 'Blue & Black Check Shirt', 'description' => 'A check shirt.',
                 'price' => 29.99, 'discountPercentage' => 15.35, 'stock' => 38,
@@ -78,5 +84,24 @@ class ImportDemoProductsTest extends TestCase
         $this->assertSame(0, Product::where('slug', 'like', 'demo-%')->count());
         Storage::disk(config('shop.media_disk'))->assertMissing($image);
         $this->assertTrue($real->refresh()->is_featured, 'Real products keep their place on the home page.');
+    }
+
+    public function test_products_without_a_photo_get_an_openly_licensed_one_with_credits()
+    {
+        $scarf = Product::factory()->for(Category::factory())->create(['slug' => 'cashmere-scarf', 'name' => 'Cashmere Scarf', 'image' => null]);
+        $disk = Storage::disk(config('shop.media_disk'));
+
+        $this->artisan('shop:import-demo', ['--photos-only' => true])->expectsOutputToContain('Added Openverse photos to 1 of 1')->assertSuccessful();
+
+        $this->assertSame('products/demo/photo-cashmere-scarf.jpg', $scarf->refresh()->image);
+        $disk->assertExists($scarf->image);
+        $credits = json_decode($disk->get('products/demo/CREDITS.json'), true);
+        $this->assertSame(['product' => 'Cashmere Scarf', 'title' => 'Wool scarf', 'creator' => 'A. Photographer', 'licence' => 'BY 2.0', 'source' => 'https://www.flickr.com/photos/x/1', 'url' => 'https://live.staticflickr.com/1/scarf.jpg'], $credits['cashmere-scarf']);
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'api.openverse.org') && $request['q'] === 'Cashmere Scarf');
+
+        // --remove puts the real product back to its cloth placeholder.
+        $this->artisan('shop:import-demo', ['--remove' => true])->expectsOutputToContain('Removed 1 sourced photos')->assertSuccessful();
+        $this->assertNull($scarf->refresh()->image);
+        $disk->assertMissing('products/demo/photo-cashmere-scarf.jpg');
     }
 }

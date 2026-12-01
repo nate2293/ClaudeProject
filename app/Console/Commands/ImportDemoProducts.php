@@ -14,22 +14,60 @@ use Illuminate\Support\Str;
 
 /**
  * Fills the shop with sample clothing from DummyJSON (https://dummyjson.com), a
- * free fake-data API, for testing with real-looking photos. These products are
- * not real and their photos aren't licensed for a live shop: use this on test
- * and local environments only.
+ * free fake-data API, for testing with real-looking photos. Products that still
+ * have no photo (DummyJSON has no scarves, knitwear and so on) get an openly
+ * licensed one from Openverse (https://openverse.org), with credits saved to
+ * products/demo/CREDITS.json. None of this is for a live shop: test and local
+ * environments only.
  *
- * Demo products are marked by a "demo-" slug prefix so they can be removed again.
+ * Demo products are marked by a "demo-" slug prefix and sourced photos by a
+ * "products/demo/photo-" path, so both can be removed again.
  */
 class ImportDemoProducts extends Command
 {
     protected $signature = 'shop:import-demo
         {--fresh : Remove previously imported demo products first}
         {--remove : Only remove demo products, then stop}
-        {--feature=6 : How many demo products to feature on the home page (0 for none)}';
+        {--feature=6 : How many demo products to feature on the home page (0 for none)}
+        {--photos-only : Only add Openverse photos to products that have none}
+        {--no-photos : Skip the Openverse photo step}
+        {--refresh-photos : Replace the photos sourced earlier (use with --photos-only)}';
 
     protected $description = 'Import sample clothing from the DummyJSON test API (testing only)';
 
     private const API = 'https://dummyjson.com';
+
+    private const OPENVERSE = 'https://api.openverse.org/v1/images/';
+
+    /** Where sourced photos for products without one are kept. */
+    private const PHOTO_PREFIX = 'products/demo/photo-';
+
+    private const CREDITS = 'products/demo/CREDITS.json';
+
+    /** Titles that mean a photo is off-topic or unsuitable for a shop. */
+    private const UNSUITABLE = '/\b(contest|wet|funeral|sexy|nude|naked|bikini|lingerie|underwear|costume|cosplay|fetish|llama|animal|dog|cat|horse|astronaut|nasa|football|soccer|united|team|uniform|army|military|police|war|protest|museum|illustration|drawing|painting|engraving|poster|logo|cartoon)\b/i';
+
+    /** Garment words (and synonyms) a photo's title must contain, by a product's last name word or type. */
+    private const GARMENT_SYNONYMS = [
+        'jumper' => ['jumper', 'sweater', 'pullover', 'knit'], 'neck' => ['jumper', 'sweater', 'pullover', 'knit'],
+        'knitwear' => ['jumper', 'sweater', 'cardigan', 'knit'], 'cardigan' => ['cardigan'],
+        'skirt' => ['skirt'], 'skirts' => ['skirt'], 'overcoat' => ['coat', 'overcoat'], 'coat' => ['coat'],
+        'jacket' => ['jacket'], 'outerwear' => ['coat', 'jacket'], 'shirt' => ['shirt'], 'overshirt' => ['shirt', 'overshirt', 'flannel'],
+        'shirts' => ['shirt'], 'trousers' => ['trousers', 'pants'], 'chinos' => ['chinos', 'chino', 'trousers', 'pants'],
+        'tee' => ['t-shirt', 'tshirt', 'tee'], 'essentials' => ['t-shirt', 'tshirt', 'tee'], 'jeans' => ['jeans', 'denim'],
+        'denim' => ['jeans', 'denim'], 'scarf' => ['scarf'], 'scarves' => ['scarf'], 'beanie' => ['beanie', 'hat'],
+        'hats' => ['beanie', 'hat'], 'gloves' => ['gloves', 'mittens'], 'holder' => ['card holder', 'wallet', 'cardholder'],
+        'leather goods' => ['wallet', 'card holder', 'belt'], 'bag' => ['bag', 'tote'], 'tote' => ['tote', 'bag'], 'bags' => ['bag', 'tote'],
+        'belt' => ['belt'],
+    ];
+
+    /** Search words per product type, when the product's own name finds nothing. */
+    private const TYPE_SEARCH = [
+        'Bags' => 'handbag', 'Denim' => 'jeans', 'Dresses' => 'dress', 'Essentials' => 't-shirt',
+        'Gloves' => 'wool gloves', 'Hats' => 'beanie hat', 'Jewellery' => 'necklace', 'Knitwear' => 'knit jumper',
+        'Leather Goods' => 'leather wallet', 'Outerwear' => 'coat', 'Scarves' => 'scarf', 'Shirts' => 'shirt',
+        'Shoes' => 'shoes', 'Skirts' => 'skirt', 'Sunglasses' => 'sunglasses', 'Tops' => 'blouse', 'Trousers' => 'trousers',
+    ];
 
     public const SLUG_PREFIX = 'demo-';
 
@@ -70,8 +108,20 @@ class ImportDemoProducts extends Command
             ProductController::forgetRelatedCaches();
 
             if ($this->option('remove')) {
+                $this->info('Removed '.$this->removeSourcedPhotos().' sourced photos.');
+
                 return self::SUCCESS;
             }
+        }
+
+        if ($this->option('photos-only')) {
+            if ($this->option('refresh-photos')) {
+                $this->info('Cleared '.$this->removeSourcedPhotos().' sourced photos.');
+            }
+            $this->fillMissingPhotos();
+            ProductController::forgetRelatedCaches();
+
+            return self::SUCCESS;
         }
 
         $imported = 0;
@@ -96,6 +146,10 @@ class ImportDemoProducts extends Command
             }
 
             $this->line(sprintf('  %-18s %d products', $source, count($items)));
+        }
+
+        if (! $this->option('no-photos')) {
+            $this->fillMissingPhotos();
         }
 
         $this->featureDemoProducts((int) $this->option('feature'));
@@ -167,10 +221,13 @@ class ImportDemoProducts extends Command
         return [Str::ucfirst($name), $found[1]];
     }
 
-    /** Save the photo on the media disk (the site's CSP only allows its own images). */
-    private function downloadImage(?string $url, string $slug): ?string
+    /**
+     * Save a photo on the media disk (the site's CSP only allows its own images).
+     * DummyJSON photos must come from its CDN; sourced photos from any HTTPS host.
+     */
+    private function downloadImage(?string $url, string $slug, string $prefix = 'products/demo/', bool $dummyJsonOnly = true): ?string
     {
-        if (! $url || ! str_starts_with($url, 'https://cdn.dummyjson.com/')) {
+        if (! $url || ! str_starts_with($url, 'https://') || ($dummyJsonOnly && ! str_starts_with($url, 'https://cdn.dummyjson.com/'))) {
             return null;
         }
 
@@ -190,7 +247,7 @@ class ImportDemoProducts extends Command
             str_contains($type, 'png') => 'png',
             default => 'jpg',
         };
-        $path = "products/demo/{$slug}.{$extension}";
+        $path = "{$prefix}{$slug}.{$extension}";
         Storage::disk(config('shop.media_disk'))->put($path, $response->body(), 'public');
 
         return $path;
@@ -209,6 +266,145 @@ class ImportDemoProducts extends Command
         // The home page shows the newest featured products first, so these lead the
         // gallery without un-featuring the real catalogue (which returns on --remove).
         Product::query()->whereKey($picks->pluck('id'))->update(['is_featured' => true]);
+    }
+
+    /**
+     * Give every active product without a photo an openly licensed one from
+     * Openverse: searched by name, then by type; portrait photos preferred.
+     */
+    private function fillMissingPhotos(): void
+    {
+        $products = Product::active()->whereNull('image')->orderBy('id')->get();
+        if ($products->isEmpty()) {
+            return;
+        }
+
+        $disk = Storage::disk(config('shop.media_disk'));
+        $credits = $disk->exists(self::CREDITS) ? (json_decode($disk->get(self::CREDITS), true) ?: []) : [];
+        $found = 0;
+
+        // Photos already in use, so no two products share one.
+        $used = collect($credits)->pluck('url')->filter()->flip()->map(fn () => true)->all();
+
+        foreach ($products as $product) {
+            foreach ($this->photoCandidates($product, $used) as $result) {
+                $path = $this->downloadImage($result['url'] ?? null, $product->slug, self::PHOTO_PREFIX, dummyJsonOnly: false);
+                if ($path) {
+                    $product->update(['image' => $path]);
+                    $credits[$product->slug] = [
+                        'product' => $product->name,
+                        'title' => $result['title'] ?? null,
+                        'creator' => $result['creator'] ?? null,
+                        'licence' => trim(strtoupper((string) ($result['license'] ?? '')).' '.($result['license_version'] ?? '')),
+                        'source' => $result['foreign_landing_url'] ?? null,
+                        'url' => $result['url'],
+                    ];
+                    $used[$result['url']] = true;
+                    $found++;
+
+                    break;
+                }
+            }
+        }
+
+        $disk->put(self::CREDITS, json_encode($credits, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 'public');
+        $this->info("Added Openverse photos to {$found} of {$products->count()} products without one (credits in ".self::CREDITS.').');
+    }
+
+    /**
+     * Openverse results worth trying for a product, best first. Results are
+     * scored on their titles: they must name the garment (or a synonym), gain
+     * for each word shared with the product name, and anything off-topic or
+     * unsuitable is dropped. Photos already used for another product are skipped.
+     *
+     * @param  array<string, true>  $used  Photo URLs already taken.
+     * @return list<array<string, mixed>>
+     */
+    private function photoCandidates(Product $product, array $used = []): array
+    {
+        $nouns = $this->garmentNouns($product);
+        $nameWords = collect(preg_split('/[^a-z]+/', Str::lower($product->name)))->filter(fn ($w) => strlen($w) > 2)->values();
+
+        // From most to least specific: the full name, its last two words ("Field Jacket"), then the garment.
+        $words = preg_split('/\s+/', trim($product->name));
+        $searches = array_values(array_unique(array_filter([
+            $product->name,
+            count($words) > 2 ? implode(' ', array_slice($words, -2)) : null,
+            $nouns[0].' clothing',
+            self::TYPE_SEARCH[$product->type] ?? null,
+            $nouns[0],
+        ])));
+
+        $scored = collect();
+        foreach ($searches as $query) {
+            foreach ($this->openverseSearch($query) as $result) {
+                $title = Str::lower((string) ($result['title'] ?? ''));
+                $url = (string) ($result['url'] ?? '');
+
+                if ($url === '' || isset($used[$url]) || preg_match(self::UNSUITABLE, $title)) {
+                    continue;
+                }
+                if (! collect($nouns)->contains(fn ($noun) => str_contains($title, $noun))) {
+                    continue;
+                }
+
+                $score = $nameWords->filter(fn ($w) => str_contains($title, $w))->count()
+                    + (($result['height'] ?? 0) >= ($result['width'] ?? 1) ? 1 : 0); // portrait suits the cards
+                $scored->push(['score' => $score, 'result' => $result]);
+            }
+
+            if ($scored->isNotEmpty()) {
+                break;
+            }
+        }
+
+        return $scored->sortByDesc('score')->pluck('result')->unique('url')->values()->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function openverseSearch(string $query): array
+    {
+        try {
+            return Http::timeout(20)->retry(2, 1000)
+                ->withUserAgent('LoomLaneDemoImporter/1.0')
+                ->get(self::OPENVERSE, [
+                    'q' => $query,
+                    'page_size' => 20,
+                    'license_type' => 'commercial',
+                    'mature' => 'false',
+                ])->throw()->json('results', []);
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Words a photo's title must contain to show this garment, from the last
+     * word of its name ("Wool Car Coat" -> coat) and its type.
+     *
+     * @return list<string>
+     */
+    private function garmentNouns(Product $product): array
+    {
+        $last = Str::lower(Str::afterLast(trim($product->name), ' '));
+        $nouns = self::GARMENT_SYNONYMS[$last] ?? [$last];
+
+        return array_values(array_unique([...$nouns, ...(self::GARMENT_SYNONYMS[Str::lower($product->type)] ?? [])]));
+    }
+
+    /** Take the sourced photos off the real catalogue, back to its cloth placeholders. */
+    private function removeSourcedPhotos(): int
+    {
+        $disk = Storage::disk(config('shop.media_disk'));
+        $products = Product::query()->where('image', 'like', self::PHOTO_PREFIX.'%')->get();
+
+        foreach ($products as $product) {
+            $disk->delete($product->image);
+            $product->update(['image' => null]);
+        }
+        $disk->delete(self::CREDITS);
+
+        return $products->count();
     }
 
     private function removeDemoProducts(): int
