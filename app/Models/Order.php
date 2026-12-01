@@ -26,7 +26,7 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'status', 'currency', 'subtotal', 'shipping', 'total', 'amount_paid', 'email', 'customer_name',
         'shipping_address', 'checkout_session_id', 'payment_reference', 'paid_at', 'review_reason',
-        'vat_rate', 'vat_amount',
+        'vat_rate', 'vat_amount', 'discount', 'discount_code',
     ];
 
     protected $attributes = [
@@ -34,6 +34,7 @@ class Order extends Model
         'fulfilment_status' => 'unfulfilled',
         'amount_refunded' => 0,
         'vat_amount' => 0,
+        'discount' => 0,
     ];
 
     protected function casts(): array
@@ -47,6 +48,7 @@ class Order extends Model
             'amount_refunded' => 'integer',
             'vat_rate' => 'integer',
             'vat_amount' => 'integer',
+            'discount' => 'integer',
             'fulfilment_status' => FulfilmentStatus::class,
             'shipping_address' => 'array',
             'paid_at' => 'datetime',

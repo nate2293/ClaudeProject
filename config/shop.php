@@ -60,6 +60,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Checkout
+    |--------------------------------------------------------------------------
+    |
+    | Promotion codes are created in the Stripe Dashboard (Product catalogue ->
+    | Coupons) and entered by the customer on Stripe's payment page.
+    |
+    */
+
+    'checkout' => [
+        'promotion_codes' => (bool) env('SHOP_PROMOTION_CODES', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Catalogue & cart
     |--------------------------------------------------------------------------
     */

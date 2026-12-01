@@ -29,6 +29,10 @@ class FakePaymentGateway implements PaymentGateway
     /** What the provider reports as charged; null mimics an omitted amount. */
     public ?int $amountTotal = null;
 
+    public ?int $amountDiscount = null;
+
+    public ?string $discountCode = null;
+
     public bool $failOnCreate = false;
 
     public function createCheckout(Order $order): CheckoutSession
@@ -71,6 +75,8 @@ class FakePaymentGateway implements PaymentGateway
             sessionId: $sessionId,
             status: $this->statusBySession[$sessionId] ?? $this->status,
             amountTotal: $this->amountTotal,
+            amountDiscount: $this->amountDiscount,
+            discountCode: $this->discountCode,
             email: 'customer@example.com',
             customerName: 'Jane Customer',
             shippingAddress: ['line1' => '1 Test Street', 'city' => 'London', 'postal_code' => 'E1 1AA', 'country' => 'GB'],

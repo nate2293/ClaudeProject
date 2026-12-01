@@ -61,6 +61,18 @@ class OrderEmailsTest extends TestCase
         $this->assertStringContainsString('1 Test Street', $html);
     }
 
+    public function test_the_confirmation_shows_a_promotion_code_discount()
+    {
+        $order = $this->paidOrder(unitPrice: 3000, quantity: 2);
+        $order->update(['discount' => 1000, 'discount_code' => 'WELCOME10']);
+
+        $html = (new OrderConfirmation($order))->render();
+
+        $this->assertStringContainsString('Discount (WELCOME10)', $html);
+        $this->assertStringContainsString('−£10', $html);
+        $this->assertStringContainsString('£54.95', $html); // 6495 less the discount
+    }
+
     public function test_checkout_records_the_vat_included_in_the_total()
     {
         $product = Product::factory()->create(['price' => 3000]);

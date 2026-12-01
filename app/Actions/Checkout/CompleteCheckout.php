@@ -8,6 +8,7 @@ use App\Mail\OrderConfirmation;
 use App\Models\Order;
 use App\Payments\CheckoutResult;
 use App\Payments\CheckoutStatus;
+use App\Support\Vat;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -62,16 +63,22 @@ class CompleteCheckout
 
     private function markPaid(Order $order, CheckoutResult $result): bool
     {
-        $amountPaid = $result->amountTotal ?? $order->total;
-        $mismatch = $amountPaid !== $order->total;
+        // A promotion code on the payment page lowers what's charged; VAT is then on the lower amount.
+        $discount = max(0, (int) ($result->amountDiscount ?? 0));
+        $expected = $order->total - $discount;
+        $amountPaid = $result->amountTotal ?? $expected;
+        $mismatch = $amountPaid !== $expected;
 
         $oversold = [];
         $changed = $this->settle($order, OrderStatus::unsettled(), [
             'status' => OrderStatus::Paid,
             'paid_at' => now(),
             'amount_paid' => $amountPaid,
+            'discount' => $discount,
+            'discount_code' => $discount > 0 ? $result->discountCode : null,
+            'vat_amount' => $discount > 0 ? Vat::included($expected, (int) $order->vat_rate) : $order->vat_amount,
             'review_reason' => $mismatch
-                ? "Amount paid ({$amountPaid}) differs from order total ({$order->total})."
+                ? "Amount paid ({$amountPaid}) differs from order total ({$expected})."
                 : null,
             ...$this->customerDetails($order, $result),
         ], function () use ($order, &$oversold) {

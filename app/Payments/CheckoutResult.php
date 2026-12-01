@@ -17,5 +17,8 @@ final readonly class CheckoutResult
         public ?string $paymentReference = null,
         public ?int $amountTotal = null,
         public ?int $amountShipping = null,
+        /** Taken off by a promotion code on the payment page. */
+        public ?int $amountDiscount = null,
+        public ?string $discountCode = null,
     ) {}
 }

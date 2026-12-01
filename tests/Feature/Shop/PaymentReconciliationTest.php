@@ -96,6 +96,23 @@ class PaymentReconciliationTest extends TestCase
         $this->assertNull($order->review_reason);
     }
 
+    public function test_a_promotion_code_lowers_the_charge_without_flagging_the_order()
+    {
+        $this->gateway->amountTotal = 4495;
+        $this->gateway->amountDiscount = 1000;
+        $this->gateway->discountCode = 'WELCOME10';
+        $order = $this->order(['vat_rate' => 2000, 'vat_amount' => 916]);
+
+        $this->complete($order, CheckoutStatus::Paid);
+
+        $this->assertTrue($order->isPaid());
+        $this->assertSame(4495, $order->amount_paid);
+        $this->assertSame(1000, $order->discount);
+        $this->assertSame('WELCOME10', $order->discount_code);
+        $this->assertSame(749, $order->vat_amount, 'VAT is on the discounted price: 4495 / 6.');
+        $this->assertNull($order->review_reason);
+    }
+
     public function test_a_mismatched_amount_is_recorded_as_paid_but_flagged_for_review()
     {
         Log::spy();

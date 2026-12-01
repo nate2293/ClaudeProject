@@ -34,7 +34,9 @@ class AccountOrderResource extends JsonResource
             'currency' => $this->currency,
             'subtotal' => $this->subtotal,
             'shipping' => $this->shipping,
-            'total' => $this->total,
+            // What was charged: the order total less any promotion code.
+            'total' => $this->total - $this->discount,
+            'discount' => $this->discount > 0 ? ['amount' => $this->discount, 'code' => $this->discount_code] : null,
             'vat' => $this->vat_rate ? ['rate' => Vat::label($this->vat_rate), 'amount' => $this->vat_amount] : null,
             'refunded' => $this->amount_refunded,
             'tracking' => $this->tracking_number || $this->tracking_url

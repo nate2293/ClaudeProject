@@ -69,7 +69,8 @@ export default function CartIndex({ cart }: { cart: Cart }) {
                                         </p>
                                     )}
                                     <p className="text-muted-foreground mt-3 text-center text-xs">
-                                        You’ll enter delivery and payment details on Stripe’s secure checkout.
+                                        You’ll enter delivery and payment details{shop.promotionCodes ? ', and any promotion code,' : ''} on Stripe’s
+                                        secure checkout.
                                     </p>
                                 </OrderSummary>
                             </div>

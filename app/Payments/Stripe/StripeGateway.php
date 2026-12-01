@@ -57,6 +57,8 @@ class StripeGateway implements PaymentGateway
             // The stock reservation lasts as long as the payment page. Stripe's minimum
             // is 30 minutes from creation; the extra minute absorbs clock differences.
             'expires_at' => now()->addMinutes(max(30, (int) config('shop.stock.reservation_minutes')) + 1)->getTimestamp(),
+            // Promotion codes created in the Stripe Dashboard can be entered on the payment page.
+            'allow_promotion_codes' => (bool) config('shop.checkout.promotion_codes'),
             'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('cart.index'),
         ];
@@ -75,7 +77,7 @@ class StripeGateway implements PaymentGateway
 
     public function retrieveCheckout(string $sessionId): CheckoutResult
     {
-        $session = $this->call(fn (StripeClient $stripe) => $stripe->checkout->sessions->retrieve($sessionId))->toArray();
+        $session = $this->call(fn (StripeClient $stripe) => $stripe->checkout->sessions->retrieve($sessionId, ['expand' => ['discounts.promotion_code']]))->toArray();
 
         $status = match (true) {
             $session['status'] === 'expired' => CheckoutStatus::Expired,
@@ -97,7 +99,17 @@ class StripeGateway implements PaymentGateway
             paymentReference: is_array($paymentIntent) ? $paymentIntent['id'] : $paymentIntent,
             amountTotal: $session['amount_total'] ?? null,
             amountShipping: $session['total_details']['amount_shipping'] ?? null,
+            amountDiscount: $session['total_details']['amount_discount'] ?? null,
+            discountCode: $this->discountCode($session),
         );
+    }
+
+    /** The promotion code the customer entered, when Stripe returns it (expanded) on the session. */
+    private function discountCode(array $session): ?string
+    {
+        $promotion = $session['discounts'][0]['promotion_code'] ?? null;
+
+        return is_array($promotion) ? ($promotion['code'] ?? null) : null;
     }
 
     public function expireCheckout(string $sessionId): void

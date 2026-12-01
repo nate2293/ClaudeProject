@@ -67,6 +67,7 @@ class StripeGatewayTest extends TestCase
         $this->assertSame(2, $params['line_items'][0]['quantity']);
         $this->assertSame(495, $params['shipping_options'][0]['shipping_rate_data']['fixed_amount']['amount']);
         $this->assertStringContainsString('{CHECKOUT_SESSION_ID}', $params['success_url']);
+        $this->assertSame('true', $params['allow_promotion_codes']); // Stripe's client form-encodes booleans
         // The payment page (and so the stock reservation) expires just over 30 minutes from now.
         $this->assertEqualsWithDelta(now()->addMinutes(31)->getTimestamp(), $params['expires_at'], 5);
     }
@@ -89,6 +90,21 @@ class StripeGatewayTest extends TestCase
         $this->assertSame('pi_123', $result->paymentReference);
         $this->assertSame(6495, $result->amountTotal);
         $this->assertSame(495, $result->amountShipping);
+    }
+
+    public function test_a_promotion_code_discount_is_mapped_from_the_session()
+    {
+        $this->http->respondWith([
+            'id' => 'cs_test_1', 'object' => 'checkout.session', 'status' => 'complete', 'payment_status' => 'paid',
+            'amount_total' => 5495, 'total_details' => ['amount_shipping' => 495, 'amount_discount' => 1000],
+            'discounts' => [['coupon' => 'co_1', 'promotion_code' => ['id' => 'promo_1', 'object' => 'promotion_code', 'code' => 'WELCOME10']]],
+        ]);
+
+        $result = $this->gateway->retrieveCheckout('cs_test_1');
+
+        $this->assertSame(1000, $result->amountDiscount);
+        $this->assertSame('WELCOME10', $result->discountCode);
+        $this->assertSame(['discounts.promotion_code'], $this->http->requests[0]['params']['expand']);
     }
 
     public function test_older_api_versions_with_top_level_shipping_details_are_supported()

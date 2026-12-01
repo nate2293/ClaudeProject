@@ -7,6 +7,8 @@ interface OrderSummaryProps {
     subtotal: number;
     shipping: number;
     total: number;
+    /** A promotion code's saving, shown above the total. */
+    discount?: { amount: number; code: string | null } | null;
     /** When provided, shows progress towards free delivery. */
     freeShippingThreshold?: number;
     /** ISO currency code; defaults to the shop currency. */
@@ -16,7 +18,7 @@ interface OrderSummaryProps {
     children?: ReactNode;
 }
 
-export function OrderSummary({ subtotal, shipping, total, freeShippingThreshold, currency, vat, children }: OrderSummaryProps) {
+export function OrderSummary({ subtotal, shipping, total, discount, freeShippingThreshold, currency, vat, children }: OrderSummaryProps) {
     return (
         <section aria-labelledby="summary-heading" className="bg-muted rounded-card p-6 sm:p-8">
             <h2 id="summary-heading" className="font-display text-2xl">
@@ -36,6 +38,12 @@ export function OrderSummary({ subtotal, shipping, total, freeShippingThreshold,
                     <dt className="text-muted-foreground">Delivery</dt>
                     <dd>{shipping === 0 ? 'Free' : formatPrice(shipping, currency)}</dd>
                 </div>
+                {discount && discount.amount > 0 && (
+                    <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Discount{discount.code ? ` (${discount.code})` : ''}</dt>
+                        <dd>−{formatPrice(discount.amount, currency)}</dd>
+                    </div>
+                )}
                 <Separator />
                 <div className="flex justify-between text-base font-semibold">
                     <dt>Total</dt>

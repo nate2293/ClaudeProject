@@ -81,6 +81,7 @@ export default function OrderDetails({ order }: { order: AccountOrder }) {
                             subtotal={order.subtotal}
                             shipping={order.shipping}
                             total={order.total}
+                            discount={order.discount}
                             currency={order.currency}
                             vat={order.vat}
                         >

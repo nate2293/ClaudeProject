@@ -106,6 +106,7 @@ Everything is set in `.env`. See `.env.example` for the full list.
 | `SHOP_MEDIA_DISK`, `AWS_*` | Product images: `public` locally, `s3` in production |
 | `SHOP_LEGAL_NAME`, `SHOP_ADDRESS`, `SHOP_COMPANY_NUMBER`, `SHOP_VAT_NUMBER`, `SHOP_ICO_NUMBER` | Business details shown on policy pages and in the footer |
 | `SHOP_VAT_RATE_BPS` | VAT rate in basis points (`2000` = 20%) |
+| `SHOP_PROMOTION_CODES` | Let customers enter promotion codes on Stripe's payment page (default `true`). Create the codes in the Stripe Dashboard under Product catalogue, Coupons. |
 | `SHOP_RESERVATION_MINUTES` | How long stock is held during checkout (default 30) |
 | `SENTRY_LARAVEL_DSN` | Error monitoring |
 

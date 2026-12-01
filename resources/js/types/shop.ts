@@ -158,6 +158,8 @@ export interface AccountOrder {
     subtotal: number;
     shipping: number;
     total: number;
+    /** A promotion code entered on the payment page. */
+    discount: { amount: number; code: string | null } | null;
     vat: { rate: string; amount: number } | null;
     refunded: number;
     tracking: { carrier: string | null; number: string | null; url: string | null } | null;
