@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useStylistChat } from '@/hooks/use-stylist-chat';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
-import type { Product, StylistOutfit } from '@/types/shop';
+import type { Product, StylistOutfit, StylistTurn } from '@/types/shop';
 import { Link, usePage } from '@inertiajs/react';
 import { Check, LoaderCircle, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -22,14 +22,24 @@ export function openStylist() {
 
 const suggestions = ['Winter walk outfit', 'Wedding guest look', 'Smart-casual under £200', 'Weekend away in Edinburgh'];
 
+/**
+ * Each size of a product in one colour, and whether it can be bought. Uses the
+ * per-variant stock when the product carries it, otherwise the overall flag.
+ */
+export function sizeOptions(product: Product, colour: string): { size: string; available: boolean }[] {
+    const unitsOf = (size: string) => product.stock?.find((variant) => variant.colour === colour && variant.size === size)?.available ?? 0;
+
+    return product.sizes.map((size) => ({
+        size,
+        available: product.stock ? unitsOf(size) > 0 : product.inStock !== false,
+    }));
+}
+
 /** One piece of an outfit: picture, name, colour, price, why, and sizes to add straight to the bag. */
 function OutfitPiece({ product, colour, reason }: { product: Product; colour: string | null; reason: string }) {
     const shown = colour ?? product.colours[0]?.name ?? '';
     const swatch = product.colours.find((c) => c.name === shown)?.hex ?? product.swatch;
-    const sizes = product.sizes.map((size) => ({
-        size,
-        available: product.stock ? (product.stock.find((s) => s.colour === shown && s.size === size)?.available ?? 0) > 0 : product.inStock !== false,
-    }));
+    const sizes = sizeOptions(product, shown);
     const [state, setState] = useState<{ size: string; status: 'adding' | 'added' } | null>(null);
     const [error, setError] = useState<string>();
 
@@ -116,6 +126,30 @@ function Outfit({ outfit }: { outfit: StylistOutfit }) {
     );
 }
 
+/** Whether a turn has anything to show under its bubble: a retry for the latest failed reply, or outfits. */
+const hasExtra = (turn: StylistTurn, isLast: boolean) => Boolean((turn.failed && isLast) || turn.outfits?.length);
+
+/** What follows a reply: a retry button if it's the latest and failed, otherwise its outfits (if any). */
+function TurnExtra({ turn, isLast, onRetry }: { turn: StylistTurn; isLast: boolean; onRetry: () => void }) {
+    if (turn.failed && isLast) {
+        return (
+            <Button variant="outline" size="sm" onClick={onRetry}>
+                Try again
+            </Button>
+        );
+    }
+
+    if (!turn.outfits?.length) return null;
+
+    return (
+        <div className="space-y-3">
+            {turn.outfits.map((outfit) => (
+                <Outfit key={outfit.title} outfit={outfit} />
+            ))}
+        </div>
+    );
+}
+
 /**
  * The AI stylist as a floating chat on every shop page. Outfits arrive as
  * compact product rows with sizes to add straight to the bag. The chat and
@@ -148,24 +182,13 @@ export function StylistWidget() {
 
     if (!stylistEnabled) return null;
 
-    const messages: AiChatMessage[] = turns.map((turn, i) => ({
-        id: `${i}-${turn.at ?? 0}`,
+    const messages: AiChatMessage[] = turns.map((turn, index) => ({
+        id: `${index}-${turn.at ?? 0}`,
         role: turn.role,
         content: turn.content,
         at: turn.at,
         error: turn.failed,
-        extra:
-            turn.failed && i === turns.length - 1 ? (
-                <Button variant="outline" size="sm" onClick={retry}>
-                    Try again
-                </Button>
-            ) : turn.outfits?.length ? (
-                <div className="space-y-3">
-                    {turn.outfits.map((outfit) => (
-                        <Outfit key={outfit.title} outfit={outfit} />
-                    ))}
-                </div>
-            ) : undefined,
+        extra: hasExtra(turn, index === turns.length - 1) ? <TurnExtra turn={turn} isLast={index === turns.length - 1} onRetry={retry} /> : undefined,
     }));
 
     return (

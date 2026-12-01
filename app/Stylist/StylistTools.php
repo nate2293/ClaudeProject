@@ -5,6 +5,7 @@ namespace App\Stylist;
 use App\Models\Category;
 use App\Models\Product;
 use App\Search\ProductSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -103,7 +104,7 @@ class StylistTools
         return match ($name) {
             'search_products' => $this->searchProducts($input),
             'show_outfit' => $this->showOutfit($input),
-            default => ['content' => "Unknown tool: {$name}.", 'isError' => true],
+            default => self::error("Unknown tool: {$name}."),
         };
     }
 
@@ -120,100 +121,145 @@ class StylistTools
     /** @param  array<string, mixed>  $input */
     private function searchProducts(array $input): array
     {
-        $query = Product::active()->with('category', 'stockLevels')->withStockStatus();
-
-        if (filled($keyword = $input['keyword'] ?? null)) {
-            $this->search->constrain($query, mb_substr(trim((string) $keyword), 0, 60));
-        }
-        if (filled($department = $input['department'] ?? null)) {
-            $query->whereHas('category', fn ($q) => $q->whereRaw('lower(name) = ?', [mb_strtolower(trim((string) $department))]));
-        }
-        if (filled($type = $input['type'] ?? null)) {
-            $query->whereRaw('lower(type) = ?', [mb_strtolower(trim((string) $type))]);
-        }
-        if (is_numeric($maxPrice = $input['max_price'] ?? null)) {
-            $query->where('price', '<=', (int) round((float) $maxPrice * 100));
-        }
-
-        $products = $query->orderBy('name')->limit(self::MAX_RESULTS * 2)->get();
-
-        if (($input['in_stock_only'] ?? false) === true) {
-            $products = $products->filter(fn (Product $p) => (bool) $p->in_stock);
-        }
-
-        $products = $products->take(self::MAX_RESULTS)->values();
+        $products = $this->matchingProducts($input);
 
         if ($products->isEmpty()) {
-            return ['content' => 'No products match. Try fewer filters or another keyword.', 'isError' => false];
+            return self::result('No products match. Try fewer filters or another keyword.');
         }
 
-        return ['content' => json_encode($products->map(fn (Product $p) => [
-            'id' => $p->id,
-            'name' => $p->name,
-            'department' => $p->category?->name,
-            'type' => $p->type,
-            'price' => $p->price / 100,
-            'was' => $p->compare_at_price ? $p->compare_at_price / 100 : null,
-            'colours' => collect($p->colours ?? [])->pluck('name')->values(),
-            'sizes' => $p->sizes ?? [],
-            'materials' => $p->materials,
-            'in_stock' => (bool) $p->in_stock,
-            'colours_in_stock' => $p->stockLevels->filter(fn ($level) => $level->available() > 0)->pluck('colour')->unique()->values(),
-        ])->all(), JSON_UNESCAPED_UNICODE), 'isError' => false];
+        return self::result(json_encode($products->map(fn (Product $product) => self::describe($product))->all(), JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Active products matching the search filters, at most MAX_RESULTS.
+     *
+     * @param  array<string, mixed>  $input
+     * @return Collection<int, Product>
+     */
+    private function matchingProducts(array $input): Collection
+    {
+        $keyword = self::cleanText($input['keyword'] ?? null, 60);
+        $department = self::cleanText($input['department'] ?? null, 60);
+        $type = self::cleanText($input['type'] ?? null, 60);
+        $maxPrice = is_numeric($input['max_price'] ?? null) ? (int) round((float) $input['max_price'] * 100) : null;
+        $inStockOnly = ($input['in_stock_only'] ?? false) === true;
+
+        $query = Product::active()->with('category', 'stockLevels')->withStockStatus()
+            ->when($keyword !== '', fn (Builder $q) => $this->search->constrain($q, $keyword))
+            ->when($department !== '', fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->whereRaw('lower(name) = ?', [mb_strtolower($department)])))
+            ->when($type !== '', fn (Builder $q) => $q->whereRaw('lower(type) = ?', [mb_strtolower($type)]))
+            ->when($maxPrice !== null, fn (Builder $q) => $q->where('price', '<=', $maxPrice));
+
+        // Fetch a little more than needed, so dropping sold-out products still leaves a full page.
+        return $query->orderBy('name')->limit(self::MAX_RESULTS * 2)->get()
+            ->when($inStockOnly, fn (Collection $products) => $products->filter(fn (Product $product) => (bool) $product->in_stock))
+            ->take(self::MAX_RESULTS)
+            ->values();
+    }
+
+    /**
+     * What the model sees about a product: prices in pounds, colours that can be bought.
+     *
+     * @return array<string, mixed>
+     */
+    private static function describe(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'department' => $product->category?->name,
+            'type' => $product->type,
+            'price' => $product->price / 100,
+            'was' => $product->compare_at_price ? $product->compare_at_price / 100 : null,
+            'colours' => collect($product->colours ?? [])->pluck('name')->values(),
+            'sizes' => $product->sizes ?? [],
+            'materials' => $product->materials,
+            'in_stock' => (bool) $product->in_stock,
+            'colours_in_stock' => $product->coloursInStock(),
+        ];
     }
 
     /** @param  array<string, mixed>  $input */
     private function showOutfit(array $input): array
     {
         if (count($this->outfits) >= self::MAX_OUTFITS) {
-            return ['content' => 'You have already shown '.self::MAX_OUTFITS.' outfits in this reply. Finish with a short message.', 'isError' => true];
+            return self::error('You have already shown '.self::MAX_OUTFITS.' outfits in this reply. Finish with a short message.');
         }
 
-        $items = collect($input['items'] ?? [])->filter(fn ($item) => is_array($item) && is_numeric($item['product_id'] ?? null))->take(self::MAX_ITEMS);
-        $products = Product::active()->with('stockLevels')->whereKey($items->pluck('product_id')->map(fn ($id) => (int) $id)->all())->get()->keyBy('id');
+        $requested = self::requestedItems($input);
+        $products = Product::active()->with('stockLevels')->whereKey($requested->pluck('product_id')->all())->get()->keyBy('id');
+        $pieces = $requested->filter(fn (array $item) => $products->has($item['product_id']))
+            ->map(fn (array $item) => [...$item, 'colour' => self::colourToShow($products[$item['product_id']], $item['colour'])])
+            ->values();
 
-        $valid = $items->filter(fn (array $item) => $products->has((int) $item['product_id']))->map(fn (array $item) => [
-            'product_id' => (int) $item['product_id'],
-            'colour' => $this->matchColour($products[(int) $item['product_id']], $item['colour'] ?? null),
-            'reason' => mb_substr(trim((string) ($item['reason'] ?? '')), 0, 160),
-        ])->values();
-
-        $unknown = $items->pluck('product_id')->map(fn ($id) => (int) $id)->diff($products->keys())->values();
-
-        if ($valid->isEmpty()) {
-            return ['content' => 'None of those product ids exist. Use ids returned by search_products.', 'isError' => true];
+        if ($pieces->isEmpty()) {
+            return self::error('None of those product ids exist. Use ids returned by search_products.');
         }
 
         $this->outfits[] = [
-            'title' => mb_substr(trim((string) ($input['title'] ?? 'Your outfit')), 0, 80) ?: 'Your outfit',
-            'note' => mb_substr(trim((string) ($input['note'] ?? '')), 0, 400),
-            'items' => $valid->all(),
+            'title' => self::cleanText($input['title'] ?? null, 80) ?: 'Your outfit',
+            'note' => self::cleanText($input['note'] ?? null, 400),
+            'items' => $pieces->all(),
         ];
 
-        return [
-            'content' => 'Shown to the shopper: '.$valid->count().' pieces.'
-                .($unknown->isNotEmpty() ? ' Left out unknown ids: '.$unknown->join(', ').'.' : ''),
-            'isError' => false,
-        ];
+        $unknownIds = $requested->pluck('product_id')->diff($products->keys())->values();
+
+        return self::result('Shown to the shopper: '.$pieces->count().' pieces.'
+            .($unknownIds->isNotEmpty() ? ' Left out unknown ids: '.$unknownIds->join(', ').'.' : ''));
     }
 
     /**
-     * The colour to show: the one asked for (matched by name, any case) if it can
-     * be bought, otherwise the first colour that can, so a card never opens on a
-     * sold-out colourway when another is available. Null leaves the default.
+     * The outfit's items as the model sent them, tidied: whole-number ids, trimmed text, at most MAX_ITEMS.
+     *
+     * @param  array<string, mixed>  $input
+     * @return Collection<int, array{product_id: int, colour: ?string, reason: string}>
      */
-    private function matchColour(Product $product, mixed $colour): ?string
+    private static function requestedItems(array $input): Collection
     {
-        $inStock = $product->stockLevels->filter(fn ($level) => $level->available() > 0)->pluck('colour')->unique()->values();
-        $asked = is_string($colour) && $colour !== ''
-            ? collect($product->colours ?? [])->first(fn (array $c) => strcasecmp($c['name'], trim($colour)) === 0)['name'] ?? null
-            : null;
+        return collect($input['items'] ?? [])
+            ->filter(fn ($item) => is_array($item) && is_numeric($item['product_id'] ?? null))
+            ->take(self::MAX_ITEMS)
+            ->map(fn (array $item) => [
+                'product_id' => (int) $item['product_id'],
+                'colour' => is_string($item['colour'] ?? null) ? $item['colour'] : null,
+                'reason' => self::cleanText($item['reason'] ?? null, 160),
+            ])
+            ->values();
+    }
 
-        if ($inStock->isEmpty() || ($asked !== null && $inStock->contains($asked))) {
-            return $asked;
+    /**
+     * The colour to show: the one asked for if it can be bought, otherwise the
+     * first colour that can, so a card never opens on a sold-out colourway when
+     * another is available. Null leaves the product's default.
+     */
+    private static function colourToShow(Product $product, ?string $asked): ?string
+    {
+        $named = $product->colourNamed($asked);
+        $inStock = $product->coloursInStock();
+
+        if ($inStock->isEmpty() || ($named !== null && $inStock->contains($named))) {
+            return $named;
         }
 
         return $inStock->first();
+    }
+
+    /** Trimmed text cut to a length; empty for anything that isn't text. */
+    private static function cleanText(mixed $value, int $maxLength): string
+    {
+        return is_scalar($value) ? mb_substr(trim((string) $value), 0, $maxLength) : '';
+    }
+
+    /** @return array{content: string, isError: bool} */
+    private static function result(string $content): array
+    {
+        return ['content' => $content, 'isError' => false];
+    }
+
+    /** @return array{content: string, isError: bool} */
+    private static function error(string $content): array
+    {
+        return ['content' => $content, 'isError' => true];
     }
 
     /**

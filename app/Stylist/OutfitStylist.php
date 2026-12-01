@@ -20,6 +20,14 @@ class OutfitStylist
     /** Tool round trips per reply before we stop and answer with what we have. */
     private const MAX_TURNS = 8;
 
+    private const DECLINED = 'Sorry, I can’t help with that one. Ask me about outfits from the shop and I’ll put something together.';
+
+    private const UNREACHABLE = 'Sorry, I couldn’t reach the stylist just now. Please try again in a moment.';
+
+    private const PARTLY_LOST = 'Here’s what I found before I lost my connection.';
+
+    private const UNFINISHED = 'Here’s what I’ve put together so far.';
+
     public function __construct(
         private readonly Client $client,
         private readonly StylistTools $tools,
@@ -35,45 +43,72 @@ class OutfitStylist
      */
     public function reply(array $conversation): StylistReply
     {
-        $messages = $conversation;
-        $tools = $this->tools->definitions();
-        $system = $this->systemPrompt();
-
         try {
-            for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
-                $response = $this->send($system, $tools, $messages);
-
-                if ($response->stopReason === 'refusal') {
-                    return new StylistReply('Sorry, I can’t help with that one. Ask me about outfits from the shop and I’ll put something together.', $this->tools->outfits());
-                }
-
-                if ($response->stopReason !== 'tool_use') {
-                    return new StylistReply($this->text($response), $this->tools->outfits());
-                }
-
-                $results = [];
-                foreach ($response->content as $block) {
-                    if ($block instanceof BetaToolUseBlock) {
-                        $result = $this->tools->run($block->name, is_array($block->input) ? $block->input : []);
-                        $results[] = ['type' => 'tool_result', 'toolUseID' => $block->id, 'content' => $result['content'], 'isError' => $result['isError']];
-                    }
-                }
-
-                // The assistant turn goes back exactly as received; all tool results in one user turn.
-                $messages[] = ['role' => 'assistant', 'content' => $response->content];
-                $messages[] = ['role' => 'user', 'content' => $results];
-            }
+            return $this->converse($conversation);
         } catch (APIException $e) {
             Log::warning('Stylist request failed', ['error' => $e->getMessage()]);
 
-            return new StylistReply(
-                $this->tools->outfits() ? 'Here’s what I found before I lost my connection.' : 'Sorry, I couldn’t reach the stylist just now. Please try again in a moment.',
-                $this->tools->outfits(),
-                failed: $this->tools->outfits() === [],
-            );
+            return $this->connectionLostReply();
+        }
+    }
+
+    /**
+     * The tool loop: ask Claude, run any tools it calls, send the results back,
+     * until it answers or the turn limit is reached.
+     *
+     * @param  list<array<string, mixed>>  $messages
+     */
+    private function converse(array $messages): StylistReply
+    {
+        $system = $this->systemPrompt();
+        $tools = $this->tools->definitions();
+
+        for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
+            $response = $this->send($system, $tools, $messages);
+
+            if ($response->stopReason !== 'tool_use') {
+                return $this->finalReply($response);
+            }
+
+            // The assistant turn goes back exactly as received; all tool results in one user turn.
+            $messages[] = ['role' => 'assistant', 'content' => $response->content];
+            $messages[] = ['role' => 'user', 'content' => $this->runTools($response)];
         }
 
-        return new StylistReply('Here’s what I’ve put together so far.', $this->tools->outfits());
+        return $this->answer(self::UNFINISHED);
+    }
+
+    /** @return list<array<string, mixed>> One tool_result per tool Claude called. */
+    private function runTools(BetaMessage $response): array
+    {
+        $calls = array_filter($response->content, fn ($block) => $block instanceof BetaToolUseBlock);
+
+        return array_values(array_map(function (BetaToolUseBlock $call) {
+            $result = $this->tools->run($call->name, is_array($call->input) ? $call->input : []);
+
+            return ['type' => 'tool_result', 'toolUseID' => $call->id, 'content' => $result['content'], 'isError' => $result['isError']];
+        }, $calls));
+    }
+
+    private function finalReply(BetaMessage $response): StylistReply
+    {
+        return $response->stopReason === 'refusal'
+            ? $this->answer(self::DECLINED)
+            : $this->answer($this->text($response));
+    }
+
+    /** If the API fails part-way, keep any outfits already shown; otherwise ask the shopper to retry. */
+    private function connectionLostReply(): StylistReply
+    {
+        $shownSomething = $this->tools->outfits() !== [];
+
+        return $this->answer($shownSomething ? self::PARTLY_LOST : self::UNREACHABLE, failed: ! $shownSomething);
+    }
+
+    /** A reply carrying the outfits shown so far. */
+    private function answer(string $text, bool $failed = false): StylistReply
+    {
+        return new StylistReply($text, $this->tools->outfits(), $failed);
     }
 
     /**

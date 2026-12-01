@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Laravel\Scout\Searchable;
 
 /**
@@ -114,6 +115,26 @@ class Product extends Model
     public function hasColour(string $name): bool
     {
         return collect($this->colours)->contains('name', $name);
+    }
+
+    /**
+     * Colours with at least one size that can be bought (uses the loaded stock levels).
+     *
+     * @return Collection<int, string>
+     */
+    public function coloursInStock(): Collection
+    {
+        return $this->stockLevels->filter(fn (StockLevel $level) => $level->available() > 0)->pluck('colour')->unique()->values();
+    }
+
+    /** The product's own name for a colour, matched case-insensitively, or null if it has no such colour. */
+    public function colourNamed(?string $name): ?string
+    {
+        if ($name === null || trim($name) === '') {
+            return null;
+        }
+
+        return collect($this->colours ?? [])->first(fn (array $colour) => strcasecmp($colour['name'], trim($name)) === 0)['name'] ?? null;
     }
 
     public function hasSize(string $size): bool

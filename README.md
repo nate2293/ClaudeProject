@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 165 tests |
+| **Tests** | PHPUnit, 181 tests |
 
 ## Why it exists
 
@@ -118,6 +118,7 @@ Deploying to production (services, cron, the webhook, monitoring, the backup res
 ```text
 app/Actions, app/Cart, app/Payments   checkout, bag and Stripe
 app/Stylist                           the AI stylist and its tools
+app/Demo                              sample-data importer (DummyJSON products, Openverse photos)
 resources/js/pages                    Inertia pages (React)
 resources/js/components/ui            shared components (buttons, navbar, footer…)
 config/shop.php                       shop rules and business details
