@@ -4,7 +4,7 @@ import { footerLinks, primaryNav, storeName } from '@/data/storefront';
 import { isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Search, ShoppingBag, Sparkles } from 'lucide-react';
+import { Heart, Search, ShoppingBag, Sparkles } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { AccountMenu } from './account-menu';
 import { openStylist } from './stylist-widget';
@@ -52,7 +52,7 @@ function HeaderSearch({ initial }: { initial: string }) {
  */
 export function SiteHeader() {
     const { props, url } = usePage<SharedData>();
-    const { navigation, cart, shop } = props;
+    const { navigation, cart, shop, saved } = props;
     const query = new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? '';
 
     const items = [{ label: 'Home', href: route('home') }, ...primaryNav(navigation)].map((link) => ({
@@ -86,6 +86,16 @@ export function SiteHeader() {
                             <Sparkles className="size-5!" />
                         </Button>
                     )}
+                    <Button variant="ghost" size="icon" asChild className="relative">
+                        <Link href={route('saved.index')} aria-label={`Saved items, ${saved.length} ${saved.length === 1 ? 'item' : 'items'}`}>
+                            <Heart className="size-5!" />
+                            {saved.length > 0 && (
+                                <span className="bg-foreground text-background absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums">
+                                    {saved.length > 9 ? '9+' : saved.length}
+                                </span>
+                            )}
+                        </Link>
+                    </Button>
                     <AccountMenu />
                     <Button variant="ghost" size="icon" asChild className="relative">
                         <Link href={route('cart.index')} aria-label={`Shopping bag, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`}>

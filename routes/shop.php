@@ -6,6 +6,7 @@ use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\NewsletterController;
 use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Shop\SavedItemsController;
 use App\Http\Controllers\Shop\StylistController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,14 @@ Route::get('checkout/success', [CheckoutController::class, 'success'])->block()-
 
 // AI stylist chat endpoint, used by the floating widget (rate limited: each message costs an API call).
 Route::post('stylist/messages', [StylistController::class, 'respond'])->middleware('throttle:stylist')->name('stylist.messages');
+
+// Saved items (wishlist): guests keep them in the session until they sign in.
+Route::get('saved', [SavedItemsController::class, 'index'])->name('saved.index');
+Route::middleware('throttle:60,1')->group(function () {
+    Route::post('saved', [SavedItemsController::class, 'store'])->name('saved.store');
+    Route::post('saved/outfit', [SavedItemsController::class, 'storeOutfit'])->name('saved.outfit');
+    Route::delete('saved/{product}', [SavedItemsController::class, 'destroy'])->name('saved.destroy');
+});
 
 // Newsletter
 Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

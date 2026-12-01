@@ -4,7 +4,7 @@ import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn, isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { LayoutGrid, LogOut, Monitor, Moon, Package, Search, ShoppingBag, Sparkles, Sun, User, UserRound } from 'lucide-react';
+import { Heart, LayoutGrid, LogOut, Monitor, Moon, Package, Search, ShoppingBag, Sparkles, Sun, User, UserRound } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { SignInOptions } from './account-menu';
 import { openStylist } from './stylist-widget';
@@ -52,7 +52,7 @@ function SearchPanel({ close }: { close: () => void }) {
  */
 export function ShopBottomMenu() {
     const { props, url } = usePage<SharedData>();
-    const { auth, cart, navigation, shop } = props;
+    const { auth, cart, navigation, shop, saved } = props;
     const { appearance, updateAppearance } = useAppearance();
     const links = primaryNav(navigation);
 
@@ -100,6 +100,10 @@ export function ShopBottomMenu() {
                         <Package className="size-4" aria-hidden />
                         My orders
                     </Link>
+                    <Link href={route('saved.index')} className={bottomMenuRow}>
+                        <Heart className="size-4" aria-hidden />
+                        Saved items{saved.length > 0 && ` (${saved.length})`}
+                    </Link>
                     <Link href={route('profile.edit')} className={bottomMenuRow}>
                         <UserRound className="size-4" aria-hidden />
                         My account
@@ -113,6 +117,10 @@ export function ShopBottomMenu() {
             ) : (
                 <div className="w-[min(18rem,calc(100vw-3rem))] p-4">
                     <SignInOptions />
+                    <Link href={route('saved.index')} className={cn(bottomMenuRow, 'mt-2')}>
+                        <Heart className="size-4" aria-hidden />
+                        Saved items{saved.length > 0 && ` (${saved.length})`}
+                    </Link>
                 </div>
             ),
         },

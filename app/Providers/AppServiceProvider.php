@@ -10,6 +10,7 @@ use App\Payments\Stripe\StripeGateway;
 use App\Search\DatabaseProductSearch;
 use App\Search\ProductSearch;
 use App\Search\ScoutProductSearch;
+use App\Wishlist\Wishlist;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // One cart instance per request, backed by the current session.
         $this->app->scoped(Cart::class, fn ($app) => new Cart($app['session.store']));
+
+        // Saved items for whoever is browsing: their account, or the session for guests.
+        $this->app->scoped(Wishlist::class, fn ($app) => new Wishlist($app['session.store'], $app['auth']->user()));
 
         // Database search unless a search engine is configured (SCOUT_DRIVER=meilisearch).
         $this->app->scoped(ProductSearch::class, fn ($app) => config('scout.driver') === 'null'
@@ -75,6 +79,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Record when this session signed in, so revoking an account's sessions works on any store.
         Event::listen(Login::class, fn () => session()->put(EnsureSessionIsCurrent::SESSION_KEY, time()));
+
+        // Items saved while signed out move into the account on sign-in.
+        Event::listen(Login::class, fn (Login $event) => (new Wishlist(session()->driver(), null))->moveSessionInto($event->user));
 
         // Raised by the scheduled `queue:monitor` when a queue backs up.
         Event::listen(QueueBusy::class, fn (QueueBusy $event) => Log::warning('Queue backlog: jobs are waiting longer than expected.', [

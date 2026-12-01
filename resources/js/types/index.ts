@@ -45,6 +45,8 @@ export interface SharedData {
         business: BusinessDetails;
     };
     cart: { count: number; subtotal: number };
+    /** Ids of the products the visitor has saved. */
+    saved: number[];
     /** Show the Style lab (local development only). */
     styleLab: boolean;
     flash: { success: string | null; error: string | null };

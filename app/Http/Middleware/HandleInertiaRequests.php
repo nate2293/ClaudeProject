@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Cart\Cart;
 use App\Models\Category;
 use App\Stylist\OutfitStylist;
+use App\Wishlist\Wishlist;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -76,6 +77,8 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
             'cart' => fn () => ['count' => app(Cart::class)->count(), 'subtotal' => app(Cart::class)->subtotal()],
+            // Product ids the visitor has saved, so hearts show filled.
+            'saved' => fn () => app(Wishlist::class)->productIds(),
             // The Style lab (shape and depth experiments) is a local development tool only.
             'styleLab' => app()->isLocal(),
             'flash' => fn () => [

@@ -5,6 +5,7 @@ import { Price } from '@/components/shop/price';
 import { SwingTag } from '@/components/shop/product-card';
 import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
+import { SaveButton } from '@/components/shop/save-button';
 import { FeaturedProducts } from '@/components/shop/sections/featured-products';
 import { Separator } from '@/components/ui/separator';
 import ShopLayout from '@/layouts/shop-layout';
@@ -47,7 +48,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                     </ProductGallery>
 
                     <div className="lg:sticky lg:top-24 lg:self-start">
-                        <h1 className="font-display text-3xl leading-tight sm:text-[2.625rem]">{product.name}</h1>
+                        <div className="flex items-start justify-between gap-4">
+                            <h1 className="font-display text-3xl leading-tight sm:text-[2.625rem]">{product.name}</h1>
+                            <SaveButton productId={product.id} productName={product.name} variant="inline" className="mt-1 shrink-0" />
+                        </div>
                         <Price amount={product.price} compareAt={product.compareAtPrice} className="mt-4 text-lg" />
 
                         <p className="text-muted-foreground mt-6 max-w-prose leading-relaxed">{product.description}</p>

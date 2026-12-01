@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import type { Product, ProductBadge } from '@/types/shop';
 import { router } from '@inertiajs/react';
 import { Price } from './price';
+import { SaveButton } from './save-button';
 
 export const badgeLabels: Record<ProductBadge, { label: string; className?: string }> = {
     new: { label: 'New' },
@@ -62,13 +63,16 @@ export function ProductCard({
             initialColour={initialColour ?? featureColour(product)?.name}
             price={<Price amount={product.price} compareAt={product.compareAtPrice} />}
             badge={
-                soldOut ? (
-                    <span className="bg-background text-muted-foreground rounded-pill absolute top-3 left-3 z-10 px-2.5 py-1 text-xs font-semibold shadow-sm">
-                        Sold out
-                    </span>
-                ) : (
-                    product.badge && <SwingTag badge={product.badge} />
-                )
+                <>
+                    {soldOut ? (
+                        <span className="bg-background text-muted-foreground rounded-pill absolute top-3 left-3 z-10 px-2.5 py-1 text-xs font-semibold shadow-sm">
+                            Sold out
+                        </span>
+                    ) : (
+                        product.badge && <SwingTag badge={product.badge} />
+                    )}
+                    <SaveButton productId={product.id} productName={product.name} className="absolute top-3 right-3 z-10" />
+                </>
             }
             sizes={product.sizes}
             soldOut={soldOut}

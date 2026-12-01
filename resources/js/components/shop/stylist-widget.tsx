@@ -4,8 +4,8 @@ import { useStylistChat } from '@/hooks/use-stylist-chat';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Product, StylistOutfit, StylistTurn } from '@/types/shop';
-import { Link, usePage } from '@inertiajs/react';
-import { Check, LoaderCircle, Sparkles } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Check, Heart, LoaderCircle, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Price } from './price';
 import { addToBag } from './product-card';
@@ -112,11 +112,48 @@ function OutfitPiece({ product, colour, reason }: { product: Product; colour: st
     );
 }
 
+/** Save every piece of an outfit to Saved items, under the outfit's name. */
+function SaveOutfitButton({ outfit }: { outfit: StylistOutfit }) {
+    const { saved } = usePage<SharedData>().props;
+    const ids = outfit.items.map((item) => item.product.id);
+    const allSaved = ids.every((id) => saved.includes(id));
+    const [busy, setBusy] = useState(false);
+
+    const save = () => {
+        setBusy(true);
+        router.post(
+            route('saved.outfit'),
+            { title: outfit.title, product_ids: ids },
+            { preserveScroll: true, preserveState: true, onFinish: () => setBusy(false) },
+        );
+    };
+
+    return (
+        <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 text-xs"
+            onClick={save}
+            disabled={busy || allSaved}
+            loading={busy}
+            loadingLabel="Saving outfit"
+        >
+            <Heart aria-hidden className={cn('size-3.5', allSaved && 'fill-brand text-brand')} />
+            {allSaved ? 'Saved' : 'Save outfit'}
+        </Button>
+    );
+}
+
 function Outfit({ outfit }: { outfit: StylistOutfit }) {
     return (
         <section aria-label={outfit.title} className="bg-background rounded-tile border p-3">
-            <h3 className="text-sm font-medium">{outfit.title}</h3>
-            {outfit.note && <p className="text-muted-foreground mt-0.5 text-xs">{outfit.note}</p>}
+            <div className="flex items-start justify-between gap-2">
+                <div>
+                    <h3 className="text-sm font-medium">{outfit.title}</h3>
+                    {outfit.note && <p className="text-muted-foreground mt-0.5 text-xs">{outfit.note}</p>}
+                </div>
+                <SaveOutfitButton outfit={outfit} />
+            </div>
             <ul className="mt-3 space-y-3">
                 {outfit.items.map((item) => (
                     <OutfitPiece key={item.product.id} product={item.product} colour={item.colour} reason={item.reason} />
