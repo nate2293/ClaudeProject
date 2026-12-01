@@ -137,7 +137,7 @@ export function BottomMenu({ items = defaultItems, label = 'Menu', className }: 
                     hidden={!shown}
                     style={size ? { width: size.width, height: size.height } : undefined}
                     className={cn(
-                        'border-border bg-background/95 rounded-tile absolute bottom-[calc(100%+0.625rem)] left-1/2 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-hidden border shadow-[0_18px_40px_-12px_rgb(0_0_0/0.35)] backdrop-blur-xl',
+                        'border-border bg-background/95 rounded-tile absolute bottom-[calc(100%+0.625rem)] left-1/2 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-hidden border shadow-float backdrop-blur-xl',
                         'origin-bottom transition-[width,height,opacity,scale] duration-300 ease-[cubic-bezier(0.45,0,0.25,1)] motion-reduce:transition-none',
                         open ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0',
                     )}
@@ -150,12 +150,12 @@ export function BottomMenu({ items = defaultItems, label = 'Menu', className }: 
                 </div>
 
                 {/* Toolbar */}
-                <nav aria-label={label} className="border-border bg-background/95 rounded-tile flex items-center gap-1 border p-1 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.3)] backdrop-blur-xl">
+                <nav aria-label={label} className="border-border bg-background/95 rounded-tile flex items-center gap-1 border p-1 shadow-float backdrop-blur-xl">
                     {items.map((item, index) => {
                         const expanded = open === item.id;
                         const iconClass = cn('size-5 transition-colors', expanded || item.active ? 'text-foreground' : 'text-muted-foreground');
                         const buttonClass = cn(
-                            'focus-visible:ring-ring relative grid size-12 place-items-center rounded-[12px] transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                            'focus-visible:ring-ring relative grid size-12 place-items-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none',
                             expanded ? 'bg-secondary' : item.active ? 'bg-secondary/60' : 'hover:bg-secondary/50',
                         );
                         const badge = item.badge ? (
@@ -212,6 +212,6 @@ export function BottomMenu({ items = defaultItems, label = 'Menu', className }: 
 
 /** Row styling for links and buttons inside a panel. */
 export const bottomMenuRow =
-    'text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] transition-colors focus-visible:ring-2 focus-visible:outline-none';
+    'text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[15px] transition-colors focus-visible:ring-2 focus-visible:outline-none';
 
 export default BottomMenu;

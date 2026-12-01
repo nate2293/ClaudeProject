@@ -16,7 +16,7 @@ export function SwingTag({ badge, className }: { badge: ProductBadge; className?
     const { label, className: tone } = badgeLabels[badge];
 
     return (
-        <span className={cn('bg-background absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm', tone, className)}>
+        <span className={cn('bg-background rounded-pill absolute top-3 left-3 z-10 px-2.5 py-1 text-xs font-semibold shadow-sm', tone, className)}>
             {label}
         </span>
     );
@@ -63,7 +63,7 @@ export function ProductCard({
             price={<Price amount={product.price} compareAt={product.compareAtPrice} />}
             badge={
                 soldOut ? (
-                    <span className="bg-background text-muted-foreground absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm">
+                    <span className="bg-background text-muted-foreground rounded-pill absolute top-3 left-3 z-10 px-2.5 py-1 text-xs font-semibold shadow-sm">
                         Sold out
                     </span>
                 ) : (

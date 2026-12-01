@@ -171,7 +171,7 @@ export function AiChatFloatingWidget({
                     aria-expanded={false}
                     aria-controls={`${id}-panel`}
                     className={cn(
-                        'bg-primary text-primary-foreground focus-visible:ring-ring focus-visible:ring-offset-background fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-50 grid size-14 place-items-center rounded-full shadow-lg transition-[scale,background-color] duration-150 hover:bg-[color-mix(in_oklab,var(--primary),black_10%)] focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 lg:right-6 lg:bottom-6 [&_svg]:size-6',
+                        'bg-primary text-primary-foreground focus-visible:ring-ring focus-visible:ring-offset-background fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-50 grid size-14 place-items-center rounded-pill shadow-float transition-[scale,background-color] duration-150 hover:bg-[color-mix(in_oklab,var(--primary),black_10%)] focus-visible:ring-[3px] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 lg:right-6 lg:bottom-6 [&_svg]:size-6',
                         launcherClassName,
                     )}
                 >
@@ -186,7 +186,7 @@ export function AiChatFloatingWidget({
                     aria-labelledby={`${id}-title`}
                     onKeyDown={onKeyDown}
                     className={cn(
-                        'bg-card text-card-foreground fixed inset-x-3 top-20 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-50 flex flex-col overflow-hidden rounded-tile border shadow-2xl',
+                        'bg-card text-card-foreground fixed inset-x-3 top-20 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-50 flex flex-col overflow-hidden rounded-tile border shadow-float',
                         'sm:inset-x-auto sm:top-auto sm:right-4 sm:h-[min(640px,calc(100svh-8rem))] sm:w-[400px] lg:right-6 lg:bottom-6',
                         'animate-in fade-in slide-in-from-bottom-4 duration-200 motion-reduce:animate-none',
                     )}
@@ -270,7 +270,7 @@ export function AiChatFloatingWidget({
                                         type="button"
                                         onClick={() => send(s)}
                                         disabled={pending}
-                                        className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-full border px-3 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                                        className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-pill border px-3 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                                     >
                                         {s}
                                     </button>

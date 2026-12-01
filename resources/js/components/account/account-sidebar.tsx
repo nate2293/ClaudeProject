@@ -55,7 +55,7 @@ export function AccountSectionsBar() {
                                 ref={isActive(item) ? activeRef : undefined}
                                 aria-current={isActive(item) ? 'page' : undefined}
                                 className={cn(
-                                    'flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm whitespace-nowrap',
+                                    'rounded-pill flex items-center gap-2 border px-3.5 py-2 text-sm whitespace-nowrap',
                                     isActive(item) ? 'bg-primary text-primary-foreground border-primary' : 'bg-background',
                                 )}
                             >

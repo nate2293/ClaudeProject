@@ -227,7 +227,7 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                                     <span
                                         aria-hidden
                                         className={cn(
-                                            'absolute top-1/2 -left-10 h-2 w-6 -translate-y-1/2 rounded-full bg-current transition-[translate,opacity] duration-300 motion-reduce:transition-none sm:-left-14 sm:w-8',
+                                            'absolute top-1/2 -left-10 h-2 w-6 -translate-y-1/2 rounded-pill bg-current transition-[translate,opacity] duration-300 motion-reduce:transition-none sm:-left-14 sm:w-8',
                                             item.active
                                                 ? 'translate-x-0 opacity-100'
                                                 : '-translate-x-3 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',

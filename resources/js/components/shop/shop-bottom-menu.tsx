@@ -39,7 +39,7 @@ function SearchPanel({ close }: { close: () => void }) {
                     onChange={(event) => setQ(event.target.value)}
                     placeholder="Jumpers, linen, navy…"
                     enterKeyHint="search"
-                    className="bg-secondary/60 border-border focus:ring-ring w-full rounded-[12px] border py-2.5 pr-3 pl-9 text-[15px] outline-none focus:ring-2"
+                    className="bg-secondary/60 border-border focus:ring-ring w-full rounded-md border py-2.5 pr-3 pl-9 text-[15px] outline-none focus:ring-2"
                 />
             </div>
         </form>
@@ -130,7 +130,7 @@ export function ShopBottomMenu() {
                             aria-checked={appearance === key}
                             onClick={() => updateAppearance(key)}
                             className={cn(
-                                'focus-visible:ring-ring flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                                'focus-visible:ring-ring flex items-center gap-2 rounded-md px-3 py-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none',
                                 appearance === key ? 'bg-secondary text-foreground font-medium' : 'text-muted-foreground hover:bg-secondary/50',
                             )}
                         >

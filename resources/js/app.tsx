@@ -5,6 +5,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
+import { initializeStyle } from './hooks/use-style-lab';
 import { configureCurrency } from './lib/format';
 import { type SharedData } from './types';
 
@@ -31,3 +32,4 @@ createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+initializeStyle();

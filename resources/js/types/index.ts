@@ -43,6 +43,8 @@ export interface SharedData {
         business: BusinessDetails;
     };
     cart: { count: number };
+    /** Show the Style lab (local development only). */
+    styleLab: boolean;
     flash: { success: string | null; error: string | null };
     [key: string]: unknown;
 }

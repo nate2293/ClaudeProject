@@ -46,12 +46,30 @@
 
     --font-sans: 'Alef', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
-    /* Rounding, as on the product cards: cards and panels, smaller pictures and pop-ups, then controls (from --radius). Buttons are pills. */
-    --radius-card: 1.5rem;
-    --radius-tile: 1rem;
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /*
+     * Shape and depth. Every rounding and shadow utility reads a --shape-* or
+     * --depth-* variable, so a whole look can be swapped at once (see "Shape
+     * and depth" below, and the Style lab). rounded-full stays a true circle,
+     * for dots and avatars; pill-shaped controls use rounded-pill instead.
+     */
+    --radius-sm: var(--shape-sm);
+    --radius-md: var(--shape-md);
+    --radius-lg: var(--shape-lg);
+    --radius-xl: var(--shape-xl);
+    --radius-tile: var(--shape-tile);
+    --radius-card: var(--shape-card);
+    --radius-pill: var(--shape-pill);
+
+    --shadow-xs: var(--depth-xs);
+    --shadow-sm: var(--depth-sm);
+    --shadow-md: var(--depth-md);
+    --shadow-lg: var(--depth-lg);
+    --shadow-xl: var(--depth-xl);
+    --shadow-2xl: var(--depth-2xl);
+    /* Floating bars and panels (bottom menu, chat). */
+    --shadow-float: var(--depth-float);
+    /* Product pictures lifted off their card. */
+    --shadow-lift: var(--depth-lift);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -183,6 +201,77 @@
     --sidebar-accent-foreground: hsl(0, 0%, 30%);
     --sidebar-border: hsl(0, 0%, 91%);
     --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
+}
+
+/*
+ * Shape and depth
+ * ---------------
+ * Soft (default): generous rounding, pills, gentle shadows.
+ * Sharp (data-shape="sharp"): 2px / 4px / 6px corners, no pills.
+ * Flat (data-depth="flat"): no shadows; borders and colour carry the layout.
+ * Layered (data-depth="layered"): stacked, soft-edged shadows that read as real elevation.
+ */
+:root {
+    --shape-sm: 10px;
+    --shape-md: 12px;
+    --shape-lg: 14px;
+    --shape-xl: 18px;
+    --shape-tile: 1rem;
+    --shape-card: 1.5rem;
+    --shape-pill: 9999px;
+
+    --depth-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --depth-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --depth-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --depth-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --depth-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --depth-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    --depth-float: 0 10px 30px -10px rgb(0 0 0 / 0.3);
+    --depth-lift: 0 18px 30px -12px rgb(0 0 0 / 0.45);
+}
+
+:root[data-shape='sharp'] {
+    --shape-sm: 2px;
+    --shape-md: 4px;
+    --shape-lg: 6px;
+    --shape-xl: 6px;
+    --shape-tile: 4px;
+    --shape-card: 6px;
+    --shape-pill: 0px; /* no pill shapes */
+}
+
+:root[data-depth='flat'] {
+    --depth-xs: none;
+    --depth-sm: none;
+    --depth-md: none;
+    --depth-lg: none;
+    --depth-xl: none;
+    --depth-2xl: none;
+    --depth-float: none;
+    --depth-lift: none;
+}
+
+/* Each step doubles the offset and blur of the one before, with the same low opacity: soft edges, real depth. */
+:root[data-depth='layered'] {
+    --depth-ink: 20 30 25;
+    --depth-xs: 0 1px 1px rgb(var(--depth-ink) / 0.06), 0 2px 2px rgb(var(--depth-ink) / 0.04);
+    --depth-sm: 0 1px 1px rgb(var(--depth-ink) / 0.05), 0 2px 2px rgb(var(--depth-ink) / 0.05), 0 4px 4px rgb(var(--depth-ink) / 0.05);
+    --depth-md:
+        0 1px 1px rgb(var(--depth-ink) / 0.05), 0 2px 2px rgb(var(--depth-ink) / 0.05), 0 4px 4px rgb(var(--depth-ink) / 0.05),
+        0 8px 8px rgb(var(--depth-ink) / 0.05);
+    --depth-lg:
+        0 1px 1px rgb(var(--depth-ink) / 0.04), 0 2px 2px rgb(var(--depth-ink) / 0.04), 0 4px 4px rgb(var(--depth-ink) / 0.04),
+        0 8px 8px rgb(var(--depth-ink) / 0.04), 0 16px 16px rgb(var(--depth-ink) / 0.04);
+    --depth-xl:
+        0 1px 1px rgb(var(--depth-ink) / 0.04), 0 2px 2px rgb(var(--depth-ink) / 0.04), 0 4px 4px rgb(var(--depth-ink) / 0.04),
+        0 8px 8px rgb(var(--depth-ink) / 0.04), 0 16px 16px rgb(var(--depth-ink) / 0.04), 0 32px 32px rgb(var(--depth-ink) / 0.04);
+    --depth-2xl: var(--depth-xl), 0 64px 64px rgb(var(--depth-ink) / 0.05);
+    --depth-float: var(--depth-lg);
+    --depth-lift: var(--depth-xl);
+}
+
+:root.dark[data-depth='layered'] {
+    --depth-ink: 0 0 0;
 }
 
 .dark {

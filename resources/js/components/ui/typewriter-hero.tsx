@@ -121,7 +121,7 @@ export function TypewriterHero({
                 <div className="mb-6">
                     <Link
                         href={announcement.href}
-                        className="bg-muted/70 hover:bg-muted focus-visible:ring-ring inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors outline-none focus-visible:ring-2"
+                        className="bg-muted/70 hover:bg-muted focus-visible:ring-ring inline-flex items-center gap-2 rounded-pill border px-3 py-1 text-xs transition-colors outline-none focus-visible:ring-2"
                     >
                         <span aria-hidden className="bg-primary size-1.5 rounded-full" />
                         <span className="font-medium">{announcement.label}</span>

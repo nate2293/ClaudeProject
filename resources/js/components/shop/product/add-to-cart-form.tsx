@@ -112,7 +112,7 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                                     />
                                     <span
                                         className={cn(
-                                            'flex h-11 items-center justify-center rounded-full border text-sm font-medium transition-colors',
+                                            'rounded-pill flex h-11 items-center justify-center border text-sm font-medium transition-colors',
                                             'hover:border-foreground/50 peer-checked:bg-foreground peer-checked:text-background peer-checked:border-foreground',
                                             'peer-focus-visible:ring-ring peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
                                             unavailable && 'text-muted-foreground hover:border-border border-dashed line-through',

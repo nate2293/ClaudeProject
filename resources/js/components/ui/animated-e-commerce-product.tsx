@@ -172,7 +172,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
                     alt={`${title} in ${active.name}`}
                     loading="lazy"
                     className={cn(
-                        'rounded-tile absolute inset-[7%] h-[86%] w-[86%] object-cover shadow-[0_18px_30px_-12px_rgb(0_0_0/0.45)]',
+                        'rounded-tile absolute inset-[7%] h-[86%] w-[86%] object-cover shadow-lift',
                         changed && 'motion-safe:animate-[colourway-in_650ms_cubic-bezier(0.34,1.36,0.64,1)_both]',
                     )}
                 />
@@ -182,7 +182,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
                     role="img"
                     aria-label={`${title} in ${active.name}`}
                     className={cn(
-                        'weave pinked-top absolute inset-x-[16%] top-[15%] bottom-[15%] rotate-[-6deg] rounded-b-tile shadow-[0_22px_32px_-14px_rgb(0_0_0/0.5)]',
+                        'weave pinked-top absolute inset-x-[16%] top-[15%] bottom-[15%] rotate-[-6deg] rounded-b-tile shadow-lift',
                         changed && 'motion-safe:animate-[colourway-in_650ms_cubic-bezier(0.34,1.36,0.64,1)_both]',
                     )}
                     style={{ backgroundColor: active.hex, ['--cw-rotate' as string]: '-6deg' }}
@@ -237,7 +237,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
                                         onClick={() => add(size)}
                                         aria-label={available ? `Add size ${size}` : `Size ${size}, sold out`}
                                         className={cn(
-                                            'h-9 rounded-full border text-xs font-medium transition-colors',
+                                            'h-9 rounded-pill border text-xs font-medium transition-colors',
                                             'hover:border-(--cw-ink) dark:hover:border-(--cw-ink-dark)',
                                             'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
                                             'disabled:text-muted-foreground disabled:hover:border-border disabled:cursor-not-allowed disabled:border-dashed disabled:line-through',

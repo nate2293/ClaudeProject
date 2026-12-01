@@ -196,7 +196,7 @@ export function GradientAnimatedForm({ title = 'Create an account', description,
                 <section
                     aria-labelledby="gradient-form-title"
                     className={cn(
-                        'rounded-card relative w-full max-w-[26rem] overflow-hidden border px-6 py-9 shadow-[0_20px_50px_rgb(0_0_0/0.18)] backdrop-blur-xl sm:px-9',
+                        'rounded-card relative w-full max-w-[26rem] overflow-hidden border px-6 py-9 shadow-float backdrop-blur-xl sm:px-9',
                         'border-white/70 bg-white/55 dark:border-white/10 dark:bg-white/5',
                         // The fine light along the top edge.
                         "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-[linear-gradient(90deg,transparent,white_34%,white_89%,transparent)] before:opacity-40 before:blur-[0.5px] before:content-['']",
