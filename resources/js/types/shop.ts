@@ -73,6 +73,18 @@ export interface CatalogueFilters {
     type: string | null;
     sort: 'featured' | 'newest' | 'price-asc' | 'price-desc';
     sale: boolean;
+    colour: string | null;
+    size: string | null;
+    /** Price range in whole pounds. */
+    min: number | null;
+    max: number | null;
+}
+
+/** Filter options for the products in view (App\\Queries\\CatalogueQuery). */
+export interface CatalogueFacets {
+    colours: { name: string; hex: string }[];
+    sizes: string[];
+    priceRange: { min: number; max: number } | null;
 }
 
 export interface PaginationLink {

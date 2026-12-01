@@ -35,6 +35,9 @@ class CatalogueController extends Controller
             'category' => $category ? new CategoryResource($category) : null,
             'products' => ProductResource::collection($query->paginate(config('shop.products_per_page'))),
             'types' => $query->availableTypes(),
+            'colours' => $query->availableColours(),
+            'sizes' => $query->availableSizes(),
+            'priceRange' => $query->priceRange(),
             'filters' => $filters->toArray(),
         ]);
     }

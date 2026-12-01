@@ -24,6 +24,13 @@ final readonly class CatalogueFilters
         public ?string $type = null,
         public string $sort = 'featured',
         public bool $sale = false,
+        /** Only products with this colour. */
+        public ?string $colour = null,
+        /** Only products with this size in stock. */
+        public ?string $size = null,
+        /** Price range in whole pounds. */
+        public ?int $min = null,
+        public ?int $max = null,
     ) {}
 
     public static function fromRequest(Request $request): self
@@ -35,13 +42,28 @@ final readonly class CatalogueFilters
             type: self::string($request, 'type', self::MAX_TYPE_LENGTH),
             sort: in_array($sort, self::SORTS, true) ? $sort : 'featured',
             sale: filter_var($request->query('sale'), FILTER_VALIDATE_BOOLEAN),
+            colour: self::string($request, 'colour', self::MAX_TYPE_LENGTH),
+            size: self::string($request, 'size', self::MAX_TYPE_LENGTH),
+            min: self::pounds($request, 'min'),
+            max: self::pounds($request, 'max'),
         );
     }
 
-    /** @return array{q: ?string, type: ?string, sort: string, sale: bool} */
+    /** @return array{q: ?string, type: ?string, sort: string, sale: bool, colour: ?string, size: ?string, min: ?int, max: ?int} */
     public function toArray(): array
     {
-        return ['q' => $this->q, 'type' => $this->type, 'sort' => $this->sort, 'sale' => $this->sale];
+        return [
+            'q' => $this->q, 'type' => $this->type, 'sort' => $this->sort, 'sale' => $this->sale,
+            'colour' => $this->colour, 'size' => $this->size, 'min' => $this->min, 'max' => $this->max,
+        ];
+    }
+
+    /** A whole number of pounds from 0 to 100,000, or null. */
+    private static function pounds(Request $request, string $key): ?int
+    {
+        $value = filter_var($request->query($key), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100_000]]);
+
+        return $value === false ? null : $value;
     }
 
     /** A trimmed, length-limited string parameter, or null for missing, empty or non-string values. */

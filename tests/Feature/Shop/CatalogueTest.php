@@ -123,4 +123,34 @@ class CatalogueTest extends TestCase
             $this->get(route("pages.{$page}"))->assertOk()->assertInertia(fn (Assert $p) => $p->component("info/{$page}"));
         }
     }
+
+    public function test_products_can_be_filtered_by_colour_size_and_price()
+    {
+        $navy = Product::factory()->for($this->women)->create(['name' => 'Navy Jumper', 'price' => 8900, 'colours' => [['name' => 'Navy', 'hex' => '#28324a']], 'sizes' => ['S', 'M']]);
+        $oat = Product::factory()->for($this->women)->create(['name' => 'Oat Jumper', 'price' => 4500, 'colours' => [['name' => 'Oat', 'hex' => '#d8cbb6']], 'sizes' => ['M', 'L']]);
+        $oat->stockLevels()->where('size', 'L')->update(['on_hand' => 0]);
+
+        $names = fn (array $query) => collect($this->get(route('shop.index', $query))->viewData('page')['props']['products']['data'])->pluck('name')->sort()->values()->all();
+
+        $this->assertSame(['Navy Jumper'], $names(['colour' => 'Navy']));
+        $this->assertSame(['Navy Jumper', 'Oat Jumper'], $names(['size' => 'M']));
+        $this->assertSame([], $names(['size' => 'L']), 'A size must be in stock to match.');
+        $this->assertSame(['Oat Jumper'], $names(['max' => 50]));
+        $this->assertSame(['Navy Jumper'], $names(['min' => 50, 'max' => 100]));
+        $this->assertSame(['Navy Jumper', 'Oat Jumper'], $names(['min' => 'cheap']), 'Nonsense prices are ignored.');
+    }
+
+    public function test_filter_options_come_from_the_products_in_view()
+    {
+        Product::factory()->for($this->women)->create(['price' => 4500, 'colours' => [['name' => 'Oat', 'hex' => '#d8cbb6']], 'sizes' => ['XL', 'S', 'M']]);
+        Product::factory()->for($this->women)->create(['price' => 8999, 'colours' => [['name' => 'Navy', 'hex' => '#28324a']], 'sizes' => ['UK 10', 'UK 9']]);
+        Product::factory()->for($this->men)->create(['colours' => [['name' => 'Rust', 'hex' => '#a0522d']]]);
+
+        $this->get(route('shop.category', $this->women))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('colours', [['name' => 'Navy', 'hex' => '#28324a'], ['name' => 'Oat', 'hex' => '#d8cbb6']])
+                ->where('sizes', ['S', 'M', 'XL', 'UK 9', 'UK 10'])
+                ->where('priceRange', ['min' => 45, 'max' => 90])
+                ->where('filters.colour', null));
+    }
 }

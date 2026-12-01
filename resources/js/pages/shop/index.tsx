@@ -6,7 +6,7 @@ import { PageHeader, type Crumb } from '@/components/shop/page-header';
 import { ProductGrid } from '@/components/shop/product-grid';
 import { Button } from '@/components/ui/button';
 import ShopLayout from '@/layouts/shop-layout';
-import type { CatalogueFilters, Category, Paginated, Product } from '@/types/shop';
+import type { CatalogueFacets, CatalogueFilters, Category, Paginated, Product } from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { SearchX } from 'lucide-react';
 
@@ -14,6 +14,9 @@ interface ShopIndexProps {
     category: Category | null;
     products: Paginated<Product>;
     types: string[];
+    colours: CatalogueFacets['colours'];
+    sizes: CatalogueFacets['sizes'];
+    priceRange: CatalogueFacets['priceRange'];
     filters: CatalogueFilters;
 }
 
@@ -26,7 +29,7 @@ function headingFor(category: Category | null, filters: CatalogueFilters) {
     return { title: 'Shop all', description: 'Our full collection of considered, long-lasting clothing.' };
 }
 
-export default function ShopIndex({ category, products, types, filters }: ShopIndexProps) {
+export default function ShopIndex({ category, products, types, colours, sizes, priceRange, filters }: ShopIndexProps) {
     const baseUrl = category ? category.href : route('shop.index');
     const heading = headingFor(category, filters);
 
@@ -39,7 +42,13 @@ export default function ShopIndex({ category, products, types, filters }: ShopIn
             <PageHeader title={heading.title} description={heading.description ?? undefined} breadcrumbs={breadcrumbs} />
 
             <Container className="py-10 sm:py-14">
-                <CatalogueToolbar baseUrl={baseUrl} filters={filters} types={types} total={products.meta.total} />
+                <CatalogueToolbar
+                    baseUrl={baseUrl}
+                    filters={filters}
+                    types={types}
+                    facets={{ colours, sizes, priceRange }}
+                    total={products.meta.total}
+                />
 
                 {products.data.length > 0 ? (
                     <>
