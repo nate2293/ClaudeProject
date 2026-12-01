@@ -36,8 +36,7 @@ Route::delete('cart/lines/{line}', [CartController::class, 'destroy'])->block()-
 Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->block()->name('checkout.store');
 Route::get('checkout/success', [CheckoutController::class, 'success'])->block()->name('checkout.success');
 
-// AI stylist: the page, and its chat endpoint (rate limited: each message costs an API call).
-Route::get('stylist', [StylistController::class, 'show'])->name('stylist');
+// AI stylist chat endpoint, used by the floating widget (rate limited: each message costs an API call).
 Route::post('stylist/messages', [StylistController::class, 'respond'])->middleware('throttle:stylist')->name('stylist.messages');
 
 // Newsletter

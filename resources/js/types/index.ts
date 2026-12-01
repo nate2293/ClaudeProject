@@ -35,6 +35,8 @@ export interface SharedData {
         freeShippingThreshold: number;
         /** Days after delivery an unworn item can be returned (config/shop.php). */
         returnDays: number;
+        /** The AI stylist widget is switched on (an Anthropic API key is set). */
+        stylistEnabled: boolean;
         standardShippingRate: number;
         maxQuantity: number;
         lowStockThreshold: number;

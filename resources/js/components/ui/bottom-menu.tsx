@@ -10,6 +10,8 @@ export interface BottomMenuItem {
     icon: LucideIcon;
     /** Go straight to a page instead of opening a panel. */
     href?: string;
+    /** Run an action (e.g. open a chat) instead of opening a panel. */
+    onSelect?: () => void;
     /** What opens above the toolbar. Receives `close` for links and buttons inside. */
     panel?: ReactNode | ((close: () => void) => ReactNode);
     /** A small count on the icon, e.g. items in the bag. */
@@ -184,10 +186,17 @@ export function BottomMenu({ items = defaultItems, label = 'Menu', className }: 
                                 ref={ref}
                                 type="button"
                                 aria-label={item.label}
-                                aria-expanded={expanded}
-                                aria-controls={panelId}
+                                aria-expanded={item.onSelect ? undefined : expanded}
+                                aria-controls={item.onSelect ? undefined : panelId}
                                 title={item.label}
-                                onClick={() => setOpen(expanded ? null : item.id)}
+                                onClick={() => {
+                                    if (item.onSelect) {
+                                        setOpen(null);
+                                        item.onSelect();
+                                    } else {
+                                        setOpen(expanded ? null : item.id);
+                                    }
+                                }}
                                 className={buttonClass}
                             >
                                 <item.icon className={iconClass} strokeWidth={1.75} aria-hidden />

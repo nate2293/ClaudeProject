@@ -191,4 +191,6 @@ export interface StylistTurn {
     outfits?: StylistOutfit[];
     /** The reply couldn't be fetched; offer to try again. */
     failed?: boolean;
+    /** When the turn was added (ms since epoch), for the timestamp. */
+    at?: number;
 }

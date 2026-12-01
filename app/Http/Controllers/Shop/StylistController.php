@@ -9,19 +9,10 @@ use App\Models\Product;
 use App\Stylist\OutfitStylist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
-/** The AI stylist page, and the endpoint its chat talks to. */
+/** The endpoint the AI stylist widget talks to. */
 class StylistController extends Controller
 {
-    public function show(): Response
-    {
-        return Inertia::render('stylist', [
-            'enabled' => OutfitStylist::isConfigured(),
-        ]);
-    }
-
     public function respond(StylistMessageRequest $request, OutfitStylist $stylist): JsonResponse
     {
         if (! OutfitStylist::isConfigured()) {

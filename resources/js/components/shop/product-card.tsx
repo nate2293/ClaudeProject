@@ -23,7 +23,7 @@ export function SwingTag({ badge, className }: { badge: ProductBadge; className?
 }
 
 /** Adds one unit to the bag, resolving or rejecting with the server's message. */
-function addToBag(product: Product, colour: string, size: string): Promise<void> {
+export function addToBag(product: Product, colour: string, size: string): Promise<void> {
     return new Promise((resolve, reject) => {
         router.post(
             route('cart.lines.store'),

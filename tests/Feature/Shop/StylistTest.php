@@ -40,12 +40,12 @@ class StylistTest extends TestCase
         return ['messages' => [['role' => 'user', 'content' => $message]]];
     }
 
-    public function test_the_page_says_whether_the_stylist_is_switched_on()
+    public function test_every_page_says_whether_the_stylist_is_switched_on()
     {
-        $this->get(route('stylist'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('stylist')->where('enabled', true));
+        $this->get(route('home'))->assertOk()->assertInertia(fn (Assert $page) => $page->where('shop.stylistEnabled', true));
 
         config(['services.anthropic.key' => null]);
-        $this->get(route('stylist'))->assertInertia(fn (Assert $page) => $page->where('enabled', false));
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('shop.stylistEnabled', false));
         $this->postJson(route('stylist.messages'), $this->chat())->assertStatus(503);
         $this->assertSame([], $this->claude->requests);
     }

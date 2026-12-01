@@ -7,6 +7,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Search, ShoppingBag, Sparkles } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { AccountMenu } from './account-menu';
+import { openStylist } from './stylist-widget';
 
 /** A small underlined search field; Enter searches the shop. */
 function HeaderSearch({ initial }: { initial: string }) {
@@ -51,15 +52,13 @@ function HeaderSearch({ initial }: { initial: string }) {
  */
 export function SiteHeader() {
     const { props, url } = usePage<SharedData>();
-    const { navigation, cart } = props;
+    const { navigation, cart, shop } = props;
     const query = new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? '';
 
-    const items = [{ label: 'Home', href: route('home') }, ...primaryNav(navigation), { label: 'AI stylist', href: route('stylist') }].map(
-        (link) => ({
-            ...link,
-            active: isCurrentUrl(link.href, url),
-        }),
-    );
+    const items = [{ label: 'Home', href: route('home') }, ...primaryNav(navigation)].map((link) => ({
+        ...link,
+        active: isCurrentUrl(link.href, url),
+    }));
 
     // Help and About from the footer, so delivery, returns and the legal pages are always one tap away.
     const groups = footerLinks(navigation)
@@ -82,11 +81,11 @@ export function SiteHeader() {
             actions={
                 <div className="hidden items-center gap-0.5 lg:flex">
                     <HeaderSearch initial={query} />
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href={route('stylist')} aria-label="AI stylist">
+                    {shop.stylistEnabled && (
+                        <Button variant="ghost" size="icon" onClick={openStylist} aria-label="Ask the AI stylist">
                             <Sparkles className="size-5!" />
-                        </Link>
-                    </Button>
+                        </Button>
+                    )}
                     <AccountMenu />
                     <Button variant="ghost" size="icon" asChild className="relative">
                         <Link href={route('cart.index')} aria-label={`Shopping bag, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`}>

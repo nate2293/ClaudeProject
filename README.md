@@ -19,7 +19,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), and stock per colour and size.
 - **Checkout:** Stripe-hosted payment; stock is held while the shopper pays; webhooks are processed on the queue, with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, contact preferences and linked sign-in accounts.
-- **AI stylist (`/stylist`):** Claude searches the catalogue with tools and presents outfits as product cards. It never changes the bag; the shopper adds pieces themselves.
+- **AI stylist:** a floating chat on every page. Claude searches the catalogue with tools and presents outfits as product rows with sizes to add to the bag. It never adds anything itself.
 - **Compliance:** VAT on receipts, double opt-in newsletter, policy pages, security headers with a nonce-based CSP.
 
 ## Installation
@@ -59,7 +59,7 @@ php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to 
 php artisan shop:test-email you@example.com
 ```
 
-**Use the AI stylist.** Set `ANTHROPIC_API_KEY` in `.env`, then open `/stylist`, or call it from code:
+**Use the AI stylist.** Set `ANTHROPIC_API_KEY` in `.env` and a ✦ chat button appears on every shop page. You can also call it from code:
 
 ```php
 use App\Stylist\OutfitStylist;

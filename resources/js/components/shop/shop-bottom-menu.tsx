@@ -4,9 +4,10 @@ import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn, isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { LayoutGrid, LogOut, Monitor, Moon, Package, Search, ShoppingBag, Sun, User, UserRound } from 'lucide-react';
+import { LayoutGrid, LogOut, Monitor, Moon, Package, Search, ShoppingBag, Sparkles, Sun, User, UserRound } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { SignInOptions } from './account-menu';
+import { openStylist } from './stylist-widget';
 
 const themes: { key: Appearance; label: string; icon: typeof Sun }[] = [
     { key: 'light', label: 'Light', icon: Sun },
@@ -51,7 +52,7 @@ function SearchPanel({ close }: { close: () => void }) {
  */
 export function ShopBottomMenu() {
     const { props, url } = usePage<SharedData>();
-    const { auth, cart, navigation } = props;
+    const { auth, cart, navigation, shop } = props;
     const { appearance, updateAppearance } = useAppearance();
     const links = primaryNav(navigation);
 
@@ -85,6 +86,7 @@ export function ShopBottomMenu() {
             ),
         },
         { id: 'search', label: 'Search', icon: Search, panel: (close) => <SearchPanel close={close} /> },
+        ...(shop.stylistEnabled ? [{ id: 'stylist', label: 'AI stylist', icon: Sparkles, onSelect: openStylist }] : []),
         { id: 'bag', label: 'Bag', icon: ShoppingBag, href: route('cart.index'), badge: cart.count, active: url.startsWith('/cart') },
         {
             id: 'account',

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Cart\Cart;
 use App\Models\Category;
+use App\Stylist\OutfitStylist;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -58,6 +59,8 @@ class HandleInertiaRequests extends Middleware
                 'freeShippingThreshold' => config('shop.shipping.free_threshold'),
                 'standardShippingRate' => config('shop.shipping.standard_rate'),
                 'returnDays' => config('shop.return_days'),
+                // Whether the AI stylist widget is shown (it needs an Anthropic API key).
+                'stylistEnabled' => OutfitStylist::isConfigured(),
                 'maxQuantity' => config('shop.max_quantity_per_line'),
                 'lowStockThreshold' => config('shop.stock.low_stock_threshold'),
                 'business' => [

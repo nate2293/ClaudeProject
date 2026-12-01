@@ -1,0 +1,193 @@
+import { AiChatFloatingWidget, type AiChatMessage } from '@/components/ui/ai-chat-floating-widget';
+import { Button } from '@/components/ui/button';
+import { useStylistChat } from '@/hooks/use-stylist-chat';
+import { cn } from '@/lib/utils';
+import { type SharedData } from '@/types';
+import type { Product, StylistOutfit } from '@/types/shop';
+import { Link, usePage } from '@inertiajs/react';
+import { Check, LoaderCircle, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Price } from './price';
+import { addToBag } from './product-card';
+import { ProductImage } from './product-image';
+
+const OPEN_KEY = 'loom-lane-stylist-open';
+
+/** Other parts of the page (e.g. the header's ✦ button) open the stylist with this event. */
+export const OPEN_STYLIST_EVENT = 'stylist:open';
+
+export function openStylist() {
+    window.dispatchEvent(new Event(OPEN_STYLIST_EVENT));
+}
+
+const suggestions = ['Winter walk outfit', 'Wedding guest look', 'Smart-casual under £200', 'Weekend away in Edinburgh'];
+
+/** One piece of an outfit: picture, name, colour, price, why, and sizes to add straight to the bag. */
+function OutfitPiece({ product, colour, reason }: { product: Product; colour: string | null; reason: string }) {
+    const shown = colour ?? product.colours[0]?.name ?? '';
+    const swatch = product.colours.find((c) => c.name === shown)?.hex ?? product.swatch;
+    const sizes = product.sizes.map((size) => ({
+        size,
+        available: product.stock ? (product.stock.find((s) => s.colour === shown && s.size === size)?.available ?? 0) > 0 : product.inStock !== false,
+    }));
+    const [state, setState] = useState<{ size: string; status: 'adding' | 'added' } | null>(null);
+    const [error, setError] = useState<string>();
+
+    const add = (size: string) => {
+        setError(undefined);
+        setState({ size, status: 'adding' });
+        addToBag(product, shown, size)
+            .then(() => setState({ size, status: 'added' }))
+            .catch((reason: Error) => {
+                setState(null);
+                setError(reason.message);
+            });
+    };
+
+    return (
+        <li className="flex gap-3">
+            <Link
+                href={product.href}
+                className="rounded-tile focus-visible:ring-ring block size-16 shrink-0 overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
+                tabIndex={-1}
+                aria-hidden
+            >
+                <ProductImage src={product.image} alt="" swatch={swatch} />
+            </Link>
+            <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                    <Link
+                        href={product.href}
+                        className="hover:text-primary focus-visible:ring-ring truncate rounded-sm text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        {product.name}
+                    </Link>
+                    <Price amount={product.price} compareAt={product.compareAtPrice} className="shrink-0 text-sm" />
+                </div>
+                <p className="text-muted-foreground text-xs">{shown}</p>
+                {reason && <p className="text-muted-foreground text-xs italic">{reason}</p>}
+
+                {sizes.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1" role="group" aria-label={`Add ${product.name} to bag`}>
+                        {sizes.map(({ size, available }) => {
+                            const busy = state?.size === size && state.status === 'adding';
+                            const added = state?.size === size && state.status === 'added';
+
+                            return (
+                                <Button
+                                    key={size}
+                                    variant="outline"
+                                    size="sm"
+                                    className={cn('h-7 min-w-9 px-2 text-xs', added && 'border-primary text-primary')}
+                                    disabled={!available || state?.status === 'adding'}
+                                    onClick={() => add(size)}
+                                    aria-label={`${available ? 'Add' : 'Sold out:'} ${product.name} in ${shown}, size ${size}${available ? ', to bag' : ''}`}
+                                >
+                                    {busy ? (
+                                        <LoaderCircle aria-hidden className="size-3 animate-spin" />
+                                    ) : added ? (
+                                        <Check aria-hidden className="size-3" />
+                                    ) : null}
+                                    {size}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                )}
+                <p aria-live="polite" className={cn('text-xs', error ? 'text-destructive mt-1' : 'sr-only')}>
+                    {error ?? (state?.status === 'added' ? `${product.name} in ${shown}, size ${state.size}, added to your bag.` : '')}
+                </p>
+            </div>
+        </li>
+    );
+}
+
+function Outfit({ outfit }: { outfit: StylistOutfit }) {
+    return (
+        <section aria-label={outfit.title} className="bg-background rounded-tile border p-3">
+            <h3 className="text-sm font-medium">{outfit.title}</h3>
+            {outfit.note && <p className="text-muted-foreground mt-0.5 text-xs">{outfit.note}</p>}
+            <ul className="mt-3 space-y-3">
+                {outfit.items.map((item) => (
+                    <OutfitPiece key={item.product.id} product={item.product} colour={item.colour} reason={item.reason} />
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+/**
+ * The AI stylist as a floating chat on every shop page. Outfits arrive as
+ * compact product rows with sizes to add straight to the bag. The chat and
+ * whether it's open survive moving between pages.
+ */
+export function StylistWidget() {
+    const { stylistEnabled } = usePage<SharedData>().props.shop;
+    const { turns, pending, send, retry, reset } = useStylistChat();
+    const [open, setOpen] = useState(() => {
+        try {
+            return sessionStorage.getItem(OPEN_KEY) === '1';
+        } catch {
+            return false;
+        }
+    });
+
+    useEffect(() => {
+        try {
+            sessionStorage.setItem(OPEN_KEY, open ? '1' : '0');
+        } catch {
+            // Not remembered across pages; nothing else breaks.
+        }
+    }, [open]);
+
+    useEffect(() => {
+        const handler = () => setOpen(true);
+        window.addEventListener(OPEN_STYLIST_EVENT, handler);
+        return () => window.removeEventListener(OPEN_STYLIST_EVENT, handler);
+    }, []);
+
+    if (!stylistEnabled) return null;
+
+    const messages: AiChatMessage[] = turns.map((turn, i) => ({
+        id: `${i}-${turn.at ?? 0}`,
+        role: turn.role,
+        content: turn.content,
+        at: turn.at,
+        error: turn.failed,
+        extra:
+            turn.failed && i === turns.length - 1 ? (
+                <Button variant="outline" size="sm" onClick={retry}>
+                    Try again
+                </Button>
+            ) : turn.outfits?.length ? (
+                <div className="space-y-3">
+                    {turn.outfits.map((outfit) => (
+                        <Outfit key={outfit.title} outfit={outfit} />
+                    ))}
+                </div>
+            ) : undefined,
+    }));
+
+    return (
+        <AiChatFloatingWidget
+            title="Loom & Lane stylist"
+            status={{ label: 'Online', online: true }}
+            icon={<Sparkles />}
+            greeting="Hi! Tell me the occasion, the weather or your budget, and I’ll put an outfit together from what’s in stock."
+            messages={messages}
+            suggestions={suggestions}
+            suggestionsOnlyAtStart
+            onSend={(text) => send(text)}
+            onReset={reset}
+            pending={pending}
+            pendingLabel="Putting an outfit together…"
+            placeholder={turns.length ? 'Ask for changes, e.g. “something warmer”' : 'What do you need an outfit for?'}
+            footerNote="Suggestions by Claude, an AI. They may not always be right, so check sizes before you buy."
+            launcherLabel="Ask the AI stylist"
+            // Phones and tablets open it from the bottom menu, so the round button doesn't cover the page.
+            launcherClassName="hidden lg:grid"
+            open={open}
+            onOpenChange={setOpen}
+        />
+    );
+}
