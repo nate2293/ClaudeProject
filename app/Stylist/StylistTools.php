@@ -41,7 +41,8 @@ class StylistTools
             [
                 'name' => 'search_products',
                 'description' => 'Search the Loom & Lane catalogue. Returns matching products with their id, department, type, '
-                    .'price in pounds, colours, sizes, materials and whether they are in stock. Use it before suggesting anything: '
+                    .'price in pounds, colours, sizes, materials, whether they are in stock, and colours_in_stock (the colours '
+                    .'that can be bought: only pick one of those). Use it before suggesting anything: '
                     .'only products it returns exist. Filters are combined; pass null for any you don\'t need. Search several '
                     .'times with different filters to build a full outfit (for example once per type).',
                 'strict' => true,
@@ -119,7 +120,7 @@ class StylistTools
     /** @param  array<string, mixed>  $input */
     private function searchProducts(array $input): array
     {
-        $query = Product::active()->with('category')->withStockStatus();
+        $query = Product::active()->with('category', 'stockLevels')->withStockStatus();
 
         if (filled($keyword = $input['keyword'] ?? null)) {
             $this->search->constrain($query, mb_substr(trim((string) $keyword), 0, 60));
@@ -157,6 +158,7 @@ class StylistTools
             'sizes' => $p->sizes ?? [],
             'materials' => $p->materials,
             'in_stock' => (bool) $p->in_stock,
+            'colours_in_stock' => $p->stockLevels->filter(fn ($level) => $level->available() > 0)->pluck('colour')->unique()->values(),
         ])->all(), JSON_UNESCAPED_UNICODE), 'isError' => false];
     }
 
@@ -168,7 +170,7 @@ class StylistTools
         }
 
         $items = collect($input['items'] ?? [])->filter(fn ($item) => is_array($item) && is_numeric($item['product_id'] ?? null))->take(self::MAX_ITEMS);
-        $products = Product::active()->whereKey($items->pluck('product_id')->map(fn ($id) => (int) $id)->all())->get()->keyBy('id');
+        $products = Product::active()->with('stockLevels')->whereKey($items->pluck('product_id')->map(fn ($id) => (int) $id)->all())->get()->keyBy('id');
 
         $valid = $items->filter(fn (array $item) => $products->has((int) $item['product_id']))->map(fn (array $item) => [
             'product_id' => (int) $item['product_id'],
@@ -195,14 +197,23 @@ class StylistTools
         ];
     }
 
-    /** The product's colour with that name (any case), or null to use its default. */
+    /**
+     * The colour to show: the one asked for (matched by name, any case) if it can
+     * be bought, otherwise the first colour that can, so a card never opens on a
+     * sold-out colourway when another is available. Null leaves the default.
+     */
     private function matchColour(Product $product, mixed $colour): ?string
     {
-        if (! is_string($colour) || $colour === '') {
-            return null;
+        $inStock = $product->stockLevels->filter(fn ($level) => $level->available() > 0)->pluck('colour')->unique()->values();
+        $asked = is_string($colour) && $colour !== ''
+            ? collect($product->colours ?? [])->first(fn (array $c) => strcasecmp($c['name'], trim($colour)) === 0)['name'] ?? null
+            : null;
+
+        if ($inStock->isEmpty() || ($asked !== null && $inStock->contains($asked))) {
+            return $asked;
         }
 
-        return collect($product->colours ?? [])->first(fn (array $c) => strcasecmp($c['name'], trim($colour)) === 0)['name'] ?? null;
+        return $inStock->first();
     }
 
     /**

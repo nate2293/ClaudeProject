@@ -95,6 +95,28 @@ class StylistTest extends TestCase
         $this->assertStringContainsString('Left out unknown ids', $this->toolResult($this->claude->requests[2])['content']);
     }
 
+    public function test_a_sold_out_colour_is_swapped_for_one_in_stock()
+    {
+        $scarf = Product::factory()->for(Category::factory())->create([
+            'name' => 'Cashmere Scarf',
+            'colours' => [['name' => 'Rust', 'hex' => '#a0522d'], ['name' => 'Grey', 'hex' => '#888888']],
+        ]);
+        $scarf->stockLevels()->where('colour', 'Rust')->update(['on_hand' => 0]);
+
+        $this->claude->replies = [
+            FakeClaude::toolUse('toolu_1', 'search_products', ['keyword' => 'cashmere', 'department' => null, 'type' => null, 'max_price' => null, 'in_stock_only' => true]),
+            FakeClaude::toolUse('toolu_2', 'show_outfit', ['title' => 'Cosy', 'note' => '', 'items' => [['product_id' => $scarf->id, 'colour' => 'Rust', 'reason' => 'warmth']]]),
+            FakeClaude::text('Done.'),
+        ];
+
+        $this->postJson(route('stylist.messages'), $this->chat())
+            ->assertOk()
+            ->assertJsonPath('outfits.0.items.0.colour', 'Grey');
+
+        // Claude was told which colours can be bought.
+        $this->assertStringContainsString('"colours_in_stock":["Grey"]', $this->toolResult($this->claude->requests[1])['content']);
+    }
+
     public function test_a_refusal_gets_a_polite_reply_and_no_outfits()
     {
         $this->claude->replies = [FakeClaude::refusal()];
