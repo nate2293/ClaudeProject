@@ -49,4 +49,10 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
+    // The AI stylist (app/Stylist). Without a key the stylist page explains it isn't switched on.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'stylist_model' => env('STYLIST_MODEL', 'claude-opus-5-5'),
+    ],
+
 ];

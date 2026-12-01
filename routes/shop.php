@@ -6,6 +6,7 @@ use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\NewsletterController;
 use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Shop\StylistController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,10 @@ Route::delete('cart/lines/{line}', [CartController::class, 'destroy'])->block()-
 // Checkout (Stripe hosted checkout). The webhook lives in routes/webhooks.php.
 Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->block()->name('checkout.store');
 Route::get('checkout/success', [CheckoutController::class, 'success'])->block()->name('checkout.success');
+
+// AI stylist: the page, and its chat endpoint (rate limited: each message costs an API call).
+Route::get('stylist', [StylistController::class, 'show'])->name('stylist');
+Route::post('stylist/messages', [StylistController::class, 'respond'])->middleware('throttle:stylist')->name('stylist.messages');
 
 // Newsletter
 Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

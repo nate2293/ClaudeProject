@@ -176,3 +176,19 @@ export interface AccountOrder {
         href: string | null;
     }[];
 }
+
+/** One outfit the AI stylist put together (App\Http\Controllers\Shop\StylistController). */
+export interface StylistOutfit {
+    title: string;
+    note: string;
+    items: { product: Product; colour: string | null; reason: string }[];
+}
+
+/** A turn in the stylist chat, as the browser keeps it. */
+export interface StylistTurn {
+    role: 'user' | 'assistant';
+    content: string;
+    outfits?: StylistOutfit[];
+    /** The reply couldn't be fetched; offer to try again. */
+    failed?: boolean;
+}

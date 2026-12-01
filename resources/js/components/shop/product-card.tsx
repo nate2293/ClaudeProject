@@ -42,7 +42,13 @@ function addToBag(product: Product, colour: string, size: string): Promise<void>
  * A product in a listing: browse its colourways in place, and add it to the
  * bag without leaving the page (choosing a size in the card).
  */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+    product,
+    initialColour,
+}: {
+    product: Product;
+    /** Open on this colourway instead of the default. */ initialColour?: string | null;
+}) {
     const soldOut = product.inStock === false;
     const stock = product.stock;
 
@@ -53,7 +59,7 @@ export function ProductCard({ product }: { product: Product }) {
             href={product.href}
             colourways={product.colours}
             image={product.image}
-            initialColour={featureColour(product)?.name}
+            initialColour={initialColour ?? featureColour(product)?.name}
             price={<Price amount={product.price} compareAt={product.compareAtPrice} />}
             badge={
                 soldOut ? (
