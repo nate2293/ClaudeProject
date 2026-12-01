@@ -1,34 +1,131 @@
 # Loom & Lane
 
-An online clothing shop built with Laravel 12, Inertia 2, React 19, TypeScript,
-Tailwind CSS v4 and shadcn/ui. Payments go through Stripe Checkout.
+A UK online clothing shop with an AI stylist. Shoppers browse the collection, pay through Stripe Checkout, manage orders in their account, and can ask a Claude-powered stylist to put an outfit together from what's in stock. The stylist shows its picks as real product cards they can add to their bag. Built with Laravel 12, Inertia 2, React 19, TypeScript, Tailwind CSS v4 and shadcn/ui.
 
-## Local development
+| Area | Details |
+| --- | --- |
+| **Stack** | Laravel 12 · Inertia 2 · React 19 · TypeScript · Tailwind v4 · shadcn/ui |
+| **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
+| **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
+| **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
+| **Tests** | PHPUnit, 165 tests |
+
+## Why it exists
+
+Small clothing brands need more than a template shop. They need checkout that never oversells, accounts and emails that meet UK rules, and a way to help shoppers who don't know where to start. Loom & Lane puts those pieces into one codebase. Stock is held during checkout, orders reconcile with Stripe even when webhooks fail, the newsletter is double opt-in, and the policy pages draw on the shop's real business details. The AI stylist turns "what should I wear to a winter wedding?" into a complete, in-stock outfit.
+
+## Features
+
+- **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), and stock per colour and size.
+- **Checkout:** Stripe-hosted payment; stock is held while the shopper pays; webhooks are processed on the queue, with a reconciliation job as backup.
+- **Accounts:** email or Google sign-in, order history, contact preferences and linked sign-in accounts.
+- **AI stylist (`/stylist`):** Claude searches the catalogue with tools and presents outfits as product cards. It never changes the bag; the shopper adds pieces themselves.
+- **Compliance:** VAT on receipts, double opt-in newsletter, policy pages, security headers with a nonce-based CSP.
+
+## Installation
+
+Requires PHP 8.2+, Composer, Node 20+ and npm. Local development uses SQLite and needs no other services.
 
 ```bash
+git clone https://github.com/nate2293/ClaudeProject.git loom-lane && cd loom-lane
 composer install && npm install
 cp .env.example .env && php artisan key:generate
-php artisan migrate --seed
+php artisan migrate --seed     # sample catalogue
 php artisan storage:link
-composer dev               # app, queue, logs and Vite together
+composer dev                   # app, queue worker, logs and Vite together
 ```
 
-Local development uses SQLite and needs no other services. Search uses the
-database, and `php artisan shop:stock <product-slug>` shows or sets stock. For payments, add
-Stripe **test** keys to `.env`, then run
-`stripe listen --forward-to localhost:8000/stripe/webhook` to receive webhooks
-and pay with the test card `4242 4242 4242 4242`. Webhooks are applied by the queue
-worker that `composer dev` starts.
+Open <http://127.0.0.1:8000>.
 
-## Tests
+## Usage
+
+**Take a test payment.** Add Stripe **test** keys to `.env`, forward webhooks, and pay with the card `4242 4242 4242 4242`:
 
 ```bash
-composer test              # SQLite in memory
-composer test:services     # PostgreSQL + Redis, as in production (see docs/deployment.md)
+stripe listen --forward-to localhost:8000/stripe/webhook
 ```
 
-## Deploying
+**Manage stock** from the command line:
 
-See [docs/deployment.md](docs/deployment.md). It covers the services to provision,
-environment settings, deploy steps, cron, the Stripe webhook, monitoring and the
-backup restore drill.
+```bash
+php artisan shop:stock merino-crew-neck-jumper                        # show stock per variant
+php artisan shop:stock merino-crew-neck-jumper 12 --colour=Navy --size=M
+php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to every variant
+```
+
+**Check email is set up:**
+
+```bash
+php artisan shop:test-email you@example.com
+```
+
+**Use the AI stylist.** Set `ANTHROPIC_API_KEY` in `.env`, then open `/stylist`, or call it from code:
+
+```php
+use App\Stylist\OutfitStylist;
+
+$reply = app(OutfitStylist::class)->reply([
+    ['role' => 'user', 'content' => 'A warm outfit for a winter walk, under £300'],
+]);
+
+$reply->text;     // "I've put together a warm layered look…"
+$reply->outfits;  // [['title' => …, 'note' => …, 'items' => [['product_id' => 12, 'colour' => 'Navy', 'reason' => …]]]]
+```
+
+**Run the tests:**
+
+```bash
+composer test               # SQLite in memory; Stripe and Claude are faked, so no keys or network needed
+composer test:services      # PostgreSQL + Redis, as in production
+```
+
+## Configuration
+
+Everything is set in `.env`. See `.env.example` for the full list.
+
+| Variable | What it does |
+| --- | --- |
+| `APP_URL`, `APP_ENV`, `APP_DEBUG` | Standard Laravel settings |
+| `DB_CONNECTION`, `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | SQLite/file/database locally; PostgreSQL and Redis in production |
+| `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Payments. Use test keys locally. |
+| `ANTHROPIC_API_KEY` | Turns on the AI stylist. Leave empty to keep it off. |
+| `STYLIST_MODEL` | Claude model for the stylist (default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Continue with Google" sign-in |
+| `MAIL_MAILER`, `RESEND_KEY`, `MAIL_FROM_ADDRESS` | Order and newsletter email (`log` locally) |
+| `SCOUT_DRIVER` | `null` for database search, `meilisearch` for a search engine |
+| `SHOP_MEDIA_DISK`, `AWS_*` | Product images: `public` locally, `s3` in production |
+| `SHOP_LEGAL_NAME`, `SHOP_ADDRESS`, `SHOP_COMPANY_NUMBER`, `SHOP_VAT_NUMBER`, `SHOP_ICO_NUMBER` | Business details shown on policy pages and in the footer |
+| `SHOP_VAT_RATE_BPS` | VAT rate in basis points (`2000` = 20%) |
+| `SHOP_RESERVATION_MINUTES` | How long stock is held during checkout (default 30) |
+| `SENTRY_LARAVEL_DSN` | Error monitoring |
+
+Shop rules live in `config/shop.php`: the free-delivery threshold (£75), standard delivery (£4.95), the returns window (30 days) and the maximum quantity per line.
+
+Deploying to production (services, cron, the webhook, monitoring, the backup restore drill) is covered in [docs/deployment.md](docs/deployment.md).
+
+## Project layout
+
+```text
+app/Actions, app/Cart, app/Payments   checkout, bag and Stripe
+app/Stylist                           the AI stylist and its tools
+resources/js/pages                    Inertia pages (React)
+resources/js/components/ui            shared components (buttons, navbar, footer…)
+config/shop.php                       shop rules and business details
+docs/deployment.md                    production guide
+```
+
+## Contributing
+
+1. Branch from `main` and keep changes focused.
+2. Before you open a pull request, run:
+
+   ```bash
+   composer test && vendor/bin/pint --test
+   npx tsc --noEmit && npm run lint && npm run format:check
+   ```
+
+3. Add or update tests for behaviour changes, and never commit `.env` or real keys.
+
+## License
+
+No licence has been chosen yet, so all rights are reserved by the owner. (The `"MIT"` in `composer.json` comes from the Laravel starter kit. Update it when a licence is added.)
