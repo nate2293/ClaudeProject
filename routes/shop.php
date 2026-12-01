@@ -7,6 +7,7 @@ use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\NewsletterController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\SavedItemsController;
+use App\Http\Controllers\Shop\StockAlertController;
 use App\Http\Controllers\Shop\StylistController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,13 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::post('saved/outfit', [SavedItemsController::class, 'storeOutfit'])->name('saved.outfit');
     Route::delete('saved/{product}', [SavedItemsController::class, 'destroy'])->name('saved.destroy');
 });
+
+// Back-in-stock alerts. The stop link is one click (GET from the email, POST from mail clients).
+Route::post('stock-alerts', [StockAlertController::class, 'store'])->middleware('throttle:10,1')->name('stock-alerts.store');
+Route::match(['get', 'post'], 'stock-alerts/stop/{token}', [StockAlertController::class, 'destroy'])
+    ->middleware('throttle:20,1')
+    ->withoutMiddleware(VerifyCsrfToken::class)
+    ->name('stock-alerts.destroy');
 
 // Newsletter
 Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

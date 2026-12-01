@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import ShopLayout from '@/layouts/shop-layout';
 import { Link } from '@inertiajs/react';
 
-type State = 'confirmed' | 'unsubscribed' | 'invalid';
+type State = 'confirmed' | 'unsubscribed' | 'invalid' | 'alert-stopped';
 
 const copy: Record<State, { title: string; body: string }> = {
     confirmed: {
@@ -13,6 +13,10 @@ const copy: Record<State, { title: string; body: string }> = {
     unsubscribed: {
         title: 'You’ve been unsubscribed',
         body: 'You won’t receive any more newsletters from us. Changed your mind? You can sign up again at the bottom of any page.',
+    },
+    'alert-stopped': {
+        title: 'Alert stopped',
+        body: 'We won’t email you about that item. You can ask again from any sold-out size on the product page.',
     },
     invalid: {
         title: 'This link has expired',

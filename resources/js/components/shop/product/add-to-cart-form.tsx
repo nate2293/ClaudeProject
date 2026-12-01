@@ -7,6 +7,7 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle, ShoppingBag } from 'lucide-react';
 import { type FormEvent } from 'react';
 import { QuantityStepper } from '../quantity-stepper';
+import { BackInStockForm } from './back-in-stock-form';
 
 interface AddToCartFormProps {
     product: Product;
@@ -128,6 +129,12 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                     <InputError message={errors.size} className="mt-2" />
                 </fieldset>
             )}
+
+            <BackInStockForm
+                product={product}
+                colour={data.colour}
+                soldOutSizes={product.stock ? product.sizes.filter((size) => availableFor(size) === 0) : []}
+            />
 
             {selectedAvailable !== null && selectedAvailable > 0 && selectedAvailable <= lowStockThreshold && (
                 <p className="text-brand text-sm font-medium" role="status">

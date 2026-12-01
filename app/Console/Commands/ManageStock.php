@@ -69,6 +69,9 @@ class ManageStock extends Command
                         : $level->update(['on_hand' => (int) $quantity]);
                 }
             }
+
+            // Tell anyone waiting for a size that's now back.
+            $this->call('shop:notify-restocks');
         }
 
         $this->info($product->name);
