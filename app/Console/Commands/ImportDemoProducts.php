@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\Shop\ProductController;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Console\Command;
@@ -66,6 +67,7 @@ class ImportDemoProducts extends Command
         if ($this->option('fresh') || $this->option('remove')) {
             $removed = $this->removeDemoProducts();
             $this->info("Removed {$removed} demo products.");
+            ProductController::forgetRelatedCaches();
 
             if ($this->option('remove')) {
                 return self::SUCCESS;
@@ -97,6 +99,8 @@ class ImportDemoProducts extends Command
         }
 
         $this->featureDemoProducts((int) $this->option('feature'));
+        // Product pages cache their "you might also like" picks: refresh them to include the new products.
+        ProductController::forgetRelatedCaches();
 
         $this->info("Imported {$imported} demo products from DummyJSON.".($failed ? " {$failed} categories failed." : ''));
 

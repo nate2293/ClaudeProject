@@ -17,6 +17,18 @@ class ProductController extends Controller
     /** How long a product's related-product picks are cached. */
     private const RELATED_CACHE_SECONDS = 3600;
 
+    /** Cache key for a product's related-product picks. */
+    public static function relatedCacheKey(int $productId): string
+    {
+        return "products.{$productId}.related";
+    }
+
+    /** Drop every product's cached related picks, e.g. after products are added or removed in bulk. */
+    public static function forgetRelatedCaches(): void
+    {
+        Product::query()->pluck('id')->each(fn (int $id) => Cache::forget(self::relatedCacheKey($id)));
+    }
+
     public function show(Product $product): Response
     {
         abort_unless($product->is_active, 404);
@@ -39,7 +51,7 @@ class ProductController extends Controller
      */
     private function related(Product $product): Collection
     {
-        $ids = Cache::remember("products.{$product->id}.related", self::RELATED_CACHE_SECONDS, fn () => Product::active()
+        $ids = Cache::remember(self::relatedCacheKey($product->id), self::RELATED_CACHE_SECONDS, fn () => Product::active()
             ->whereBelongsTo($product->category)
             ->whereKeyNot($product->id)
             ->orderByRaw('case when type = ? then 0 else 1 end', [$product->type])
