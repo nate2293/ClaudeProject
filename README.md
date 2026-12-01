@@ -53,6 +53,13 @@ php artisan shop:stock merino-crew-neck-jumper 12 --colour=Navy --size=M
 php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to every variant
 ```
 
+**Fill the shop with sample clothing** (testing only). This imports about 40 products with photos from the free [DummyJSON](https://dummyjson.com) API. They aren't real products, and the photos aren't licensed for a live shop:
+
+```bash
+php artisan shop:import-demo            # import or refresh (safe to run again)
+php artisan shop:import-demo --remove   # take them all out again
+```
+
 **Check email is set up:**
 
 ```bash
