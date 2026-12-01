@@ -42,7 +42,7 @@ export interface SharedData {
         lowStockThreshold: number;
         business: BusinessDetails;
     };
-    cart: { count: number };
+    cart: { count: number; subtotal: number };
     /** Show the Style lab (local development only). */
     styleLab: boolean;
     flash: { success: string | null; error: string | null };

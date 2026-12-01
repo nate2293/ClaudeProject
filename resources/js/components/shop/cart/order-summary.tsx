@@ -1,6 +1,7 @@
 import { Separator } from '@/components/ui/separator';
 import { formatPrice } from '@/lib/format';
 import { type ReactNode } from 'react';
+import { FreeDeliveryProgress } from './free-delivery-progress';
 
 interface OrderSummaryProps {
     subtotal: number;
@@ -16,9 +17,6 @@ interface OrderSummaryProps {
 }
 
 export function OrderSummary({ subtotal, shipping, total, freeShippingThreshold, currency, vat, children }: OrderSummaryProps) {
-    const remaining = freeShippingThreshold ? Math.max(freeShippingThreshold - subtotal, 0) : 0;
-    const progress = freeShippingThreshold ? Math.min((subtotal / freeShippingThreshold) * 100, 100) : 100;
-
     return (
         <section aria-labelledby="summary-heading" className="bg-muted rounded-card p-6 sm:p-8">
             <h2 id="summary-heading" className="font-display text-2xl">
@@ -26,20 +24,7 @@ export function OrderSummary({ subtotal, shipping, total, freeShippingThreshold,
             </h2>
 
             {freeShippingThreshold !== undefined && (
-                <div className="mt-5">
-                    <p className="text-sm">
-                        {remaining > 0 ? (
-                            <>
-                                You’re <strong>{formatPrice(remaining, currency)}</strong> away from free delivery.
-                            </>
-                        ) : (
-                            'You’ve unlocked free UK delivery.'
-                        )}
-                    </p>
-                    <div className="bg-border mt-2 h-0.5" aria-hidden>
-                        <div className="bg-foreground h-full transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
-                    </div>
-                </div>
+                <FreeDeliveryProgress subtotal={subtotal} threshold={freeShippingThreshold} currency={currency} className="mt-5" />
             )}
 
             <dl className="mt-6 space-y-3 text-sm">

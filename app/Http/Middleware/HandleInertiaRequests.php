@@ -74,7 +74,7 @@ class HandleInertiaRequests extends Middleware
                     'emailProvider' => config('shop.business.email_provider'),
                 ],
             ],
-            'cart' => fn () => ['count' => app(Cart::class)->count()],
+            'cart' => fn () => ['count' => app(Cart::class)->count(), 'subtotal' => app(Cart::class)->subtotal()],
             // The Style lab (shape and depth experiments) is a local development tool only.
             'styleLab' => app()->isLocal(),
             'flash' => fn () => [

@@ -1,3 +1,4 @@
+import { FreeDeliveryProgress } from '@/components/shop/cart/free-delivery-progress';
 import { Container } from '@/components/shop/container';
 import { Breadcrumbs, type Crumb } from '@/components/shop/page-header';
 import { Price } from '@/components/shop/price';
@@ -20,7 +21,8 @@ interface ProductShowProps {
 }
 
 export default function ProductShow({ product, related }: ProductShowProps) {
-    const { freeShippingThreshold } = usePage<SharedData>().props.shop;
+    const { shop, cart } = usePage<SharedData>().props;
+    const { freeShippingThreshold } = shop;
     const [colourName, setColourName] = useState(product.colours[0]?.name);
     const selectedColour = product.colours.find((colour) => colour.name === colourName);
 
@@ -55,6 +57,8 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                         <Separator className="my-8" />
 
                         <AddToCartForm key={product.id} product={product} onColourChange={setColourName} />
+
+                        {cart.subtotal > 0 && <FreeDeliveryProgress subtotal={cart.subtotal} threshold={freeShippingThreshold} className="mt-6" />}
 
                         <ul className="mt-8 space-y-3 text-sm">
                             <li className="flex items-center gap-3">

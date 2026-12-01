@@ -22,6 +22,16 @@ class CartTest extends TestCase
         ]);
     }
 
+    public function test_every_page_knows_the_bag_subtotal_for_the_free_delivery_bar()
+    {
+        $product = Product::factory()->create(['price' => 3000]);
+        $this->get(route('products.show', $product))->assertInertia(fn (Assert $page) => $page->where('cart.subtotal', 0));
+
+        $this->addToCart($product, ['quantity' => 2]);
+
+        $this->get(route('products.show', $product))->assertInertia(fn (Assert $page) => $page->where('cart.subtotal', 6000)->where('cart.count', 2));
+    }
+
     public function test_a_product_can_be_added_to_the_bag()
     {
         $product = Product::factory()->create(['price' => 3000]);
