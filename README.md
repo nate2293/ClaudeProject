@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 181 tests |
+| **Tests** | PHPUnit, 216 tests |
 
 ## Why it exists
 
@@ -16,11 +16,13 @@ Small clothing brands need more than a template shop. They need checkout that ne
 
 ## Features
 
-- **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), and stock per colour and size.
-- **Checkout:** Stripe-hosted payment; stock is held while the shopper pays; webhooks are processed on the queue, with a reconciliation job as backup.
-- **Accounts:** email or Google sign-in, order history, contact preferences and linked sign-in accounts.
-- **AI stylist:** a floating chat on every page. Claude searches the catalogue with tools and presents outfits as product rows with sizes to add to the bag. It never adds anything itself.
-- **Compliance:** VAT on receipts, double opt-in newsletter, policy pages, security headers with a nonce-based CSP.
+- **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
+- **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
+- **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
+- **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in.
+- **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
+- **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the bag; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
+- **Compliance:** VAT on receipts (recalculated after discounts), double opt-in newsletter, policy pages, and security headers with a nonce-based CSP.
 
 ## Installation
 
@@ -62,6 +64,16 @@ php artisan shop:import-demo --remove                         # take them all ou
 ```
 
 Products that still have no photo (DummyJSON has no knitwear, scarves and so on) get an openly licensed one from [Openverse](https://openverse.org). Credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
+
+**Returns** (there's no admin panel, so staff use the command line):
+
+```bash
+php artisan shop:return                     # list open returns
+php artisan shop:return R-AB12CD34 received # the parcel has arrived
+php artisan shop:return R-AB12CD34 refunded # after refunding in the Stripe Dashboard
+```
+
+**Back-in-stock emails** go out from the scheduler every five minutes (`php artisan shop:notify-restocks`), and straight after `shop:stock` restocks a size.
 
 **Check email is set up:**
 

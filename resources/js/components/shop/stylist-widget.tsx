@@ -1,6 +1,7 @@
 import { AiChatFloatingWidget, type AiChatMessage } from '@/components/ui/ai-chat-floating-widget';
 import { Button } from '@/components/ui/button';
 import { useStylistChat } from '@/hooks/use-stylist-chat';
+import { prepareImage } from '@/lib/image';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Product, StylistOutfit, StylistTurn } from '@/types/shop';
@@ -195,7 +196,7 @@ function TurnExtra({ turn, isLast, onRetry }: { turn: StylistTurn; isLast: boole
  */
 export function StylistWidget() {
     const { stylistEnabled } = usePage<SharedData>().props.shop;
-    const { turns, pending, send, retry, reset } = useStylistChat();
+    const { turns, pending, send, retry, reset, notice } = useStylistChat();
     const [open, setOpen] = useState(() => {
         try {
             return sessionStorage.getItem(OPEN_KEY) === '1';
@@ -233,7 +234,8 @@ export function StylistWidget() {
         role: turn.role,
         content: turn.content,
         at: turn.at,
-        error: turn.failed,
+        error: turn.failed || turn.notice,
+        image: turn.image,
         extra: hasExtra(turn, index === turns.length - 1) ? <TurnExtra turn={turn} isLast={index === turns.length - 1} onRetry={retry} /> : undefined,
     }));
 
@@ -246,7 +248,14 @@ export function StylistWidget() {
             messages={messages}
             suggestions={suggestions}
             suggestionsOnlyAtStart
-            onSend={(text) => send(text)}
+            allowImages
+            imageOnlyText="Find me something like this."
+            onSend={(text, file) => {
+                if (!file) return send(text);
+                prepareImage(file)
+                    .then((image) => send(text, undefined, image))
+                    .catch((error: Error) => notice(`That photo couldn’t be used: ${error.message}`));
+            }}
             onReset={reset}
             pending={pending}
             pendingLabel="Putting an outfit together…"

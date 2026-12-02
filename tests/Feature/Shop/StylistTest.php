@@ -202,6 +202,56 @@ class StylistTest extends TestCase
         $this->assertStringContainsString('[Shown outfit "Wedding guest": product ids 4, 9]', $messages[1]['content']);
     }
 
+    /** A real 2x2 PNG, base64-encoded. */
+    private function png(): string
+    {
+        $image = imagecreatetruecolor(2, 2);
+        ob_start();
+        imagepng($image);
+
+        return base64_encode((string) ob_get_clean());
+    }
+
+    public function test_a_photo_on_the_newest_message_is_sent_to_claude_as_an_image()
+    {
+        $this->claude->replies = [FakeClaude::text('That looks like a navy pea coat.')];
+
+        $this->postJson(route('stylist.messages'), ['messages' => [
+            ['role' => 'user', 'content' => 'Something like this', 'image' => ['mediaType' => 'image/png', 'data' => $this->png()]],
+        ]])->assertOk();
+
+        $content = $this->claude->requests[0]['messages'][0]['content'];
+        $this->assertSame('image', $content[0]['type']);
+        $this->assertSame('base64', $content[0]['source']['type']);
+        $this->assertSame('image/png', $content[0]['source']['media_type']);
+        $this->assertSame(['type' => 'text', 'text' => 'Something like this'], $content[1]);
+    }
+
+    public function test_earlier_photos_are_noted_not_resent()
+    {
+        $this->claude->replies = [FakeClaude::text('Here’s a cheaper one.')];
+
+        $this->postJson(route('stylist.messages'), ['messages' => [
+            ['role' => 'user', 'content' => 'Something like this', 'hadImage' => true],
+            ['role' => 'assistant', 'content' => 'Try this coat.'],
+            ['role' => 'user', 'content' => 'Cheaper?'],
+        ]])->assertOk();
+
+        $this->assertStringStartsWith('[The shopper shared a photo', $this->claude->requests[0]['messages'][0]['content']);
+    }
+
+    public function test_photos_must_really_be_images_of_an_allowed_type()
+    {
+        $send = fn (array $image) => $this->postJson(route('stylist.messages'), ['messages' => [['role' => 'user', 'content' => 'Like this', 'image' => $image]]]);
+
+        $send(['mediaType' => 'image/png', 'data' => base64_encode('<?php echo "not an image";')])->assertUnprocessable();
+        $send(['mediaType' => 'image/jpeg', 'data' => $this->png()])->assertUnprocessable(); // says JPEG, is PNG
+        $send(['mediaType' => 'image/svg+xml', 'data' => $this->png()])->assertUnprocessable();
+        $send(['mediaType' => 'image/png', 'data' => 'not base64!!'])->assertUnprocessable();
+
+        $this->assertSame([], $this->claude->requests);
+    }
+
     public function test_conversations_are_validated()
     {
         $this->postJson(route('stylist.messages'), ['messages' => []])->assertUnprocessable();

@@ -45,7 +45,7 @@ class OutfitStylist
      * The stylist's answer. With $events, the reply is streamed: text as it's
      * written and each outfit as soon as it's shown, then the same StylistReply.
      *
-     * @param  list<array{role: 'user'|'assistant', content: string}>  $conversation
+     * @param  list<array{role: 'user'|'assistant', content: string|list<array<string, mixed>>}>  $conversation
      */
     public function reply(array $conversation, ?StylistEvents $events = null): StylistReply
     {
@@ -196,6 +196,7 @@ class OutfitStylist
         How to work:
         - Find pieces with search_products, then present every outfit with show_outfit. The shopper only sees products you pass to show_outfit, so never describe products in text instead.
         - Only suggest products that search_products returned, and prefer pieces that are in stock. Don't invent products, prices, sizes, colours or stock.
+        - If the shopper shares a photo, say in a few words what you see (the garment, colour and style), then find the closest pieces in the catalogue and show them as an outfit. Don't comment on the person in the photo, only the clothes.
         - When asked to complete the look with a particular piece, search for it by name, include it in the outfit in the colour given, and build the rest around it.
         - Build complete looks where the catalogue allows (for example a top, a bottom or dress, outerwear when it's cold, an accessory).
         - When the shopper gives a budget, every outfit you show must add up to no more than it. Add up the prices before calling show_outfit, and drop or swap pieces until it fits; never show an outfit that goes over.

@@ -215,4 +215,8 @@ export interface StylistTurn {
     at?: number;
     /** Set while streaming once the reply is complete. */
     done?: boolean;
+    /** A small thumbnail of the photo the shopper shared with this message. */
+    image?: string;
+    /** A note from the page itself (e.g. an unreadable photo), never sent to the stylist. */
+    notice?: boolean;
 }

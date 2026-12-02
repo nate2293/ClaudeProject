@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Check, Copy, MessageSquare, Minus, RotateCcw, Send } from 'lucide-react';
+import { Check, Copy, ImagePlus, MessageSquare, Minus, RotateCcw, Send, X } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 export interface AiChatMessage {
@@ -13,6 +13,8 @@ export interface AiChatMessage {
     error?: boolean;
     /** Extra content under the message, e.g. product cards or a retry button. */
     extra?: ReactNode;
+    /** A photo sent with the message (URL or data: URL), shown above its text. */
+    image?: string;
 }
 
 export interface AiChatFloatingWidgetProps {
@@ -28,7 +30,12 @@ export interface AiChatFloatingWidgetProps {
     suggestions?: string[];
     /** Show the quick replies only until the first message is sent. */
     suggestionsOnlyAtStart?: boolean;
-    onSend?: (text: string) => void;
+    /** Called with the text, and the photo when one is attached (see allowImages). */
+    onSend?: (text: string, image?: File) => void;
+    /** Offer a button to attach a photo to a message. */
+    allowImages?: boolean;
+    /** Sent when there's a photo but no text. */
+    imageOnlyText?: string;
     /** Shows a "Start again" button in the header. */
     onReset?: () => void;
     pending?: boolean;
@@ -92,6 +99,8 @@ export function AiChatFloatingWidget({
     footerNote = 'Powered by AI. Responses may not always be accurate.',
     launcherLabel = 'Open chat',
     launcherClassName,
+    allowImages = false,
+    imageOnlyText = 'What’s this like?',
     open: openProp,
     defaultOpen = false,
     onOpenChange,
@@ -100,6 +109,8 @@ export function AiChatFloatingWidget({
     const [openState, setOpenState] = useState(defaultOpen);
     const open = openProp ?? openState;
     const [draft, setDraft] = useState('');
+    const [attachment, setAttachment] = useState<{ file: File; preview: string } | null>(null);
+    const fileRef = useRef<HTMLInputElement>(null);
     const id = useId();
     const launcherRef = useRef<HTMLButtonElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -141,9 +152,25 @@ export function AiChatFloatingWidget({
     }, [open, pending]);
 
     const send = (text: string) => {
-        if (!text.trim() || pending) return;
-        onSend?.(text.trim());
+        if ((!text.trim() && !attachment) || pending) return;
+        onSend?.(text.trim() || imageOnlyText, attachment?.file);
         setDraft('');
+        clearAttachment();
+    };
+
+    const attach = (file: File | undefined) => {
+        if (!file) return;
+        clearAttachment();
+        setAttachment({ file, preview: URL.createObjectURL(file) });
+        inputRef.current?.focus();
+    };
+
+    const clearAttachment = () => {
+        setAttachment((current) => {
+            if (current) URL.revokeObjectURL(current.preview);
+            return null;
+        });
+        if (fileRef.current) fileRef.current.value = '';
     };
 
     const submit = (event: FormEvent) => {
@@ -235,6 +262,9 @@ export function AiChatFloatingWidget({
                                         )}
                                     >
                                         <span className="sr-only">{message.role === 'user' ? 'You: ' : `${title}: `}</span>
+                                        {message.image && (
+                                            <img src={message.image} alt="Photo you shared" className="mb-2 max-h-40 rounded-sm object-cover" />
+                                        )}
                                         {message.content}
                                     </p>
                                     <div className="mt-1 flex items-center gap-1">
@@ -280,7 +310,42 @@ export function AiChatFloatingWidget({
                         </ul>
                     )}
 
+                    {attachment && (
+                        <div className="flex items-center gap-2 border-t px-3 pt-2.5">
+                            <img src={attachment.preview} alt="Photo to send" className="size-12 rounded-sm object-cover" />
+                            <span className="text-muted-foreground flex-1 truncate text-xs">{attachment.file.name}</span>
+                            <Button type="button" variant="ghost" size="icon" className="size-8" onClick={clearAttachment} aria-label="Remove photo">
+                                <X aria-hidden />
+                            </Button>
+                        </div>
+                    )}
+
                     <form onSubmit={submit} className="flex items-center gap-2 border-t px-3 py-2.5">
+                        {allowImages && (
+                            <>
+                                <input
+                                    ref={fileRef}
+                                    type="file"
+                                    accept="image/*"
+                                    className="sr-only"
+                                    tabIndex={-1}
+                                    aria-hidden
+                                    onChange={(event) => attach(event.target.files?.[0])}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-10 shrink-0"
+                                    onClick={() => fileRef.current?.click()}
+                                    disabled={pending}
+                                    aria-label="Attach a photo"
+                                    title="Find something like a photo"
+                                >
+                                    <ImagePlus aria-hidden />
+                                </Button>
+                            </>
+                        )}
                         <label htmlFor={`${id}-input`} className="sr-only">
                             Message
                         </label>
@@ -295,7 +360,7 @@ export function AiChatFloatingWidget({
                             enterKeyHint="send"
                             className="placeholder:text-muted-foreground h-10 min-w-0 flex-1 bg-transparent px-1 text-base outline-none sm:text-sm"
                         />
-                        <Button type="submit" variant="outline" size="icon" className="size-10" aria-label="Send" disabled={!draft.trim() || pending}>
+                        <Button type="submit" variant="outline" size="icon" className="size-10" aria-label="Send" disabled={(!draft.trim() && !attachment) || pending}>
                             <Send aria-hidden />
                         </Button>
                     </form>
