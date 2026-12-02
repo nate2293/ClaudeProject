@@ -1,11 +1,12 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { flyToBag } from '@/lib/fly-to-bag';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle, ShoppingBag } from 'lucide-react';
-import { type FormEvent } from 'react';
+import { type FormEvent, useRef } from 'react';
 import { QuantityStepper } from '../quantity-stepper';
 import { BackInStockForm } from './back-in-stock-form';
 
@@ -45,9 +46,18 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
         onColourChange?.(colour);
     }
 
+    const submitButton = useRef<HTMLButtonElement>(null);
+
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        post(route('cart.lines.store'), { preserveScroll: true });
+        post(route('cart.lines.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (!submitButton.current) return;
+                const swatch = product.colours.find((colour) => colour.name === data.colour)?.hex ?? product.swatch;
+                void flyToBag({ from: submitButton.current, image: product.image, swatch });
+            },
+        });
     }
 
     return (
@@ -149,7 +159,7 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                     max={Math.max(1, Math.min(maxQuantity, selectedAvailable ?? maxQuantity))}
                     disabled={soldOut}
                 />
-                <Button type="submit" size="lg" className="h-11 flex-1" disabled={processing || soldOut}>
+                <Button ref={submitButton} type="submit" size="lg" className="h-11 flex-1" disabled={processing || soldOut}>
                     {processing ? <LoaderCircle className="animate-spin" /> : <ShoppingBag />}
                     {soldOut ? 'Sold out' : 'Add to bag'}
                 </Button>
