@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
+import { PageCurtains } from './components/ui/page-curtains';
 import { initializeTheme } from './hooks/use-appearance';
 import { initializeStyle } from './hooks/use-style-lab';
 import { configureCurrency } from './lib/format';
@@ -23,7 +24,15 @@ createInertiaApp({
 
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        root.render(
+            <>
+                <App {...props} />
+                {/* Outside the pages, so the transition survives the page change it covers. */}
+                <PageCurtains>
+                    <span className="font-logo text-3xl sm:text-4xl">Loom &amp; Lane</span>
+                </PageCurtains>
+            </>,
+        );
     },
     progress: {
         color: '#4B5563',
