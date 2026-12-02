@@ -6,7 +6,7 @@ import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
 import { formatPrice } from '@/lib/format';
 import type { AccountOrder } from '@/types/shop';
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, Truck } from 'lucide-react';
+import { ChevronLeft, RotateCcw, Truck } from 'lucide-react';
 import { formatDate } from './index';
 
 export default function OrderDetails({ order }: { order: AccountOrder }) {
@@ -24,15 +24,40 @@ export default function OrderDetails({ order }: { order: AccountOrder }) {
                             <h2 className="font-display text-xl sm:text-2xl">Order {order.reference}</h2>
                             <p className="text-muted-foreground mt-1 text-sm">Placed {formatDate(order.placedAt, true)}</p>
                         </div>
-                        {order.tracking?.url && (
-                            <Button asChild>
-                                <a href={order.tracking.url} target="_blank" rel="noopener noreferrer">
-                                    <Truck />
-                                    Track parcel
-                                </a>
-                            </Button>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                            {order.canReturn && (
+                                <Button asChild variant="outline">
+                                    <Link href={route('account.returns.create', order.reference)}>
+                                        <RotateCcw />
+                                        Return items
+                                    </Link>
+                                </Button>
+                            )}
+                            {order.tracking?.url && (
+                                <Button asChild>
+                                    <a href={order.tracking.url} target="_blank" rel="noopener noreferrer">
+                                        <Truck />
+                                        Track parcel
+                                    </a>
+                                </Button>
+                            )}
+                        </div>
                     </div>
+                    {order.returns.length > 0 && (
+                        <div className="mt-5 border-t pt-5">
+                            <h3 className="text-sm font-medium">Returns</h3>
+                            <ul className="mt-2 space-y-1 text-sm">
+                                {order.returns.map((ret) => (
+                                    <li key={ret.reference} className="flex flex-wrap justify-between gap-2">
+                                        <span>
+                                            {ret.reference}, {ret.items} {ret.items === 1 ? 'item' : 'items'}, started {formatDate(ret.createdAt)}
+                                        </span>
+                                        <span className="text-muted-foreground">{ret.status}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <div className="mt-5 border-t pt-5">
                         <p className="font-display text-lg">{order.progress.title}</p>
                         <p className="text-muted-foreground mt-1 text-sm">{order.progress.detail}</p>

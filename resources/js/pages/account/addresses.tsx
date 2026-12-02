@@ -78,10 +78,14 @@ function AddressForm({ address, onDone }: { address?: Address; onDone: () => voi
             {field('postcode', 'Postcode', { autoComplete: 'postal-code', required: true, className: 'uppercase' })}
             {field('phone', 'Phone (optional, for the courier)', { autoComplete: 'tel', type: 'tel' })}
             <p className="text-muted-foreground text-sm sm:col-span-2">We deliver to the UK only.</p>
-            <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                <Checkbox checked={data.is_default} onCheckedChange={(checked) => setData('is_default', checked === true)} />
-                Use as my default delivery address
-            </label>
+            <div className="flex items-center gap-2 text-sm sm:col-span-2">
+                <Checkbox
+                    id={`address-default-${address?.id ?? 'new'}`}
+                    checked={data.is_default}
+                    onCheckedChange={(checked) => setData('is_default', checked === true)}
+                />
+                <label htmlFor={`address-default-${address?.id ?? 'new'}`}>Use as my default delivery address</label>
+            </div>
             <div className="flex gap-2 sm:col-span-2">
                 <Button type="submit" loading={processing}>
                     {address ? 'Save changes' : 'Save address'}

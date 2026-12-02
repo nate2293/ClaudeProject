@@ -23,7 +23,9 @@ export function SaveButton({ productId, productName, variant = 'overlay', classN
     const [optimistic, setOptimistic] = useState(isSaved);
     const [busy, setBusy] = useState(false);
 
-    useEffect(() => setOptimistic(isSaved), [isSaved]);
+    useEffect(() => {
+        setOptimistic(isSaved);
+    }, [isSaved]);
 
     const toggle = () => {
         if (busy) return;

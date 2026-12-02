@@ -18,7 +18,7 @@ const groups = (): Item[][] => [
     [
         { label: 'My orders', href: route('account.orders'), icon: Package, match: '/account/orders' },
         { label: 'Saved items', href: route('saved.index'), icon: Heart },
-        { label: 'Returns', href: route('pages.returns'), icon: RotateCcw },
+        { label: 'Returns policy', href: route('pages.returns'), icon: RotateCcw },
         { label: 'Need help?', href: route('pages.contact'), icon: LifeBuoy },
     ],
     [
@@ -43,7 +43,10 @@ export function AccountSectionsBar() {
     const activeRef = useRef<HTMLAnchorElement>(null);
 
     // Bring the current section into view, e.g. "Contact preferences" at the far end.
-    useEffect(() => activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' }), []);
+    // Braces matter: newer browsers return a Promise from scrollIntoView, which React would take for a clean-up function.
+    useEffect(() => {
+        activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }, []);
 
     return (
         <nav aria-label="Account sections" className="-mx-4 mb-4 overflow-x-auto px-4 lg:hidden">

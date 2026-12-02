@@ -176,4 +176,10 @@ class Order extends Model
             ->where('status', OrderStatus::Cancelled)
             ->where('created_at', '<=', now()->subDays(self::PRUNE_CANCELLED_AFTER_DAYS));
     }
+
+    /** @return HasMany<ReturnRequest, $this> */
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
+    }
 }

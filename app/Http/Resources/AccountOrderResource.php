@@ -6,6 +6,8 @@ use App\Enums\FulfilmentStatus;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ReturnRequest;
+use App\Returns\Returns;
 use App\Support\Media;
 use App\Support\Vat;
 use Illuminate\Http\Request;
@@ -20,7 +22,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class AccountOrderResource extends JsonResource
 {
     /** Free returns window, counted from dispatch. */
-    private const RETURN_DAYS = 30;
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -29,7 +30,14 @@ class AccountOrderResource extends JsonResource
             'reference' => $this->reference,
             'placedAt' => $this->created_at->toIso8601String(),
             'shippedAt' => $this->shipped_at?->toIso8601String(),
-            'returnBy' => $this->shipped_at && ! $this->isFullyRefunded() ? $this->shipped_at->addDays(self::RETURN_DAYS)->toIso8601String() : null,
+            'returnBy' => ! $this->isFullyRefunded() ? app(Returns::class)->windowEndsAt($this->resource)?->toIso8601String() : null,
+            'canReturn' => $this->whenLoaded('returnRequests', fn () => app(Returns::class)->isOpen($this->resource), false),
+            'returns' => $this->whenLoaded('returnRequests', fn () => $this->returnRequests->sortByDesc('id')->map(fn (ReturnRequest $return) => [
+                'reference' => $return->reference,
+                'status' => $return->status->label(),
+                'createdAt' => $return->created_at->toIso8601String(),
+                'items' => $return->items->sum('quantity'),
+            ])->values(), []),
             'progress' => $this->progress(),
             'currency' => $this->currency,
             'subtotal' => $this->subtotal,

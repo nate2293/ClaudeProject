@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\ContactPreferencesController;
 use App\Http\Controllers\Account\OrderController;
+use App\Http\Controllers\Account\ReturnController;
 use App\Http\Controllers\Account\SocialAccountsController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -18,6 +19,8 @@ Route::middleware('auth')->prefix('account')->group(function () {
 
     Route::get('orders', [OrderController::class, 'index'])->name('account.orders');
     Route::get('orders/{reference}', [OrderController::class, 'show'])->name('account.orders.show');
+    Route::get('orders/{reference}/return', [ReturnController::class, 'create'])->name('account.returns.create');
+    Route::post('orders/{reference}/return', [ReturnController::class, 'store'])->middleware('throttle:10,1')->name('account.returns.store');
 
     Route::get('addresses', [AddressController::class, 'index'])->name('account.addresses');
     Route::post('addresses', [AddressController::class, 'store'])->name('account.addresses.store');

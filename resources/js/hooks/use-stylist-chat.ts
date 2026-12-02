@@ -75,7 +75,9 @@ export function useStylistChat() {
     const [turns, setTurns] = useState<StylistTurn[]>(load);
     const [pending, setPending] = useState(false);
 
-    useEffect(() => save(turns), [turns]);
+    useEffect(() => {
+        save(turns);
+    }, [turns]);
 
     const send = useCallback(
         async (text: string, history?: StylistTurn[]) => {

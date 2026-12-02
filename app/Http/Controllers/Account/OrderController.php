@@ -33,7 +33,7 @@ class OrderController extends Controller
             ->forCustomer($request->user())
             ->visibleToCustomer()
             ->where('reference', $reference)
-            ->with('items.product')
+            ->with('items.product', 'returnRequests.items')
             ->firstOrFail();
 
         return Inertia::render('account/orders/show', [

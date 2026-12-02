@@ -167,6 +167,10 @@ export interface AccountOrder {
     placedAt: string;
     shippedAt: string | null;
     returnBy: string | null;
+    /** A return can be started online now (order page only). */
+    canReturn: boolean;
+    /** Returns started for this order (order page only). */
+    returns: { reference: string; status: string; createdAt: string; items: number }[];
     progress: { step: number; steps: number; title: string; detail: string; tone: 'active' | 'done' | 'waiting' | 'muted' };
     currency: string;
     subtotal: number;
