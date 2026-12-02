@@ -27,6 +27,22 @@ class HomePageTest extends TestCase
                 ->where('cart.count', 0));
     }
 
+    public function test_new_in_shows_the_newest_pieces_with_photos()
+    {
+        $category = Category::factory()->create();
+        $older = Product::factory()->for($category)->create(['image' => 'products/older.jpg']);
+        Product::factory()->for($category)->create(['image' => null]);
+        Product::factory()->for($category)->create(['image' => 'products/hidden.jpg', 'is_active' => false]);
+        $newest = Product::factory()->for($category)->create(['image' => 'products/newest.jpg']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('newIn', 2)
+                ->where('newIn.0.id', $newest->id)
+                ->where('newIn.1.id', $older->id));
+    }
+
     public function test_the_collection_figures_come_from_the_catalogue()
     {
         $category = Category::factory()->create();

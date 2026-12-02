@@ -36,6 +36,10 @@ class HomeController extends Controller
             'featuredProducts' => ProductResource::collection(
                 Product::active()->where('is_featured', true)->with('category', 'stockLevels')->withStockStatus()->latest('id')->take(8)->get(),
             ),
+            // The newest pieces that have a photo, for the sideways-scrolling gallery.
+            'newIn' => ProductResource::collection(
+                Product::active()->whereNotNull('image')->with('category', 'stockLevels')->withStockStatus()->latest('id')->take(8)->get(),
+            ),
             'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'name', 'materials', 'colours', 'swatch'])),
         ]);
     }
