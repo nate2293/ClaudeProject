@@ -40,6 +40,7 @@ Route::get('checkout/success', [CheckoutController::class, 'success'])->block()-
 
 // AI stylist chat endpoint, used by the floating widget (rate limited: each message costs an API call).
 Route::post('stylist/messages', [StylistController::class, 'respond'])->middleware('throttle:stylist')->name('stylist.messages');
+Route::post('stylist/stream', [StylistController::class, 'stream'])->middleware('throttle:stylist')->name('stylist.stream');
 
 // Saved items (wishlist): guests keep them in the session until they sign in.
 Route::get('saved', [SavedItemsController::class, 'index'])->name('saved.index');

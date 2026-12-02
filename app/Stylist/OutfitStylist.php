@@ -3,9 +3,12 @@
 namespace App\Stylist;
 
 use Anthropic\Beta\Messages\BetaMessage;
+use Anthropic\Beta\Messages\BetaRawContentBlockDeltaEvent;
+use Anthropic\Beta\Messages\BetaTextDelta;
 use Anthropic\Beta\Messages\BetaToolUseBlock;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Lib\Streaming\MessageAccumulator;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -39,12 +42,15 @@ class OutfitStylist
     }
 
     /**
+     * The stylist's answer. With $events, the reply is streamed: text as it's
+     * written and each outfit as soon as it's shown, then the same StylistReply.
+     *
      * @param  list<array{role: 'user'|'assistant', content: string}>  $conversation
      */
-    public function reply(array $conversation): StylistReply
+    public function reply(array $conversation, ?StylistEvents $events = null): StylistReply
     {
         try {
-            return $this->converse($conversation);
+            return $this->converse($conversation, $events);
         } catch (APIException $e) {
             Log::warning('Stylist request failed', ['error' => $e->getMessage()]);
 
@@ -58,24 +64,60 @@ class OutfitStylist
      *
      * @param  list<array<string, mixed>>  $messages
      */
-    private function converse(array $messages): StylistReply
+    private function converse(array $messages, ?StylistEvents $events = null): StylistReply
     {
-        $system = $this->systemPrompt();
-        $tools = $this->tools->definitions();
+        $params = $this->requestParams($this->systemPrompt(), $this->tools->definitions());
+        $streamedText = '';
 
         for ($turn = 0; $turn < self::MAX_TURNS; $turn++) {
-            $response = $this->send($system, $tools, $messages);
+            $response = $events
+                ? $this->streamTurn([...$params, 'messages' => $messages], $events, $streamedText)
+                : $this->client->beta->messages->create(...[...$params, 'messages' => $messages]);
 
             if ($response->stopReason !== 'tool_use') {
-                return $this->finalReply($response);
+                // When streaming, the shopper has already read text from every turn: keep all of it.
+                return $events && $response->stopReason !== 'refusal' && trim($streamedText) !== ''
+                    ? $this->answer(trim($streamedText))
+                    : $this->finalReply($response);
             }
 
             // The assistant turn goes back exactly as received; all tool results in one user turn.
+            $shownBefore = count($this->tools->outfits());
             $messages[] = ['role' => 'assistant', 'content' => $response->content];
             $messages[] = ['role' => 'user', 'content' => $this->runTools($response)];
+
+            foreach (array_slice($this->tools->outfits(), $shownBefore) as $outfit) {
+                $events?->outfit($outfit);
+            }
         }
 
         return $this->answer(self::UNFINISHED);
+    }
+
+    /**
+     * One model turn, streamed: text deltas go to $events as they arrive, and
+     * the accumulated message is returned for the tool loop.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function streamTurn(array $params, StylistEvents $events, string &$streamedText): BetaMessage
+    {
+        $accumulator = MessageAccumulator::forBetaMessages();
+        // Text from an earlier turn ends a paragraph, so turns don't run together.
+        $separator = trim($streamedText) !== '' ? "\n\n" : '';
+
+        foreach ($this->client->beta->messages->createStream(...$params) as $event) {
+            $accumulator->accumulate($event);
+
+            if ($event instanceof BetaRawContentBlockDeltaEvent && $event->delta instanceof BetaTextDelta && $event->delta->text !== '') {
+                $delta = $separator.$event->delta->text;
+                $separator = '';
+                $streamedText .= $delta;
+                $events->text($delta);
+            }
+        }
+
+        return $accumulator->message();
     }
 
     /** @return list<array<string, mixed>> One tool_result per tool Claude called. */
@@ -112,23 +154,24 @@ class OutfitStylist
     }
 
     /**
+     * Everything but the messages, as named arguments for create() and createStream().
+     *
      * @param  list<array<string, mixed>>  $tools
-     * @param  list<array<string, mixed>>  $messages
+     * @return array<string, mixed>
      */
-    private function send(string $system, array $tools, array $messages): BetaMessage
+    private function requestParams(string $system, array $tools): array
     {
-        return $this->client->beta->messages->create(
-            model: config('services.anthropic.stylist_model'),
-            maxTokens: 4000,
-            system: $system,
-            tools: $tools,
-            messages: $messages,
+        return [
+            'model' => config('services.anthropic.stylist_model'),
+            'maxTokens' => 4000,
+            'system' => $system,
+            'tools' => $tools,
             // A shopping chat needs quick, short answers more than deep reasoning.
-            outputConfig: ['effort' => 'low'],
+            'outputConfig' => ['effort' => 'low'],
             // If the model declines on a safety false positive, the server retries on its default fallback.
-            fallbacks: 'default',
-            betas: ['server-side-fallback-2026-07-01'],
-        );
+            'fallbacks' => 'default',
+            'betas' => ['server-side-fallback-2026-07-01'],
+        ];
     }
 
     private function text(BetaMessage $response): string
@@ -157,6 +200,7 @@ class OutfitStylist
         - When the shopper gives a budget, every outfit you show must add up to no more than it. Add up the prices before calling show_outfit, and drop or swap pieces until it fits; never show an outfit that goes over.
         - If you don't know something important, such as which department to shop, make a sensible choice, say what you assumed, and offer to adjust, rather than asking before showing anything.
         - Keep your text short: one to three sentences, warm and plain, in British English. The cards carry the detail.
+        - The shopper sees everything you write as you write it, including before you search. Never write notes to yourself or plans; if you say anything before searching, make it one short friendly sentence to the shopper (for example "Let me find some warm layers for Edinburgh."), or say nothing until the outfits are shown.
         - You can't place orders or change the bag; shoppers add pieces themselves from the cards.
         - Only help with clothes, outfits and this shop. Politely steer anything else back to styling.
 

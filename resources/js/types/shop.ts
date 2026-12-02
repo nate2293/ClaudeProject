@@ -213,4 +213,6 @@ export interface StylistTurn {
     failed?: boolean;
     /** When the turn was added (ms since epoch), for the timestamp. */
     at?: number;
+    /** Set while streaming once the reply is complete. */
+    done?: boolean;
 }

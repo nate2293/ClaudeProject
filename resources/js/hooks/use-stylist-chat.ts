@@ -1,4 +1,4 @@
-import type { StylistTurn } from '@/types/shop';
+import type { StylistOutfit, StylistTurn } from '@/types/shop';
 import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'loom-lane-stylist';
@@ -52,19 +52,81 @@ const failedTurn = (content: string): StylistTurn => ({ role: 'assistant', conte
  * Ask the stylist and turn the response into the assistant's turn. Throws with
  * a message for the shopper when there's no reply to show.
  */
-async function requestReply(conversation: StylistTurn[]): Promise<StylistTurn> {
-    const response = await fetch(route('stylist.messages'), {
+/** One Server-Sent Event from the stylist stream. */
+type StreamEvent =
+    | { event: 'text'; data: { delta: string } }
+    | { event: 'outfit'; data: StylistOutfit }
+    | { event: 'done'; data: { reply: string; failed: boolean } };
+
+function parseEvent(raw: string): StreamEvent | null {
+    const event = raw.match(/^event: (.+)$/m)?.[1];
+    const data = raw.match(/^data: (.*)$/m)?.[1];
+    if (!event || data === undefined) return null;
+    try {
+        return { event, data: JSON.parse(data) } as StreamEvent;
+    } catch {
+        return null;
+    }
+}
+
+/** Apply one event to the reply being built. */
+function applyEvent(turn: StylistTurn, { event, data }: StreamEvent): StylistTurn {
+    switch (event) {
+        case 'text':
+            return { ...turn, content: turn.content + data.delta };
+        case 'outfit':
+            return { ...turn, outfits: [...(turn.outfits ?? []), data] };
+        case 'done':
+            return { ...turn, content: data.reply, failed: data.failed, done: true };
+    }
+}
+
+/**
+ * Ask the stylist and read its reply as a stream: text as it's written,
+ * outfits as they're shown. `onUpdate` gets the reply so far after each event.
+ * Throws with a message for the shopper when there's no reply to show.
+ */
+async function streamReply(conversation: StylistTurn[], onUpdate: (turn: StylistTurn) => void): Promise<StylistTurn> {
+    const response = await fetch(route('stylist.stream'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'X-XSRF-TOKEN': xsrfToken() },
         body: JSON.stringify({ messages: toRequest(conversation) }),
     });
-    const data = await response.json().catch(() => ({}));
 
-    if (response.status === 429) throw new Error(RATE_LIMITED);
-    // A failed reply can still carry text (and outfits shown before the failure).
-    if (!response.ok && !data.reply) throw new Error(data.message ?? SOMETHING_WENT_WRONG);
+    // Errors before the stream starts (rate limit, validation, switched off) come back as JSON.
+    if (!response.ok || !response.body || !response.headers.get('Content-Type')?.includes('text/event-stream')) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(response.status === 429 ? RATE_LIMITED : (data.message ?? SOMETHING_WENT_WRONG));
+    }
 
-    return { role: 'assistant', content: data.reply, outfits: data.outfits ?? [], failed: !response.ok, at: Date.now() };
+    let turn: StylistTurn = { role: 'assistant', content: '', outfits: [], at: Date.now() };
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+
+    for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+
+        let end: number;
+        while ((end = buffer.indexOf('\n\n')) >= 0) {
+            const event = parseEvent(buffer.slice(0, end));
+            buffer = buffer.slice(end + 2);
+            if (event) {
+                turn = applyEvent(turn, event);
+                onUpdate(turn);
+            }
+        }
+    }
+
+    // A stream cut off before `done` (e.g. the connection dropped) is a failure, keeping what arrived.
+    if (!turn.done) {
+        if (!turn.content && !turn.outfits?.length) throw new Error(SOMETHING_WENT_WRONG);
+        turn = { ...turn, failed: true };
+    }
+
+    // `done` only tracks the stream; it isn't part of the saved conversation.
+    return { ...turn, done: undefined };
 }
 
 /**
@@ -89,7 +151,7 @@ export function useStylistChat() {
             setPending(true);
 
             try {
-                const reply = await requestReply(conversation);
+                const reply = await streamReply(conversation, (partial) => setTurns([...conversation, partial]));
                 setTurns([...conversation, reply]);
             } catch (error) {
                 setTurns([...conversation, failedTurn(error instanceof Error ? error.message : SOMETHING_WENT_WRONG)]);

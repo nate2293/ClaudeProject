@@ -216,7 +216,8 @@ export function AiChatFloatingWidget({
                         </Button>
                     </div>
 
-                    <div role="log" aria-live="polite" aria-label="Conversation" className="flex-1 overflow-y-auto overscroll-contain">
+                    {/* aria-busy holds announcements back while a reply streams in, so it's read once, whole. */}
+                    <div role="log" aria-live="polite" aria-busy={pending} aria-label="Conversation" className="flex-1 overflow-y-auto overscroll-contain">
                         <div className="flex flex-col gap-4 p-4">
                             {greeting && (
                                 <div className="flex flex-col items-start">

@@ -117,6 +117,57 @@ class StylistTest extends TestCase
         $this->assertStringContainsString('"colours_in_stock":["Grey"]', $this->toolResult($this->claude->requests[1])['content']);
     }
 
+    public function test_replies_can_be_streamed_text_first_then_outfits_then_done()
+    {
+        $coat = Product::factory()->for(Category::factory())->create(['name' => 'Wool Coat']);
+        $this->claude->replies = [
+            FakeClaude::streamToolUse('toolu_1', 'show_outfit', ['title' => 'Winter', 'note' => 'Warm.', 'items' => [['product_id' => $coat->id, 'colour' => null, 'reason' => 'warm']]]),
+            FakeClaude::streamText('Here’s a ', 'warm look.'),
+        ];
+
+        $response = $this->post(route('stylist.stream'), $this->chat(), ['Accept' => 'text/event-stream']);
+        $response->assertOk()->assertHeader('Content-Type', 'text/event-stream; charset=UTF-8');
+
+        $events = collect(explode("\n\n", trim($response->streamedContent())))->map(function (string $chunk) {
+            preg_match('/^event: (\w+)\ndata: (.*)$/s', $chunk, $match);
+
+            return ['event' => $match[1], 'data' => json_decode($match[2], true)];
+        });
+
+        $this->assertSame(['outfit', 'text', 'text', 'done'], $events->pluck('event')->all());
+        $this->assertSame('Wool Coat', $events[0]['data']['items'][0]['product']['name']);
+        $this->assertSame('Here’s a ', $events[1]['data']['delta']);
+        $this->assertSame(['reply' => 'Here’s a warm look.', 'failed' => false], $events[3]['data']);
+
+        // Both turns were sent as streaming requests.
+        $this->assertCount(2, $this->claude->requests);
+        $this->assertTrue($this->claude->requests[0]['stream']);
+    }
+
+    public function test_streamed_text_from_separate_turns_is_kept_in_paragraphs()
+    {
+        $this->claude->replies = [
+            FakeClaude::streamToolUse('toolu_1', 'search_products', ['keyword' => 'coat', 'department' => null, 'type' => null, 'max_price' => null, 'in_stock_only' => true], textFirst: 'Let me look.'),
+            FakeClaude::streamText('Here you go.'),
+        ];
+
+        $content = $this->post(route('stylist.stream'), $this->chat())->streamedContent();
+
+        // JSON escapes the paragraph break as \n\n.
+        $this->assertStringContainsString('"delta":"\n\nHere you go."', $content);
+        $this->assertStringContainsString('"reply":"Let me look.\n\nHere you go."', $content);
+    }
+
+    public function test_a_streamed_reply_reports_api_failures_in_its_done_event()
+    {
+        $this->claude->replies = [new Response(529, ['Content-Type' => 'application/json'], json_encode(['type' => 'error', 'error' => ['type' => 'overloaded_error', 'message' => 'Overloaded']]))];
+
+        $content = $this->post(route('stylist.stream'), $this->chat())->streamedContent();
+
+        $this->assertStringContainsString('event: done', $content);
+        $this->assertStringContainsString('"failed":true', $content);
+    }
+
     public function test_a_refusal_gets_a_polite_reply_and_no_outfits()
     {
         $this->claude->replies = [FakeClaude::refusal()];
@@ -222,5 +273,51 @@ class FakeClaude implements ClientInterface
     public static function refusal(): Response
     {
         return self::message([], 'refusal');
+    }
+
+    /** A streamed reply (Server-Sent Events, as the Messages API sends them). */
+    public static function streamText(string ...$chunks): Response
+    {
+        $events = [['content_block_start', ['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'text', 'text' => '']]]];
+        foreach ($chunks as $chunk) {
+            $events[] = ['content_block_delta', ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'text_delta', 'text' => $chunk]]];
+        }
+        $events[] = ['content_block_stop', ['type' => 'content_block_stop', 'index' => 0]];
+
+        return self::sse($events, 'end_turn');
+    }
+
+    /** A streamed tool call, optionally after a sentence of text. */
+    public static function streamToolUse(string $id, string $name, array $input, ?string $textFirst = null): Response
+    {
+        $text = $textFirst === null ? [] : [
+            ['content_block_start', ['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'text', 'text' => '']]],
+            ['content_block_delta', ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'text_delta', 'text' => $textFirst]]],
+            ['content_block_stop', ['type' => 'content_block_stop', 'index' => 0]],
+        ];
+        $index = $textFirst === null ? 0 : 1;
+
+        return self::sse([
+            ...$text,
+            ['content_block_start', ['type' => 'content_block_start', 'index' => $index, 'content_block' => ['type' => 'tool_use', 'id' => $id, 'name' => $name, 'input' => (object) []]]],
+            ['content_block_delta', ['type' => 'content_block_delta', 'index' => $index, 'delta' => ['type' => 'input_json_delta', 'partial_json' => json_encode($input)]]],
+            ['content_block_stop', ['type' => 'content_block_stop', 'index' => $index]],
+        ], 'tool_use');
+    }
+
+    /** @param  list<array{0: string, 1: array<string, mixed>}>  $blockEvents */
+    private static function sse(array $blockEvents, string $stopReason): Response
+    {
+        $message = ['id' => 'msg_'.bin2hex(random_bytes(4)), 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-5', 'content' => [], 'stop_reason' => null, 'stop_sequence' => null, 'usage' => ['input_tokens' => 100, 'output_tokens' => 1]];
+        $events = [
+            ['message_start', ['type' => 'message_start', 'message' => $message]],
+            ...$blockEvents,
+            ['message_delta', ['type' => 'message_delta', 'delta' => ['stop_reason' => $stopReason, 'stop_sequence' => null], 'usage' => ['output_tokens' => 20]]],
+            ['message_stop', ['type' => 'message_stop']],
+        ];
+
+        $body = implode('', array_map(fn (array $event) => "event: {$event[0]}\ndata: ".json_encode($event[1])."\n\n", $events));
+
+        return new Response(200, ['Content-Type' => 'text/event-stream'], $body);
     }
 }
