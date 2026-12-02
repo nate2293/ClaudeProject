@@ -154,6 +154,7 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                     {soldOut ? 'Sold out' : 'Add to bag'}
                 </Button>
             </div>
+            {!soldOut && <p className="text-muted-foreground -mt-2 text-xs">Hold + or − to keep counting</p>}
             <InputError message={errors.quantity ?? errors.product_id} />
         </form>
     );

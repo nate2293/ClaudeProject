@@ -479,3 +479,71 @@
         border-top: 0;
     }
 }
+
+/* Quantity stepper (components/shop/quantity-stepper): digits roll the way you count, a shake at the limits. */
+.stepper-digit-in-up {
+    animation: stepper-in-up 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stepper-digit-in-down {
+    animation: stepper-in-down 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stepper-digit-out-up {
+    animation: stepper-out-up 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.stepper-digit-out-down {
+    animation: stepper-out-down 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.stepper-shake {
+    animation: stepper-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes stepper-in-up {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(70%);
+    }
+}
+@keyframes stepper-in-down {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(-70%);
+    }
+}
+@keyframes stepper-out-up {
+    to {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(-70%);
+    }
+}
+@keyframes stepper-out-down {
+    to {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(70%);
+    }
+}
+@keyframes stepper-shake {
+    20%,
+    60% {
+        transform: translateX(-4px);
+    }
+    40%,
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stepper-digit-in-up,
+    .stepper-digit-in-down,
+    .stepper-shake {
+        animation: none;
+    }
+    .stepper-digit-out-up,
+    .stepper-digit-out-down {
+        display: none;
+    }
+}

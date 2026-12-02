@@ -2,9 +2,12 @@ import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CartLine } from '@/types/shop';
 import { Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ProductImage } from '../product-image';
 import { QuantityStepper } from '../quantity-stepper';
+
+/** How long after the last step the new quantity is sent (ms). */
+const SETTLE_MS = 450;
 
 interface CartLineItemProps {
     line: CartLine;
@@ -18,9 +21,34 @@ export function CartLineItem({ line, maxQuantity }: CartLineItemProps) {
     const soldOut = line.available === 0;
     const short = !soldOut && line.quantity > line.available;
 
-    function updateQuantity(quantity: number) {
+    // Holding + or tapping quickly counts here first; the bag is updated once the shopper pauses.
+    const [quantity, setQuantity] = useState(line.quantity);
+    const pending = useRef<number>(undefined);
+
+    useEffect(() => {
+        setQuantity(line.quantity);
+    }, [line.quantity]);
+
+    useEffect(() => () => window.clearTimeout(pending.current), []);
+
+    function updateQuantity(next: number) {
+        setQuantity(next);
         setError(undefined);
-        router.patch(route('cart.lines.update', line.key), { quantity }, { ...options, onError: (errors) => setError(errors.quantity) });
+        window.clearTimeout(pending.current);
+        pending.current = window.setTimeout(() => {
+            if (next === line.quantity) return;
+            router.patch(
+                route('cart.lines.update', line.key),
+                { quantity: next },
+                {
+                    ...options,
+                    onError: (errors) => {
+                        setError(errors.quantity);
+                        setQuantity(line.quantity);
+                    },
+                },
+            );
+        }, SETTLE_MS);
     }
 
     function remove() {
@@ -62,7 +90,7 @@ export function CartLineItem({ line, maxQuantity }: CartLineItemProps) {
                 <div className="mt-auto flex items-center justify-between pt-4">
                     <QuantityStepper
                         size="sm"
-                        value={line.quantity}
+                        value={quantity}
                         onChange={updateQuantity}
                         // Lowering is always allowed; raising only as far as the stock goes.
                         max={Math.max(1, Math.min(maxQuantity, Math.max(line.available, line.quantity)))}
