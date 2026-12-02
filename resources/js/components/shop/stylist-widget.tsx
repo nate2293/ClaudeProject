@@ -6,7 +6,7 @@ import { type SharedData } from '@/types';
 import type { Product, StylistOutfit, StylistTurn } from '@/types/shop';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Check, Heart, LoaderCircle, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Price } from './price';
 import { addToBag } from './product-card';
 import { ProductImage } from './product-image';
@@ -16,8 +16,9 @@ const OPEN_KEY = 'loom-lane-stylist-open';
 /** Other parts of the page (e.g. the header's ✦ button) open the stylist with this event. */
 export const OPEN_STYLIST_EVENT = 'stylist:open';
 
-export function openStylist() {
-    window.dispatchEvent(new Event(OPEN_STYLIST_EVENT));
+/** Open the stylist, optionally asking it something straight away (e.g. "Complete the look"). */
+export function openStylist(message?: string) {
+    window.dispatchEvent(new CustomEvent<string | undefined>(OPEN_STYLIST_EVENT, { detail: message }));
 }
 
 const suggestions = ['Winter walk outfit', 'Wedding guest look', 'Smart-casual under £200', 'Weekend away in Edinburgh'];
@@ -211,8 +212,16 @@ export function StylistWidget() {
         }
     }, [open]);
 
+    // The latest send, for the open-event listener (registered once).
+    const sendRef = useRef(send);
+    sendRef.current = send;
+
     useEffect(() => {
-        const handler = () => setOpen(true);
+        const handler = (event: Event) => {
+            setOpen(true);
+            const message = (event as CustomEvent<string | undefined>).detail;
+            if (typeof message === 'string' && message.trim()) sendRef.current(message);
+        };
         window.addEventListener(OPEN_STYLIST_EVENT, handler);
         return () => window.removeEventListener(OPEN_STYLIST_EVENT, handler);
     }, []);

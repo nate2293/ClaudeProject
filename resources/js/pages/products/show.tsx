@@ -7,13 +7,15 @@ import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
 import { SaveButton } from '@/components/shop/save-button';
 import { FeaturedProducts } from '@/components/shop/sections/featured-products';
+import { openStylist } from '@/components/shop/stylist-widget';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import ShopLayout from '@/layouts/shop-layout';
 import { formatPrice } from '@/lib/format';
 import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { Link, usePage } from '@inertiajs/react';
-import { RotateCcw, Truck } from 'lucide-react';
+import { RotateCcw, Sparkles, Truck } from 'lucide-react';
 import { useState } from 'react';
 
 interface ProductShowProps {
@@ -61,6 +63,19 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                         <AddToCartForm key={product.id} product={product} onColourChange={setColourName} />
 
                         {cart.subtotal > 0 && <FreeDeliveryProgress subtotal={cart.subtotal} threshold={freeShippingThreshold} className="mt-6" />}
+
+                        {shop.stylistEnabled && (
+                            <Button
+                                variant="outline"
+                                className="mt-6 w-full"
+                                onClick={() =>
+                                    openStylist(`Complete the look with the ${product.name} in ${selectedColour?.name ?? product.colours[0]?.name}.`)
+                                }
+                            >
+                                <Sparkles aria-hidden />
+                                Complete the look
+                            </Button>
+                        )}
 
                         <ul className="mt-8 space-y-3 text-sm">
                             <li className="flex items-center gap-3">

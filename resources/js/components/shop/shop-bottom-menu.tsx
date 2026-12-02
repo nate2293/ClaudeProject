@@ -86,7 +86,7 @@ export function ShopBottomMenu() {
             ),
         },
         { id: 'search', label: 'Search', icon: Search, panel: (close) => <SearchPanel close={close} /> },
-        ...(shop.stylistEnabled ? [{ id: 'stylist', label: 'AI stylist', icon: Sparkles, onSelect: openStylist }] : []),
+        ...(shop.stylistEnabled ? [{ id: 'stylist', label: 'AI stylist', icon: Sparkles, onSelect: () => openStylist() }] : []),
         { id: 'bag', label: 'Bag', icon: ShoppingBag, href: route('cart.index'), badge: cart.count, active: url.startsWith('/cart') },
         {
             id: 'account',

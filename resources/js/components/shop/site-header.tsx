@@ -82,7 +82,7 @@ export function SiteHeader() {
                 <div className="hidden items-center gap-0.5 lg:flex">
                     <HeaderSearch initial={query} />
                     {shop.stylistEnabled && (
-                        <Button variant="ghost" size="icon" onClick={openStylist} aria-label="Ask the AI stylist">
+                        <Button variant="ghost" size="icon" onClick={() => openStylist()} aria-label="Ask the AI stylist">
                             <Sparkles className="size-5!" />
                         </Button>
                     )}
