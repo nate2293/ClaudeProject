@@ -20,7 +20,7 @@ function subscribe(email: string) {
 }
 
 /** The storefront footer: Shop / Help / About links, the newsletter sign-up, and the legal lines. */
-export function SiteFooter() {
+export function SiteFooter({ className }: { className?: string }) {
     const { navigation, shop } = usePage<SharedData>().props;
     const { legalName, companyNumber, vatNumber } = shop.business;
 
@@ -29,6 +29,7 @@ export function SiteFooter() {
 
     return (
         <NewsletterFooter
+            className={className}
             columns={footerLinks(navigation)}
             newsletterTitle="Hear about new collections first"
             newsletterDescription="One email when a new collection lands, and the occasional sale. No more than twice a month."

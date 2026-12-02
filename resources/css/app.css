@@ -450,3 +450,32 @@
         filter: blur(0);
     }
 }
+
+/*
+ * Footer sticky reveal
+ * --------------------
+ * The footer is pinned to the bottom of the window, behind the page; the page
+ * (the curtain) covers it with its own background until you reach the end, then
+ * lifts away to show it. Only where the footer fits the window: on phones and
+ * short windows it would be cut off, so the footer simply scrolls into view.
+ * Pure layout, no scripting or animation, so nothing to switch off for reduced motion.
+ */
+@media (min-width: 64rem) and (min-height: 40rem) {
+    .reveal-page {
+        position: relative;
+        z-index: 10;
+        background: var(--background);
+        border-bottom-left-radius: var(--radius-card);
+        border-bottom-right-radius: var(--radius-card);
+        box-shadow: var(--shadow-float);
+    }
+
+    .reveal-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 0;
+        /* A shade apart from the page, so the curtain's edge reads as it lifts. */
+        background: var(--secondary);
+        border-top: 0;
+    }
+}

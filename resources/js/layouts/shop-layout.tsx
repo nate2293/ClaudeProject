@@ -33,11 +33,12 @@ export default function ShopLayout({ title, children, footer = true }: ShopLayou
                 <SiteHeader />
                 <FlashMessage />
 
-                <main id="main" className="flex-1">
+                {/* With a footer, the page is the curtain that lifts to reveal it (see "Footer sticky reveal" in app.css). */}
+                <main id="main" className={footer ? 'reveal-page flex-1' : 'flex-1'}>
                     {children}
                 </main>
 
-                {footer && <SiteFooter />}
+                {footer && <SiteFooter className="reveal-footer" />}
                 {/* Room for the floating bottom menu, so it never covers the footer. */}
                 <div aria-hidden className="h-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:hidden" />
             </div>
