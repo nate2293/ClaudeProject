@@ -1,6 +1,8 @@
 'use client';
 
-import { FavouriteIcon, FlashIcon, StarIcon } from '@hugeicons/core-free-icons';
+import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
+import FlashIcon from '@hugeicons/core-free-icons/FlashIcon';
+import StarIcon from '@hugeicons/core-free-icons/StarIcon';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Notification03Icon } from '@hugeicons/core-free-icons';
+import Notification03Icon from '@hugeicons/core-free-icons/Notification03Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';

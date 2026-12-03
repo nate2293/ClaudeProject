@@ -1,5 +1,8 @@
 import { type SocialLinks as Links } from '@/types';
-import { Facebook01Icon, InstagramIcon, PinterestIcon, TiktokIcon } from '@hugeicons/core-free-icons';
+import Facebook01Icon from '@hugeicons/core-free-icons/Facebook01Icon';
+import InstagramIcon from '@hugeicons/core-free-icons/InstagramIcon';
+import PinterestIcon from '@hugeicons/core-free-icons/PinterestIcon';
+import TiktokIcon from '@hugeicons/core-free-icons/TiktokIcon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 
 const NETWORKS: Record<keyof Links, { name: string; icon: IconSvgElement; fill: string }> = {

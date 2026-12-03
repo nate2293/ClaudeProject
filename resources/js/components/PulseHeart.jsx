@@ -1,6 +1,8 @@
 'use client';
 
-import { FavouriteIcon, StarIcon, ThumbsUpIcon } from '@hugeicons/core-free-icons';
+import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
+import StarIcon from '@hugeicons/core-free-icons/StarIcon';
+import ThumbsUpIcon from '@hugeicons/core-free-icons/ThumbsUpIcon';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const OUT = 0.4;
