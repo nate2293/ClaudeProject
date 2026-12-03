@@ -55,7 +55,7 @@ class HomeController extends Controller
             // Which of those the shopper has already asked to hear about, so their bells start switched on.
             'launchAlerts' => LaunchAlertController::waitingFor($request),
             'newByDepartment' => $this->newByDepartment(),
-            'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'name', 'materials', 'colours', 'swatch'])),
+            'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'slug', 'name', 'materials', 'colours', 'swatch'])),
         ]);
     }
 
@@ -108,6 +108,7 @@ class HomeController extends Controller
             'names' => $products->take(16)->map(fn (Product $p) => [
                 'name' => $p->name,
                 'swatch' => $p->colours[0]['hex'] ?? $p->swatch,
+                'href' => route('products.show', $p),
             ])->values(),
             'freeDeliveryOver' => (int) config('shop.shipping.free_threshold'),
             'returnDays' => (int) config('shop.return_days'),
