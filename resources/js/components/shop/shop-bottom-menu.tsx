@@ -1,5 +1,6 @@
 import { openStylist } from '@/components/shop/stylist-widget';
 import HomeIcon from '@/components/ui/home-icon';
+import MagnifierIcon from '@/components/ui/magnifier-icon';
 import type { AnimatedIconHandle, AnimatedIconProps } from '@/components/ui/types';
 import { primaryNav } from '@/data/storefront';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
@@ -214,7 +215,7 @@ export function ShopBottomMenu() {
                         <ToolbarItem label="Home" animatedIcon={HomeIcon} href={route('home')} active={url === '/'} />
                         <ToolbarItem
                             label="Search"
-                            icon={Search}
+                            animatedIcon={MagnifierIcon}
                             onClick={() => {
                                 focusSearch.current = true;
                                 setOpen(true);
