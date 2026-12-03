@@ -28,18 +28,33 @@ Small clothing brands need more than a template shop. They need checkout that ne
 
 ## Installation
 
-Requires PHP 8.2+, Composer, Node 20+ and npm. Local development uses SQLite and needs no other services.
+Requires PHP 8.2+, Composer, Node 20+ and npm (on a Mac: `brew install php composer node`). Local development uses SQLite and needs no other services.
 
 ```bash
-git clone https://github.com/nate2293/ClaudeProject.git loom-lane && cd loom-lane
-composer install && npm install
-cp .env.example .env && php artisan key:generate
-php artisan migrate --seed     # sample catalogue
+git clone https://github.com/nate2293/ClaudeProject.git loom-lane
+cd loom-lane
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite   # the local database file
+php artisan migrate --seed       # tables and the sample catalogue
 php artisan storage:link
-composer dev                   # app, queue worker, logs and Vite together
+php artisan shop:import-demo     # optional: sample clothing with photos
+composer dev                     # app, queue worker, logs and Vite together; leave it running
 ```
 
 Open <http://127.0.0.1:8000>.
+
+The shop works without any keys. To turn on the extras, add your own keys to `.env`:
+
+| To get | Add to `.env` | Notes |
+| --- | --- | --- |
+| The AI stylist | `ANTHROPIC_API_KEY` | A key from [console.anthropic.com](https://console.anthropic.com). Without it, the ✦ chat button is hidden. |
+| Checkout | `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Stripe **test** keys. See "Take a test payment" below. |
+| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; email sign-up works without it. |
+
+Use your own keys and never commit `.env`. Each copy of the shop has its own database, so accounts, orders and ratings aren't shared between copies.
 
 ## Usage
 
