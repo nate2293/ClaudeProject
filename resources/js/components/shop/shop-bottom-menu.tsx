@@ -225,7 +225,7 @@ export function ShopBottomMenu() {
                             }}
                         />
                         <ToolbarItem
-                            label="Bag"
+                            label="Cart"
                             animatedIcon={CartIcon}
                             href={route('cart.index')}
                             badge={cart.count}
