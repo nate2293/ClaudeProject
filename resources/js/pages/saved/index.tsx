@@ -1,4 +1,3 @@
-import { AccountPager } from '@/components/account/account-sidebar';
 import { Container } from '@/components/shop/container';
 import { EmptyState } from '@/components/shop/empty-state';
 import { PageHeader } from '@/components/shop/page-header';
@@ -87,8 +86,6 @@ export default function SavedItems({ items }: { items: SavedItem[] }) {
                         )}
                     </div>
                 )}
-                {/* Saved items is one of the account sections, so signed-in customers can step on from here too. */}
-                {auth.user && <AccountPager className="mt-14" />}
             </Container>
         </ShopLayout>
     );

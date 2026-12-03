@@ -3,22 +3,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import {
-    ChevronLeft,
-    ChevronRight,
-    Heart,
-    KeyRound,
-    LifeBuoy,
-    Link2,
-    LogOut,
-    Mail,
-    MapPin,
-    Package,
-    Palette,
-    RotateCcw,
-    UserRound,
-    type LucideIcon,
-} from 'lucide-react';
+import { Heart, KeyRound, LifeBuoy, Link2, LogOut, Mail, MapPin, Package, Palette, RotateCcw, UserRound, type LucideIcon } from 'lucide-react';
 
 interface Item {
     label: string;
@@ -28,8 +13,6 @@ interface Item {
     icon: LucideIcon;
     /** Paths that count as this item being open (defaults to href). */
     match?: string;
-    /** A general shop page linked from the account (returns policy, help): left out of the Previous/Next order. */
-    external?: boolean;
 }
 
 const GROUP_TITLES = ['Shopping', 'Settings'];
@@ -38,8 +21,8 @@ const groups = (): Item[][] => [
     [
         { label: 'My orders', hint: 'Track and return', href: route('account.orders'), icon: Package, match: '/account/orders' },
         { label: 'Saved items', hint: 'Pieces you like', href: route('saved.index'), icon: Heart },
-        { label: 'Returns policy', hint: 'How returns work', href: route('pages.returns'), icon: RotateCcw, external: true },
-        { label: 'Need help?', hint: 'FAQs and contact', href: route('pages.faq'), icon: LifeBuoy, external: true },
+        { label: 'Returns policy', hint: 'How returns work', href: route('pages.returns'), icon: RotateCcw },
+        { label: 'Need help?', hint: 'FAQs and contact', href: route('pages.faq'), icon: LifeBuoy },
     ],
     [
         { label: 'My details', hint: 'Name and email', href: route('profile.edit'), icon: UserRound },
@@ -117,88 +100,6 @@ function useActive() {
     const path = usePage().url.split('?')[0];
 
     return (item: Item) => (item.match ? path.startsWith(item.match) : path === new URL(item.href).pathname);
-}
-
-/**
- * Previous and next account section, so customers can step through them
- * without the browser's back button. 'compact' is a pair of arrows with
- * "2 of 8" for beside the heading; 'full' names both neighbours, for the
- * foot of the page. Nothing shows on pages outside the sequence.
- */
-export function AccountPager({ variant = 'full', className }: { variant?: 'compact' | 'full'; className?: string }) {
-    const isActive = useActive();
-    const sections = groups()
-        .flat()
-        .filter((item) => !item.external);
-    const at = sections.findIndex(isActive);
-    if (at === -1) return null;
-
-    const previous = sections[at - 1];
-    const next = sections[at + 1];
-
-    if (variant === 'compact') {
-        const arrow =
-            'border-border bg-background hover:bg-secondary focus-visible:ring-ring grid size-9 place-items-center rounded-full border transition-colors outline-none focus-visible:ring-2';
-        return (
-            <nav aria-label="Account sections, previous and next" className={cn('flex items-center gap-2', className)}>
-                {previous ? (
-                    <Link href={previous.href} className={arrow} aria-label={`Previous: ${previous.label}`} title={previous.label}>
-                        <ChevronLeft aria-hidden className="size-4" />
-                    </Link>
-                ) : (
-                    <span aria-hidden className={cn(arrow, 'opacity-40')}>
-                        <ChevronLeft className="size-4" />
-                    </span>
-                )}
-                <span className="text-muted-foreground min-w-12 text-center text-sm tabular-nums">
-                    {at + 1} of {sections.length}
-                </span>
-                {next ? (
-                    <Link href={next.href} className={arrow} aria-label={`Next: ${next.label}`} title={next.label}>
-                        <ChevronRight aria-hidden className="size-4" />
-                    </Link>
-                ) : (
-                    <span aria-hidden className={cn(arrow, 'opacity-40')}>
-                        <ChevronRight className="size-4" />
-                    </span>
-                )}
-            </nav>
-        );
-    }
-
-    const card =
-        'bg-background rounded-tile group/pager hover:border-primary focus-visible:ring-ring flex items-center gap-3 border p-4 transition-colors outline-none focus-visible:ring-2';
-
-    return (
-        <nav aria-label="Account sections, previous and next" className={cn('grid gap-3 sm:grid-cols-2', className)}>
-            {previous ? (
-                <Link href={previous.href} rel="prev" className={card}>
-                    <ChevronLeft
-                        aria-hidden
-                        className="text-muted-foreground group-hover/pager:text-primary size-5 shrink-0 transition-transform group-hover/pager:-translate-x-0.5"
-                    />
-                    <span className="min-w-0">
-                        <span className="text-muted-foreground block text-xs">Previous</span>
-                        <span className="block truncate font-medium">{previous.label}</span>
-                    </span>
-                </Link>
-            ) : (
-                <span className="hidden sm:block" />
-            )}
-            {next && (
-                <Link href={next.href} rel="next" className={cn(card, 'justify-end text-right')}>
-                    <span className="min-w-0">
-                        <span className="text-muted-foreground block text-xs">Next</span>
-                        <span className="block truncate font-medium">{next.label}</span>
-                    </span>
-                    <ChevronRight
-                        aria-hidden
-                        className="text-muted-foreground group-hover/pager:text-primary size-5 shrink-0 transition-transform group-hover/pager:translate-x-0.5"
-                    />
-                </Link>
-            )}
-        </nav>
-    );
 }
 
 /**
