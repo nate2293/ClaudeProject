@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LaunchAlert;
 use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\StockAlert;
@@ -30,6 +31,12 @@ Schedule::command('shop:notify-restocks')
     ->withoutOverlapping()
     ->onOneServer();
 
+// Email shoppers waiting for a coming-soon piece once it launches (see shop:notify-launches).
+Schedule::command('shop:notify-launches')
+    ->everyFiveMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Warn (via the QueueBusy listener in AppServiceProvider) when jobs pile up, e.g.
 // because no queue worker is running, so webhook processing doesn't stall unnoticed.
 Schedule::command('queue:monitor', ['default', '--max' => 100])
@@ -39,7 +46,7 @@ Schedule::command('queue:monitor', ['default', '--max' => 100])
 // Delete long-cancelled orders and old processed Stripe events (see each model's
 // prunable()). Pending orders and unprocessed events are never pruned.
 $pruneHeartbeat = config('shop.heartbeats.prune_orders');
-Schedule::command('model:prune', ['--model' => [Order::class, StripeEvent::class, NewsletterSubscriber::class, StockAlert::class]])
+Schedule::command('model:prune', ['--model' => [Order::class, StripeEvent::class, NewsletterSubscriber::class, StockAlert::class, LaunchAlert::class]])
     ->daily()
     ->onOneServer()
     ->pingOnSuccessIf(filled($pruneHeartbeat), (string) $pruneHeartbeat);

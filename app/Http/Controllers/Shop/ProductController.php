@@ -32,7 +32,7 @@ class ProductController extends Controller
 
     public function show(Product $product, Ratings $ratings): Response
     {
-        abort_unless($product->is_active, 404);
+        abort_unless($product->isAvailable(), 404);
 
         $product->load('category', 'stockLevels');
 

@@ -8,10 +8,11 @@ import type { Product } from '@/types/shop';
 interface HomeProps {
     featuredProducts: Product[];
     newIn: Product[];
+    comingSoon: Product[];
     collection: CollectionFigures;
 }
 
-export default function Home({ featuredProducts, newIn, collection }: HomeProps) {
+export default function Home({ featuredProducts, newIn, comingSoon, collection }: HomeProps) {
     return (
         <ShopLayout title="Clothes in natural cloth">
             <div className="pb-12 sm:pb-16">
@@ -20,7 +21,7 @@ export default function Home({ featuredProducts, newIn, collection }: HomeProps)
                 <Container>
                     <hr className="border-border" />
                 </Container>
-                <NewInGallery products={newIn} />
+                <NewInGallery products={newIn} comingSoon={comingSoon} />
             </div>
         </ShopLayout>
     );

@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 221 tests |
+| **Tests** | PHPUnit, 226 tests |
 
 ## Why it exists
 
@@ -21,6 +21,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
 - **Ratings:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear), and product pages show the average.
 - **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in.
+- **Coming soon:** pieces with a launch date show in a Coming soon tab on the landing page with a "Notify me" email, and go on sale by themselves on the day.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
 - **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the bag; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
 - **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, a sideways-scrolling New in gallery, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars and PulseHeart save button. Everything respects reduced-motion settings.
@@ -81,6 +82,14 @@ php artisan shop:import-demo --remove                         # take them all ou
 ```
 
 Products that still have no photo (DummyJSON has no knitwear, scarves and so on) get an openly licensed one from [Openverse](https://openverse.org). Credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
+
+**Coming soon.** Give a piece a launch date and it leaves the shop and appears in the landing page's Coming soon tab, where shoppers can ask to be emailed. It goes on sale by itself on the day, and `shop:notify-launches` (every five minutes) sends the emails:
+
+```bash
+php artisan shop:launch wax-jacket "2027-01-15 09:00"   # coming soon until then ("+2 weeks" works too)
+php artisan shop:launch wax-jacket                      # show when it launches
+php artisan shop:launch wax-jacket --now                # put it on sale straight away
+```
 
 **Returns** (there's no admin panel, so staff use the command line):
 

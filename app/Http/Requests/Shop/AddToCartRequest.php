@@ -16,7 +16,7 @@ class AddToCartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('is_active', true)],
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where(fn ($q) => $q->where('is_active', true)->where(fn ($q) => $q->whereNull('launches_at')->orWhere('launches_at', '<=', now())))],
             'colour' => ['required', 'string'],
             'size' => ['required', 'string'],
             'quantity' => ['required', 'integer', 'min:1', 'max:'.config('shop.max_quantity_per_line')],

@@ -48,6 +48,8 @@ export interface Product {
     /** Original price in minor units when the product is discounted. */
     compareAtPrice: number | null;
     badge: ProductBadge | null;
+    /** When a coming-soon piece goes on sale (ISO date); null once it's on sale. */
+    launchesAt?: string | null;
     colours: ColourOption[];
     sizes: string[];
     image: string | null;

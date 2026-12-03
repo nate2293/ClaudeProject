@@ -65,7 +65,7 @@ class AccountOrderResource extends JsonResource
                 'total' => $item->line_total,
                 'image' => Media::url($item->product?->image),
                 'swatch' => collect($item->product?->colours ?? [])->firstWhere('name', $item->colour)['hex'] ?? $item->product?->swatch ?? '#E3E7EE',
-                'href' => $item->product?->is_active ? route('products.show', $item->product) : null,
+                'href' => $item->product?->isAvailable() ? route('products.show', $item->product) : null,
             ]),
         ];
     }

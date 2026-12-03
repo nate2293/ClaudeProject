@@ -40,6 +40,10 @@ class HomeController extends Controller
             'newIn' => ProductResource::collection(
                 Product::active()->whereNotNull('image')->with('category', 'stockLevels')->withStockStatus()->latest('id')->take(8)->get(),
             ),
+            // Pieces with a launch date still to come, soonest first.
+            'comingSoon' => ProductResource::collection(
+                Product::comingSoon()->with('category', 'stockLevels')->withStockStatus()->orderBy('launches_at')->take(8)->get(),
+            ),
             'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'name', 'materials', 'colours', 'swatch'])),
         ]);
     }

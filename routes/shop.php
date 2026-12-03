@@ -4,6 +4,7 @@ use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CatalogueController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\LaunchAlertController;
 use App\Http\Controllers\Shop\NewsletterController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\SavedItemsController;
@@ -56,6 +57,13 @@ Route::match(['get', 'post'], 'stock-alerts/stop/{token}', [StockAlertController
     ->middleware('throttle:20,1')
     ->withoutMiddleware(VerifyCsrfToken::class)
     ->name('stock-alerts.destroy');
+
+// "Notify me" for coming-soon pieces, with the same one-click stop.
+Route::post('launch-alerts', [LaunchAlertController::class, 'store'])->middleware('throttle:10,1')->name('launch-alerts.store');
+Route::match(['get', 'post'], 'launch-alerts/stop/{token}', [LaunchAlertController::class, 'destroy'])
+    ->middleware('throttle:20,1')
+    ->withoutMiddleware(VerifyCsrfToken::class)
+    ->name('launch-alerts.destroy');
 
 // Newsletter
 Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

@@ -24,6 +24,7 @@ class ProductResource extends JsonResource
             'price' => $this->price,
             'compareAtPrice' => $this->compare_at_price,
             'badge' => $this->badge?->value,
+            'launchesAt' => $this->launches_at?->isFuture() ? $this->launches_at->toIso8601String() : null,
             'colours' => $this->colours,
             'sizes' => $this->sizes,
             'image' => Media::url($this->image),

@@ -25,7 +25,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'type', 'description', 'materials', 'price', 'compare_at_price',
-        'badge', 'colours', 'sizes', 'image', 'images', 'swatch', 'is_featured', 'is_active',
+        'badge', 'colours', 'sizes', 'image', 'images', 'swatch', 'is_featured', 'is_active', 'launches_at',
     ];
 
     protected function casts(): array
@@ -39,6 +39,7 @@ class Product extends Model
             'images' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'launches_at' => 'datetime',
         ];
     }
 
@@ -104,7 +105,23 @@ class Product extends Model
     /** @param Builder<self> $query */
     public function scopeActive(Builder $query): void
     {
-        $query->where('is_active', true);
+        $query->where('is_active', true)->where(fn (Builder $q) => $q->whereNull('launches_at')->orWhere('launches_at', '<=', now()));
+    }
+
+    /**
+     * Pieces switched on but not launched yet: shown as "Coming soon", not sold.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeComingSoon(Builder $query): void
+    {
+        $query->where('is_active', true)->where('launches_at', '>', now());
+    }
+
+    /** On sale now: switched on, and launched (or never given a launch date). */
+    public function isAvailable(): bool
+    {
+        return $this->is_active && ($this->launches_at === null || $this->launches_at->lte(now()));
     }
 
     /** @param Builder<self> $query */
