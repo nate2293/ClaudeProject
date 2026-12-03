@@ -257,13 +257,13 @@ export default function BellToggle({
                 <span className="inline-grid h-[18px] grid-cols-[max-content] leading-[18px]" aria-hidden="true">
                     <span
                         ref={offRef}
-                        className="group-data-[on=false]:blur-[0px] justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=false]:opacity-100 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
+                        className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=false]:opacity-100 group-data-[on=false]:blur-[0px] motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
                     >
                         {offLabel}
                     </span>
                     <span
                         ref={onRef}
-                        className="group-data-[on=true]:blur-[0px] justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=true]:opacity-100 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
+                        className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=true]:opacity-100 group-data-[on=true]:blur-[0px] motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
                     >
                         {onLabel}
                     </span>
