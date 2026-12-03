@@ -8,28 +8,94 @@ import { useEffect, useRef } from 'react';
 
 interface Item {
     label: string;
+    /** A few words under the label on the sidebar cards. */
+    hint: string;
     href: string;
     icon: LucideIcon;
     /** Paths that count as this item being open (defaults to href). */
     match?: string;
 }
 
+const GROUP_TITLES = ['Shopping', 'Settings'];
+
 const groups = (): Item[][] => [
     [
-        { label: 'My orders', href: route('account.orders'), icon: Package, match: '/account/orders' },
-        { label: 'Saved items', href: route('saved.index'), icon: Heart },
-        { label: 'Returns policy', href: route('pages.returns'), icon: RotateCcw },
-        { label: 'Need help?', href: route('pages.contact'), icon: LifeBuoy },
+        { label: 'My orders', hint: 'Track and return', href: route('account.orders'), icon: Package, match: '/account/orders' },
+        { label: 'Saved items', hint: 'Pieces you like', href: route('saved.index'), icon: Heart },
+        { label: 'Returns policy', hint: 'How returns work', href: route('pages.returns'), icon: RotateCcw },
+        { label: 'Need help?', hint: 'Get in touch', href: route('pages.contact'), icon: LifeBuoy },
     ],
     [
-        { label: 'My details', href: route('profile.edit'), icon: UserRound },
-        { label: 'Addresses', href: route('account.addresses'), icon: MapPin },
-        { label: 'Password', href: route('password.edit'), icon: KeyRound },
-        { label: 'Contact preferences', href: route('account.contact'), icon: Mail },
-        { label: 'Social accounts', href: route('account.social'), icon: Link2 },
-        { label: 'Appearance', href: route('appearance'), icon: Palette },
+        { label: 'My details', hint: 'Name and email', href: route('profile.edit'), icon: UserRound },
+        { label: 'Addresses', hint: 'Where we deliver', href: route('account.addresses'), icon: MapPin },
+        { label: 'Password', hint: 'Keep it secure', href: route('password.edit'), icon: KeyRound },
+        { label: 'Contact preferences', hint: 'Emails we send', href: route('account.contact'), icon: Mail },
+        { label: 'Social accounts', hint: 'Google sign-in', href: route('account.social'), icon: Link2 },
+        { label: 'Appearance', hint: 'Light or dark', href: route('appearance'), icon: Palette },
     ],
 ];
+
+const cardClass =
+    'group/card bg-background rounded-tile relative block h-full overflow-hidden border p-3.5 text-left outline-none focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
+/**
+ * The inside of a sidebar card: the colour rises from the bottom on hover or
+ * keyboard focus (and stays up on the page you're on), the label turns light,
+ * and a big faint copy of the icon tips over in the corner.
+ */
+function CardContent({ item, active }: { item: Pick<Item, 'label' | 'hint' | 'icon'>; active: boolean }) {
+    const Icon = item.icon;
+
+    return (
+        <>
+            <span
+                aria-hidden
+                className={cn(
+                    'from-primary absolute inset-0 bg-gradient-to-r to-[color-mix(in_srgb,var(--primary)_70%,black)] transition-transform duration-300 motion-reduce:transition-none',
+                    active ? 'translate-y-0' : 'translate-y-full group-hover/card:translate-y-0 group-focus-visible/card:translate-y-0',
+                )}
+            />
+            <Icon
+                aria-hidden
+                strokeWidth={1.25}
+                className={cn(
+                    'absolute -top-7 -right-7 z-10 size-24 transition-[rotate,color] duration-300 motion-reduce:transition-none',
+                    active
+                        ? 'text-primary-foreground/15 rotate-12'
+                        : 'text-secondary group-hover/card:text-primary-foreground/15 group-focus-visible/card:text-primary-foreground/15 group-hover/card:rotate-12 group-focus-visible/card:rotate-12',
+                )}
+            />
+            <Icon
+                aria-hidden
+                strokeWidth={1.5}
+                className={cn(
+                    'relative z-10 mb-2 size-5 transition-colors duration-300',
+                    active
+                        ? 'text-primary-foreground'
+                        : 'text-primary group-hover/card:text-primary-foreground group-focus-visible/card:text-primary-foreground',
+                )}
+            />
+            <span
+                className={cn(
+                    'relative z-10 block text-sm leading-snug font-medium transition-colors duration-300',
+                    active ? 'text-primary-foreground' : 'group-hover/card:text-primary-foreground group-focus-visible/card:text-primary-foreground',
+                )}
+            >
+                {item.label}
+            </span>
+            <span
+                className={cn(
+                    'relative z-10 mt-0.5 block text-xs transition-colors duration-300',
+                    active
+                        ? 'text-primary-foreground/75'
+                        : 'text-muted-foreground group-hover/card:text-primary-foreground/75 group-focus-visible/card:text-primary-foreground/75',
+                )}
+            >
+                {item.hint}
+            </span>
+        </>
+    );
+}
 
 function useActive() {
     const path = usePage().url.split('?')[0];
@@ -93,42 +159,30 @@ export function AccountSidebar() {
                 </div>
             </div>
 
-            <nav aria-label="Account" className="space-y-2">
+            <nav aria-label="Account" className="space-y-5 pt-3">
                 {groups().map((items, i) => (
-                    <ul key={i} className="bg-background rounded-card divide-y overflow-hidden border">
-                        {items.map((item) => {
-                            const active = isActive(item);
-
-                            return (
-                                <li key={item.label}>
-                                    <Link
-                                        href={item.href}
-                                        aria-current={active ? 'page' : undefined}
-                                        className={cn(
-                                            'flex items-center gap-3 border-l-2 px-5 py-3.5 text-sm transition-colors',
-                                            active ? 'border-primary bg-secondary/60 font-semibold' : 'hover:bg-secondary/40 border-transparent',
-                                        )}
-                                    >
-                                        <item.icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
-                                        {item.label}
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <section key={GROUP_TITLES[i]} aria-labelledby={`account-group-${i}`}>
+                        <h2 id={`account-group-${i}`} className="text-muted-foreground mb-2 px-1 text-xs font-semibold tracking-wide uppercase">
+                            {GROUP_TITLES[i]}
+                        </h2>
+                        <ul className="grid grid-cols-2 gap-2">
+                            {items.map((item) => {
+                                const active = isActive(item);
+                                return (
+                                    <li key={item.label}>
+                                        <Link href={item.href} aria-current={active ? 'page' : undefined} className={cardClass}>
+                                            <CardContent item={item} active={active} />
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
                 ))}
 
-                <div className="bg-background rounded-card overflow-hidden border">
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="hover:bg-secondary/40 flex w-full items-center gap-3 border-l-2 border-transparent px-5 py-3.5 text-sm transition-colors"
-                    >
-                        <LogOut className="size-[18px]" strokeWidth={1.5} aria-hidden />
-                        Sign out
-                    </Link>
-                </div>
+                <Link href={route('logout')} method="post" as="button" className={cn(cardClass, 'w-full')}>
+                    <CardContent item={{ label: 'Sign out', hint: 'See you soon', icon: LogOut }} active={false} />
+                </Link>
             </nav>
         </aside>
     );
