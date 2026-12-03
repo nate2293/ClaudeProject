@@ -1,3 +1,4 @@
+import DecryptedText from '@/components/ui/decrypted-text';
 import { ScrollHorizontal } from '@/components/ui/scroll-horizontal';
 import { formatPrice } from '@/lib/format';
 import type { Product } from '@/types/shop';
@@ -18,7 +19,20 @@ export function NewInGallery({ products }: { products: Product[] }) {
             header={
                 <Container className="mb-8 flex items-end justify-between gap-6">
                     <div>
-                        <h2 className="font-display text-3xl leading-tight sm:text-4xl">New in</h2>
+                        <h2 className="font-display text-3xl leading-tight sm:text-4xl">
+                            {/* Decodes as it scrolls into view, and scrambles near the cursor after that. */}
+                            <DecryptedText
+                                text="New in"
+                                animateOn="inViewHover"
+                                sequential
+                                revealDirection="start"
+                                speed={60}
+                                maxIterations={10}
+                                hoverRadius={100}
+                                scrambleColor="var(--brand)"
+                                characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+                            />
+                        </h2>
                         <p className="text-muted-foreground mt-2">The latest pieces in the collection.</p>
                     </div>
                     <Link
