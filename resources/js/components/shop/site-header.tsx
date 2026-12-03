@@ -1,7 +1,7 @@
+import ExpandableSearchBar from '@/components/lightswind/expandable-search-bar';
 import { AnimatedNavbar } from '@/components/ui/animated-navbar';
 import { Button } from '@/components/ui/button';
 import CartIcon from '@/components/ui/cart-icon';
-import ExpandableSearchBar from '@/components/ui/expandable-search-bar';
 import HeartIcon from '@/components/ui/heart-icon';
 import { footerLinks, primaryNav, storeName } from '@/data/storefront';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
@@ -82,13 +82,11 @@ export function SiteHeader() {
             actions={
                 <div className="hidden items-center gap-0.5 lg:flex">
                     <ExpandableSearchBar
-                        expandDirection="left"
-                        width={260}
+                        expandedWidth="16rem"
                         label="Search the shop"
                         placeholder="Jumpers, linen, navy…"
-                        defaultOpen={query !== ''}
                         defaultValue={query}
-                        onSearch={(q) => router.get(route('shop.index'), { q })}
+                        onSubmit={(q) => router.get(route('shop.index'), { q })}
                         className="mr-2"
                     />
                     <SavedLink count={saved.length} />
