@@ -159,6 +159,16 @@ export function ShopBottomMenu() {
         };
     }, []);
 
+    // Tell the rest of the page the menu is open (the stylist button steps aside while it is).
+    useEffect(() => {
+        const root = document.documentElement;
+        if (open) root.dataset.navMenuOpen = '';
+        else delete root.dataset.navMenuOpen;
+        return () => {
+            delete root.dataset.navMenuOpen;
+        };
+    }, [open]);
+
     // "Search" opens the menu with the cursor in the search box.
     useEffect(() => {
         if (!open || !focusSearch.current) return;

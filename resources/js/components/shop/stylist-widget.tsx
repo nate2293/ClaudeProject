@@ -263,7 +263,8 @@ export function StylistWidget() {
             footerNote="Suggestions by Claude, an AI. They may not always be right, so check sizes before you buy."
             launcherLabel="Ask the AI stylist"
             // Phones and tablets open it from the bottom menu, so the round button doesn't cover the page.
-            launcherClassName="hidden lg:grid"
+            // Phones and tablets: bottom right, just above the floating nav, a little smaller, and out of the way while the nav menu is open.
+            launcherClassName="size-12 sm:size-14 [&_svg]:size-5 sm:[&_svg]:size-6 [:root[data-nav-menu-open]_&]:hidden"
             open={open}
             onOpenChange={setOpen}
         />
