@@ -166,7 +166,7 @@ function OrderCard({ order, highlighted }: { order: AccountOrder; highlighted: b
     return (
         <AccountPanel
             data-order={order.reference}
-            className={cn('ring-primary ring-offset-background ring-offset-2 transition-shadow duration-500', highlighted ? 'ring-4' : 'ring-0')}
+            className={cn('ring-primary ring-offset-background transition-shadow duration-500', highlighted && 'ring-4 ring-offset-2')}
         >
             <div className="p-5 sm:p-6">
                 <p className="text-muted-foreground text-xs">Order status</p>

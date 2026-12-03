@@ -141,11 +141,7 @@ function ComingSoonCard({ product, alerted, highlighted = false }: { product: Pr
     return (
         <article
             data-launch-card={product.id}
-            className={cn(
-                cardClass,
-                'ring-primary ring-offset-background ring-offset-2 transition-shadow duration-500',
-                highlighted ? 'ring-4' : 'ring-0',
-            )}
+            className={cn(cardClass, 'ring-primary ring-offset-background transition-shadow duration-500', highlighted && 'ring-4 ring-offset-2')}
             style={tint(product)}
             aria-label={product.name}
         >
