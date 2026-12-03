@@ -5,12 +5,13 @@ import MagnifierIcon from '@/components/ui/magnifier-icon';
 import type { AnimatedIconHandle, AnimatedIconProps } from '@/components/ui/types';
 import UserIcon from '@/components/ui/user-icon';
 import { primaryNav } from '@/data/storefront';
+import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn, isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { type LucideIcon, Menu, Monitor, Moon, Search, Sun, X } from 'lucide-react';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, type Variants } from 'motion/react';
 import { type ComponentType, type FormEvent, type ReactNode, type RefAttributes, useEffect, useId, useRef, useState } from 'react';
 
 const themes: { key: Appearance; label: string; icon: LucideIcon }[] = [
@@ -82,11 +83,8 @@ function ToolbarItem({
         'focus-visible:ring-ring hover:text-primary relative flex w-12 flex-col items-center gap-1 rounded-md py-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none',
         active ? 'text-foreground' : 'text-muted-foreground',
     );
-    const iconRef = useRef<AnimatedIconHandle>(null);
-    const reduce = useReducedMotion();
-    const play = () => !reduce && iconRef.current?.startAnimation();
-    const settle = () => iconRef.current?.stopAnimation();
-    const triggers = Animated ? { onPointerEnter: play, onPointerDown: play, onPointerLeave: settle, onFocus: play, onBlur: settle } : {};
+    const { ref: iconRef, triggers: iconTriggers } = useAnimatedIcon();
+    const triggers = Animated ? iconTriggers : {};
 
     const inner = (
         <>

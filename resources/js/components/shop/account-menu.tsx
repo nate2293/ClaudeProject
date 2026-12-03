@@ -9,10 +9,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import UserIcon from '@/components/ui/user-icon';
+import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { useInitials } from '@/hooks/use-initials';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { LogOut, Package, User, UserRound } from 'lucide-react';
+import { LogOut, Package, UserRound } from 'lucide-react';
 import { GoogleButton } from './google-button';
 
 /** The header's account control: a sign-in dialog for guests, an account menu once signed in. */
@@ -67,11 +69,13 @@ function SignedInMenu() {
 }
 
 function SignInDialog() {
+    const icon = useAnimatedIcon();
+
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Sign in">
-                    <User className="size-5!" />
+                <Button variant="ghost" size="icon" aria-label="Sign in" className="[&_svg]:size-5!" {...icon.triggers}>
+                    <UserIcon ref={icon.ref} size={20} className="pointer-events-none size-5" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-sm">
