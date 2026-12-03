@@ -81,8 +81,6 @@ class HandleInertiaRequests extends Middleware
             'cart' => fn () => ['count' => app(Cart::class)->count(), 'subtotal' => app(Cart::class)->subtotal()],
             // Product ids the visitor has saved, so hearts show filled.
             'saved' => fn () => app(Wishlist::class)->productIds(),
-            // The Style lab (shape and depth experiments) is a local development tool only.
-            'styleLab' => app()->isLocal(),
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

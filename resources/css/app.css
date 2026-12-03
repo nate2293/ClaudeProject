@@ -204,12 +204,8 @@
 }
 
 /*
- * Shape and depth
- * ---------------
- * Soft (default): generous rounding, pills, gentle shadows.
- * Sharp (data-shape="sharp"): 2px / 4px / 6px corners, no pills.
- * Flat (data-depth="flat"): no shadows; borders and colour carry the layout.
- * Layered (data-depth="layered"): stacked, soft-edged shadows that read as real elevation.
+ * Shape and depth: generous rounding, pills and gentle shadows, used through
+ * the rounded-* and shadow-* utilities.
  */
 :root {
     --shape-sm: 10px;
@@ -228,50 +224,6 @@
     --depth-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
     --depth-float: 0 10px 30px -10px rgb(0 0 0 / 0.3);
     --depth-lift: 0 18px 30px -12px rgb(0 0 0 / 0.45);
-}
-
-:root[data-shape='sharp'] {
-    --shape-sm: 2px;
-    --shape-md: 4px;
-    --shape-lg: 6px;
-    --shape-xl: 6px;
-    --shape-tile: 4px;
-    --shape-card: 6px;
-    --shape-pill: 0px; /* no pill shapes */
-}
-
-:root[data-depth='flat'] {
-    --depth-xs: none;
-    --depth-sm: none;
-    --depth-md: none;
-    --depth-lg: none;
-    --depth-xl: none;
-    --depth-2xl: none;
-    --depth-float: none;
-    --depth-lift: none;
-}
-
-/* Each step doubles the offset and blur of the one before, with the same low opacity: soft edges, real depth. */
-:root[data-depth='layered'] {
-    --depth-ink: 20 30 25;
-    --depth-xs: 0 1px 1px rgb(var(--depth-ink) / 0.06), 0 2px 2px rgb(var(--depth-ink) / 0.04);
-    --depth-sm: 0 1px 1px rgb(var(--depth-ink) / 0.05), 0 2px 2px rgb(var(--depth-ink) / 0.05), 0 4px 4px rgb(var(--depth-ink) / 0.05);
-    --depth-md:
-        0 1px 1px rgb(var(--depth-ink) / 0.05), 0 2px 2px rgb(var(--depth-ink) / 0.05), 0 4px 4px rgb(var(--depth-ink) / 0.05),
-        0 8px 8px rgb(var(--depth-ink) / 0.05);
-    --depth-lg:
-        0 1px 1px rgb(var(--depth-ink) / 0.04), 0 2px 2px rgb(var(--depth-ink) / 0.04), 0 4px 4px rgb(var(--depth-ink) / 0.04),
-        0 8px 8px rgb(var(--depth-ink) / 0.04), 0 16px 16px rgb(var(--depth-ink) / 0.04);
-    --depth-xl:
-        0 1px 1px rgb(var(--depth-ink) / 0.04), 0 2px 2px rgb(var(--depth-ink) / 0.04), 0 4px 4px rgb(var(--depth-ink) / 0.04),
-        0 8px 8px rgb(var(--depth-ink) / 0.04), 0 16px 16px rgb(var(--depth-ink) / 0.04), 0 32px 32px rgb(var(--depth-ink) / 0.04);
-    --depth-2xl: var(--depth-xl), 0 64px 64px rgb(var(--depth-ink) / 0.05);
-    --depth-float: var(--depth-lg);
-    --depth-lift: var(--depth-xl);
-}
-
-:root.dark[data-depth='layered'] {
-    --depth-ink: 0 0 0;
 }
 
 .dark {

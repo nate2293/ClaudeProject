@@ -2,7 +2,6 @@ import { FlashMessage } from '@/components/shop/flash-message';
 import { ShopBottomMenu } from '@/components/shop/shop-bottom-menu';
 import { SiteFooter } from '@/components/shop/site-footer';
 import { SiteHeader } from '@/components/shop/site-header';
-import { StyleLab } from '@/components/shop/style-lab';
 import { StylistWidget } from '@/components/shop/stylist-widget';
 import { Head } from '@inertiajs/react';
 import { type ReactNode } from 'react';
@@ -45,7 +44,6 @@ export default function ShopLayout({ title, children, footer = true }: ShopLayou
 
             <ShopBottomMenu />
             <StylistWidget />
-            <StyleLab />
         </>
     );
 }
