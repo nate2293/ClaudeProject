@@ -1,4 +1,5 @@
 import ScrollExpand from '@/components/ScrollExpand';
+import TechText from '@/components/TechText';
 import { DynamicGridGallery } from '@/components/ui/dynamic-grid-gallery';
 import { TypewriterHero } from '@/components/ui/typewriter-hero';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -49,7 +50,42 @@ export function Hero({ products }: { products: Product[] }) {
                             <Container className="h-full">{gallery}</Container>
                         </div>
                     }
-                    title={<span className="font-display">Loom &amp; Lane</span>}
+                    title={
+                        // React Bits' TechText: a highlighter sweeps the letters, showing each as a dashed outline with
+                        // its measurements; hover to steer it, drag a letter, or click one to make the word bounce.
+                        <div
+                            className="font-display h-[38vh] w-full drop-shadow-[0_2px_14px_rgb(0_0_0/0.45)]"
+                            style={{ pointerEvents: 'var(--se-title-events, auto)' as 'auto' }}
+                        >
+                            <TechText
+                                text="Loom & Lane"
+                                fontWeight={600}
+                                fontSize={150}
+                                reveal="letter"
+                                dashLength={4}
+                                dashGap={2}
+                                specks={15}
+                                intro="none"
+                                introDuration={2}
+                                clickKick
+                                guides={false}
+                                letterSpacing={-0.05}
+                                accentColor="currentColor"
+                                reach={200}
+                                softness={0.7}
+                                lineStyle="dashed"
+                                strokeWidth={1.5}
+                                speed={1}
+                                bounce={0.4}
+                                selection
+                                labels
+                                color="currentColor"
+                                align="center"
+                                draggable
+                                sweep
+                            />
+                        </div>
+                    }
                     startWidth={42}
                     startHeight={58}
                     startRadius={24}

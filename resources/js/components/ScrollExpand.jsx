@@ -81,6 +81,8 @@ const ScrollExpand = ({
             const out = smoothstep(0.4, 0.88, p);
             titleRef.current.style.opacity = `${1 - out}`;
             titleRef.current.style.transform = `translate3d(0, ${-28 * out}px, 0) scale(${1 + 0.06 * out})`;
+            // Loom & Lane: an interactive title can take the pointer while it shows; once it fades, the frame gets it back.
+            titleRef.current.style.setProperty('--se-title-events', out > 0.3 ? 'none' : 'auto');
         }
 
         if (hintRef.current) {
