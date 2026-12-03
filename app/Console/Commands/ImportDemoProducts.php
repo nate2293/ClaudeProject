@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Demo\DemoMedia;
 use App\Demo\DummyJsonProductMapper as Mapper;
+use App\Demo\KidsCatalogue;
 use App\Demo\OpenversePhotoFinder;
 use App\Demo\PhotoCredits;
 use App\Http\Controllers\Shop\ProductController;
@@ -107,12 +108,16 @@ class ImportDemoProducts extends Command
 
             $category = Category::firstOrCreate(['slug' => Str::slug($department)], ['name' => $department]);
             foreach ($items as $item) {
-                $this->saveProduct($item, $category, $type, $sizes, $media);
+                // Children's clothes DummyJSON lists under women's go in the Kids department.
+                $isKids = preg_match(KidsCatalogue::TITLE_PATTERN, (string) $item['title']) === 1;
+                $this->saveProduct($item, $isKids ? $this->kidsDepartment() : $category, $type, $isKids ? KidsCatalogue::CLOTHING_SIZES : $sizes, $media);
             }
 
             $imported += count($items);
             $this->line(sprintf('  %-18s %d products', $source, count($items)));
         }
+
+        $imported += $this->importKids();
 
         if (! $this->option('no-photos')) {
             $this->fillMissingPhotos($media, $finder);
@@ -122,7 +127,7 @@ class ImportDemoProducts extends Command
         // Product pages cache their "you might also like" picks: refresh them to include the new products.
         ProductController::forgetRelatedCaches();
 
-        $this->info("Imported {$imported} demo products from DummyJSON.".($failedCategories ? " {$failedCategories} categories failed." : ''));
+        $this->info("Imported {$imported} demo products (DummyJSON plus the kids\u{2019} pieces).".($failedCategories ? " {$failedCategories} categories failed." : ''));
 
         return $failedCategories > 0 && $imported === 0 ? self::FAILURE : self::SUCCESS;
     }
@@ -158,6 +163,40 @@ class ImportDemoProducts extends Command
         ]);
 
         $this->replaceStock($product, $sizes, Mapper::stockPerSize((int) ($item['stock'] ?? 0), count($sizes)));
+    }
+
+    private function kidsDepartment(): Category
+    {
+        return Category::firstOrCreate(['slug' => Str::slug(KidsCatalogue::DEPARTMENT)], ['name' => KidsCatalogue::DEPARTMENT, 'position' => KidsCatalogue::POSITION]);
+    }
+
+    /** The kids' pieces DummyJSON doesn't have; their photos come from Openverse afterwards. */
+    private function importKids(): int
+    {
+        $category = $this->kidsDepartment();
+
+        foreach (KidsCatalogue::PRODUCTS as $piece) {
+            [$colour, $hex] = $piece['colour'];
+            $product = Product::updateOrCreate(['slug' => Mapper::SLUG_PREFIX.Str::slug($piece['name'])], [
+                'category_id' => $category->id,
+                'name' => $piece['name'],
+                'type' => $piece['type'],
+                'description' => $piece['description'],
+                'materials' => $piece['materials'],
+                'price' => $piece['price'],
+                'compare_at_price' => null,
+                'badge' => 'new',
+                'colours' => [['name' => $colour, 'hex' => $hex]],
+                'sizes' => $piece['sizes'],
+                'swatch' => $hex,
+                'is_active' => true,
+            ]);
+            $this->replaceStock($product, $piece['sizes'], KidsCatalogue::STOCK_PER_SIZE);
+        }
+
+        $this->line(sprintf('  %-18s %d products', 'kids (local)', count(KidsCatalogue::PRODUCTS)));
+
+        return count(KidsCatalogue::PRODUCTS);
     }
 
     /**

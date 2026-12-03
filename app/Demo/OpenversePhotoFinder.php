@@ -20,7 +20,7 @@ class OpenversePhotoFinder
     private const API = 'https://api.openverse.org/v1/images/';
 
     /** Titles that mean a photo is off-topic or unsuitable for a shop. */
-    private const UNSUITABLE = '/\b(contest|wet|funeral|sexy|nude|naked|bikini|lingerie|underwear|costume|cosplay|fetish|llama|animal|dog|cat|horse|astronaut|nasa|football|soccer|united|team|uniform|army|military|police|war|protest|museum|illustration|drawing|painting|engraving|poster|logo|cartoon)\b/i';
+    private const UNSUITABLE = '/\b(contest|wet|funeral|sexy|nude|naked|bikini|lingerie|underwear|costume|cosplay|fetish|llama|animal|dog|cat|horse|astronaut|nasa|football|soccer|united|team|uniform|army|military|police|war|protest|museum|illustration|drawing|painting|engraving|poster|logo|cartoon|sticker|clipart|vector|png|icon)\b/i';
 
     /** Garment words (and synonyms) a photo's title must contain, by a product's last name word or type. */
     private const GARMENT_SYNONYMS = [
@@ -33,7 +33,8 @@ class OpenversePhotoFinder
         'denim' => ['jeans', 'denim'], 'scarf' => ['scarf'], 'scarves' => ['scarf'], 'beanie' => ['beanie', 'hat'],
         'hats' => ['beanie', 'hat'], 'gloves' => ['gloves', 'mittens'], 'holder' => ['card holder', 'wallet', 'cardholder'],
         'leather goods' => ['wallet', 'card holder', 'belt'], 'bag' => ['bag', 'tote'], 'tote' => ['tote', 'bag'], 'bags' => ['bag', 'tote'],
-        'belt' => ['belt'],
+        'belt' => ['belt'], 'raincoat' => ['raincoat', 'rain coat', 'rain jacket'], 'top' => ['top', 'shirt', 'breton'],
+        'dungarees' => ['dungarees', 'overalls'], 'boots' => ['boots', 'wellies', 'wellington'], 'hat' => ['hat', 'beanie'],
     ];
 
     /** Search words per product type, when the product's own name finds nothing. */

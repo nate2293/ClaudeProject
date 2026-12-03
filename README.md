@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 226 tests |
+| **Tests** | PHPUnit, 228 tests |
 
 ## Why it exists
 
@@ -16,7 +16,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 
 ## Features
 
-- **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
+- **Catalogue:** Women, Men, Kids and Accessories departments, colourways, sizes, sale prices, search (database or Meilisearch), stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
 - **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
 - **Ratings:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear), and product pages show the average.
@@ -24,7 +24,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Coming soon:** pieces with a launch date show in a Coming soon tab on the landing page with a "Notify me" email, and go on sale by themselves on the day.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
 - **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the bag; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
-- **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, a sideways-scrolling New in gallery, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars and PulseHeart save button. Everything respects reduced-motion settings.
+- **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, sideways-scrolling New in, Coming soon, New men's, New women's and New kids' rows, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars and PulseHeart save button. Everything respects reduced-motion settings.
 - **Compliance:** VAT on receipts (recalculated after discounts), double opt-in newsletter, policy pages, and security headers with a nonce-based CSP.
 
 ## Installation
@@ -73,7 +73,7 @@ php artisan shop:stock merino-crew-neck-jumper 12 --colour=Navy --size=M
 php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to every variant
 ```
 
-**Fill the shop with sample clothing** (testing only). This imports about 40 products with photos from the free [DummyJSON](https://dummyjson.com) API. They aren't real products, and the photos aren't licensed for a live shop:
+**Fill the shop with sample clothing** (testing only). This imports about 40 products with photos from the free [DummyJSON](https://dummyjson.com) API, plus a Kids department (DummyJSON has none, so those pieces are written into the importer). They aren't real products, and the photos aren't licensed for a live shop:
 
 ```bash
 php artisan shop:import-demo                                  # import or refresh (safe to run again)

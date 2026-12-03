@@ -43,6 +43,23 @@ class HomePageTest extends TestCase
                 ->where('newIn.1.id', $older->id));
     }
 
+    public function test_each_department_with_enough_new_pieces_gets_a_row()
+    {
+        $men = Category::factory()->create(['name' => 'Men', 'slug' => 'men']);
+        $kids = Category::factory()->create(['name' => 'Kids', 'slug' => 'kids']);
+        Category::factory()->create(['name' => 'Women', 'slug' => 'women']);
+        Product::factory()->count(3)->for($men)->create(['image' => 'products/shirt.jpg']);
+        Product::factory()->count(3)->for($kids)->create(['image' => 'products/raincoat.jpg']);
+        Product::factory()->count(2)->for($kids)->create(['image' => null]);
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
+            ->has('newByDepartment', 2)
+            ->where('newByDepartment.0.title', 'New men’s')
+            ->where('newByDepartment.1.title', 'New kids’')
+            ->has('newByDepartment.1.products', 3)
+            ->where('newByDepartment.1.href', route('shop.category', $kids)));
+    }
+
     public function test_the_collection_figures_come_from_the_catalogue()
     {
         $category = Category::factory()->create();

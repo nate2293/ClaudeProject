@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Demo\KidsCatalogue;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,6 +38,11 @@ class ImportDemoProductsTest extends TestCase
                 'price' => 59, 'discountPercentage' => 2, 'stock' => 7,
                 'images' => ['https://cdn.dummyjson.com/product-images/womens-bags/tote/1.webp'],
             ]]]),
+            'dummyjson.com/products/category/tops*' => Http::response(['products' => [[
+                'id' => 163, 'title' => 'Girl Summer Dress', 'description' => 'A summer dress.',
+                'price' => 19.99, 'discountPercentage' => 0, 'stock' => 10,
+                'images' => ['https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/1.webp'],
+            ]]]),
             'dummyjson.com/products/category/*' => Http::response(['products' => []]),
             'cdn.dummyjson.com/*' => Http::response('fake-image-bytes', 200, ['Content-Type' => 'image/webp']),
         ]);
@@ -44,7 +50,7 @@ class ImportDemoProductsTest extends TestCase
 
     public function test_it_imports_clothing_with_photos_sizes_and_stock()
     {
-        $this->artisan('shop:import-demo')->expectsOutputToContain('Imported 2 demo products')->assertSuccessful();
+        $this->artisan('shop:import-demo')->expectsOutputToContain('Imported '.(3 + count(KidsCatalogue::PRODUCTS)).' demo products')->assertSuccessful();
 
         $shirt = Product::where('slug', 'demo-blue-black-check-shirt-83')->firstOrFail();
         $this->assertSame('Men', $shirt->category->name);
@@ -74,7 +80,23 @@ class ImportDemoProductsTest extends TestCase
         $this->artisan('shop:import-demo')->assertSuccessful();
         $this->artisan('shop:import-demo')->assertSuccessful();
 
-        $this->assertSame(2, Product::where('slug', 'like', 'demo-%')->count());
+        $this->assertSame(3 + count(KidsCatalogue::PRODUCTS), Product::where('slug', 'like', 'demo-%')->count());
+    }
+
+    public function test_kids_pieces_go_in_a_kids_department()
+    {
+        $this->artisan('shop:import-demo', ['--no-photos' => true])->assertSuccessful();
+
+        $kids = Category::where('slug', 'kids')->firstOrFail();
+        $this->assertSame(KidsCatalogue::POSITION, $kids->position);
+        // Written kids' pieces, plus DummyJSON's girls' dress (listed under women's tops there).
+        $this->assertSame(count(KidsCatalogue::PRODUCTS) + 1, $kids->products()->count());
+        $dress = Product::where('slug', 'demo-girl-summer-dress-163')->firstOrFail();
+        $this->assertTrue($dress->category->is($kids));
+        $this->assertSame(KidsCatalogue::CLOTHING_SIZES, $dress->sizes);
+
+        $raincoat = Product::where('slug', 'demo-kids-yellow-raincoat')->firstOrFail();
+        $this->assertSame(KidsCatalogue::STOCK_PER_SIZE * count(KidsCatalogue::CLOTHING_SIZES), (int) $raincoat->stockLevels()->sum('on_hand'));
     }
 
     public function test_remove_deletes_only_demo_products_and_their_photos()
@@ -83,7 +105,7 @@ class ImportDemoProductsTest extends TestCase
         $this->artisan('shop:import-demo')->assertSuccessful();
         $image = Product::where('slug', 'like', 'demo-%')->first()->image;
 
-        $this->artisan('shop:import-demo', ['--remove' => true])->expectsOutputToContain('Removed 2 demo products')->assertSuccessful();
+        $this->artisan('shop:import-demo', ['--remove' => true])->expectsOutputToContain('Removed '.(3 + count(KidsCatalogue::PRODUCTS)).' demo products')->assertSuccessful();
 
         $this->assertSame(0, Product::where('slug', 'like', 'demo-%')->count());
         Storage::disk(config('shop.media_disk'))->assertMissing($image);

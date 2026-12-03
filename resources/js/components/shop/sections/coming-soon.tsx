@@ -1,45 +1,21 @@
-import DecryptedText from '@/components/ui/decrypted-text';
 import { formatPrice } from '@/lib/format';
 import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { useForm, usePage } from '@inertiajs/react';
 import { BellRing, Check } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
-import { Container } from '../container';
-import { CardArt, tint } from './new-in-gallery';
+import { CardArt, cardClass, ProductScrollSection, tint } from './new-in-gallery';
 
-/** Pieces with a launch date still to come, each with "Notify me" for an email on the day. */
+/** Pieces with a launch date still to come, in the same sideways-scrolling row as New in. */
 export function ComingSoonSection({ products }: { products: Product[] }) {
-    if (products.length === 0) return null;
-
     return (
-        <Container>
-            <section aria-labelledby="coming-soon-heading" className="border-border border-t py-16 sm:py-20">
-                <div className="mb-10">
-                    <h2 id="coming-soon-heading" className="font-display text-3xl leading-tight sm:text-4xl">
-                        <DecryptedText
-                            text="Coming soon"
-                            animateOn="inViewHover"
-                            sequential
-                            revealDirection="start"
-                            speed={60}
-                            maxIterations={10}
-                            hoverRadius={100}
-                            scrambleColor="var(--brand)"
-                            characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-                        />
-                    </h2>
-                    <p className="text-muted-foreground mt-2">Pieces landing shortly. Ask us to email you the day they go on sale.</p>
-                </div>
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-                    {products.map((product) => (
-                        <li key={product.id}>
-                            <ComingSoonCard product={product} />
-                        </li>
-                    ))}
-                </ul>
-            </section>
-        </Container>
+        <ProductScrollSection
+            title="Coming soon"
+            description="Pieces landing shortly. Ask us to email you the day they go on sale."
+            products={products}
+            minimum={1}
+            renderCard={(product) => <ComingSoonCard product={product} />}
+        />
     );
 }
 
@@ -61,11 +37,7 @@ function ComingSoonCard({ product }: { product: Product }) {
     const notify = () => (auth.user ? submit() : setAsking(true));
 
     return (
-        <article
-            className="group rounded-tile bg-secondary relative block aspect-[4/5] overflow-hidden"
-            style={tint(product)}
-            aria-label={product.name}
-        >
+        <article className={cardClass} style={tint(product)} aria-label={product.name}>
             <CardArt product={product}>
                 {product.launchesAt && (
                     <span className="rounded-pill mb-3 inline-block bg-white/90 px-2.5 py-1 text-xs font-medium text-neutral-900">

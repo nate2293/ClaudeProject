@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -30,6 +31,12 @@ class HomeController extends Controller
         'Recycled nylon' => 'recycled nylon',
     ];
 
+    /** Departments with a "New …" row on the home page, by slug, with the row's title. */
+    private const NEW_BY_DEPARTMENT = ['men' => 'New men’s', 'women' => 'New women’s', 'kids' => 'New kids’'];
+
+    /** Fewest pieces worth a sideways-scrolling row. */
+    private const MIN_ROW = 3;
+
     public function __invoke(): Response
     {
         return Inertia::render('home', [
@@ -44,8 +51,39 @@ class HomeController extends Controller
             'comingSoon' => ProductResource::collection(
                 Product::comingSoon()->with('category', 'stockLevels')->withStockStatus()->orderBy('launches_at')->take(8)->get(),
             ),
+            'newByDepartment' => $this->newByDepartment(),
             'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'name', 'materials', 'colours', 'swatch'])),
         ]);
+    }
+
+    /**
+     * Each department's newest pieces with photos, in the order the home page
+     * shows them. Departments with too few to fill a row are left out.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function newByDepartment(): array
+    {
+        $departments = Category::whereIn('slug', array_keys(self::NEW_BY_DEPARTMENT))->get()->keyBy('slug');
+
+        return collect(self::NEW_BY_DEPARTMENT)
+            ->map(function (string $title, string $slug) use ($departments) {
+                $category = $departments->get($slug);
+                $products = $category
+                    ? Product::active()->whereBelongsTo($category)->whereNotNull('image')->with('category', 'stockLevels')->withStockStatus()->latest('id')->take(8)->get()
+                    : collect();
+
+                return $products->count() >= self::MIN_ROW ? [
+                    'slug' => $slug,
+                    'title' => $title,
+                    'name' => $category->name,
+                    'href' => route('shop.category', $category),
+                    'products' => ProductResource::collection($products),
+                ] : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 
     /**

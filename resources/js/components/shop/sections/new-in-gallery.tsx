@@ -5,20 +5,35 @@ import { cn } from '@/lib/utils';
 import type { Product } from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import { type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { Container } from '../container';
 import { ProductImage } from '../product-image';
 
 export const cardClass =
     'group rounded-tile bg-secondary relative block aspect-[4/5] w-[min(72vw,22rem,calc((100svh-17rem)*0.8))] shrink-0 overflow-hidden lg:w-[min(25rem,calc((100svh-17rem)*0.8))]';
 
-/** The newest pieces, pinned to the screen and slid sideways as the shopper scrolls. */
-export function NewInGallery({ products }: { products: Product[] }) {
-    if (products.length < 3) return null;
+interface ProductScrollSectionProps {
+    title: string;
+    description: string;
+    products: Product[];
+    /** Fewer pieces than this and the section isn't shown. */
+    minimum?: number;
+    action?: { label: string; href: string };
+    /** How each piece is drawn; numbered product links by default. */
+    renderCard?: (product: Product, index: number) => ReactNode;
+}
+
+/**
+ * A row of pieces pinned to the screen and slid sideways as the shopper
+ * scrolls, under a heading that decodes into view. Used for New in, Coming
+ * soon and each department's newest pieces.
+ */
+export function ProductScrollSection({ title, description, products, minimum = 3, action, renderCard }: ProductScrollSectionProps) {
+    if (products.length < minimum) return null;
 
     return (
         <ScrollHorizontal
-            label="New in"
+            label={title}
             trackClassName="gap-4 px-4 sm:gap-6 sm:px-6 lg:px-[max(2rem,calc((100%-80rem)/2+2rem))]"
             header={
                 <Container className="mb-8 flex items-end justify-between gap-6">
@@ -26,7 +41,7 @@ export function NewInGallery({ products }: { products: Product[] }) {
                         <h2 className="font-display text-3xl leading-tight sm:text-4xl">
                             {/* Decodes as it scrolls into view, and scrambles near the cursor after that. */}
                             <DecryptedText
-                                text="New in"
+                                text={title}
                                 animateOn="inViewHover"
                                 sequential
                                 revealDirection="start"
@@ -37,21 +52,39 @@ export function NewInGallery({ products }: { products: Product[] }) {
                                 characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
                             />
                         </h2>
-                        <p className="text-muted-foreground mt-2">The latest pieces in the collection.</p>
+                        <p className="text-muted-foreground mt-2">{description}</p>
                     </div>
-                    <Link
-                        href={route('shop.index', { sort: 'newest' })}
-                        className="shrink-0 text-sm font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
-                    >
-                        Shop all new
-                    </Link>
+                    {action && (
+                        <Link
+                            href={action.href}
+                            className="shrink-0 text-sm font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
+                        >
+                            {action.label}
+                        </Link>
+                    )}
                 </Container>
             }
         >
-            {products.map((product, index) => (
-                <NewInCard key={product.id} product={product} number={index + 1} />
-            ))}
+            {products.map((product, index) =>
+                renderCard ? (
+                    <Fragment key={product.id}>{renderCard(product, index)}</Fragment>
+                ) : (
+                    <NewInCard key={product.id} product={product} number={index + 1} />
+                ),
+            )}
         </ScrollHorizontal>
+    );
+}
+
+/** The newest pieces across the shop. */
+export function NewInGallery({ products }: { products: Product[] }) {
+    return (
+        <ProductScrollSection
+            title="New in"
+            description="The latest pieces in the collection."
+            products={products}
+            action={{ label: 'Shop all new', href: route('shop.index', { sort: 'newest' }) }}
+        />
     );
 }
 
