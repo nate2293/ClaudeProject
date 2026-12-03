@@ -1,7 +1,7 @@
 // Lightswind's ExpandableSearchBar (npx lightswind@latest add expandable-search-bar), on the
-// project's `motion` package, with a working ⌘K / Ctrl+K shortcut, Escape to close and a focus ring.
+// project's `motion` package, with a ⌘K / Ctrl+K shortcut (no on-screen hint), Escape to close and a focus ring.
 import { cn } from '@/lib/utils';
-import { Command, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 
@@ -38,7 +38,6 @@ export function ExpandableSearchBar({
     const containerRef = useRef<HTMLDivElement>(null);
     const opened = useRef(false);
     const inputId = useId();
-    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
     const open = () => {
         opened.current = true;
@@ -149,23 +148,6 @@ export function ExpandableSearchBar({
                     />
 
                     <AnimatePresence>
-                        {isExpanded && value === '' && (
-                            <motion.div
-                                key="hint"
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.8 }}
-                                transition={{ duration: 0.15 }}
-                                className="pointer-events-none absolute right-3 flex items-center justify-center"
-                                aria-hidden
-                            >
-                                <div className="bg-muted text-muted-foreground flex h-5 items-center gap-1 rounded px-1.5 text-[10px] font-medium">
-                                    {isMac ? <Command className="h-3 w-3" /> : <span>Ctrl</span>}
-                                    <span>K</span>
-                                </div>
-                            </motion.div>
-                        )}
-
                         {isExpanded && value !== '' && (
                             <motion.button
                                 key="clear"
