@@ -57,6 +57,7 @@ class AccountOrderResource extends JsonResource
             'href' => route('account.orders.show', $this->reference),
             'items' => $this->items->map(fn (OrderItem $item) => [
                 'id' => $item->id,
+                'productId' => $item->product_id,
                 'name' => $item->product_name,
                 'colour' => $item->colour,
                 'size' => $item->size,

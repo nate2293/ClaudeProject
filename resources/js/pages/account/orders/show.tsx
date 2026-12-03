@@ -1,6 +1,7 @@
 import { OrderProgress } from '@/components/account/order-progress';
 import { OrderSummary } from '@/components/shop/cart/order-summary';
 import { ProductImage } from '@/components/shop/product-image';
+import { RateProduct } from '@/components/shop/product-rating';
 import { Button } from '@/components/ui/button';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
 import { formatPrice } from '@/lib/format';
@@ -9,7 +10,8 @@ import { Link } from '@inertiajs/react';
 import { ChevronLeft, RotateCcw, Truck } from 'lucide-react';
 import { formatDate } from './index';
 
-export default function OrderDetails({ order }: { order: AccountOrder }) {
+/** ratings: the customer's ratings by product id, or null when the order hasn't been sent (nothing to rate yet). */
+export default function OrderDetails({ order, ratings }: { order: AccountOrder; ratings: Record<number, number> | null }) {
     return (
         <AccountLayout title={`Order ${order.reference}`}>
             <Link href={route('account.orders')} className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm">
@@ -93,6 +95,13 @@ export default function OrderDetails({ order }: { order: AccountOrder }) {
                                                 {item.colour}, size {item.size}
                                             </p>
                                             <p className="text-muted-foreground">Qty {item.quantity}</p>
+                                            {ratings && item.productId && (
+                                                <RateProduct
+                                                    productId={item.productId}
+                                                    productName={item.name}
+                                                    value={ratings[item.productId] ?? 0}
+                                                />
+                                            )}
                                         </div>
                                         <p className="font-medium">{formatPrice(item.total, order.currency)}</p>
                                     </div>

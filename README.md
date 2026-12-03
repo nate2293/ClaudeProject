@@ -4,11 +4,11 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 
 | Area | Details |
 | --- | --- |
-| **Stack** | Laravel 12 · Inertia 2 · React 19 · TypeScript · Tailwind v4 · shadcn/ui |
+| **Stack** | Laravel 12 · Inertia 2 · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Motion · React Bits |
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 216 tests |
+| **Tests** | PHPUnit, 221 tests |
 
 ## Why it exists
 
@@ -19,9 +19,11 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Catalogue:** departments, colourways, sizes, sale prices, search (database or Meilisearch), stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
 - **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
+- **Ratings:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear), and product pages show the average.
 - **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
 - **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the bag; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
+- **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, a sideways-scrolling New in gallery, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars and PulseHeart save button. Everything respects reduced-motion settings.
 - **Compliance:** VAT on receipts (recalculated after discounts), double opt-in newsletter, policy pages, and security headers with a nonce-based CSP.
 
 ## Installation
@@ -132,8 +134,10 @@ Deploying to production (services, cron, the webhook, monitoring, the backup res
 app/Actions, app/Cart, app/Payments   checkout, bag and Stripe
 app/Stylist                           the AI stylist and its tools
 app/Demo                              sample-data importer (DummyJSON products, Openverse photos)
+app/Ratings                           who can rate a piece, and rating summaries
 resources/js/pages                    Inertia pages (React)
 resources/js/components/ui            shared components (buttons, navbar, footer…)
+resources/js/components/*.jsx         React Bits components added with `npx shadcn add @react-bits/…`
 config/shop.php                       shop rules and business details
 docs/deployment.md                    production guide
 ```

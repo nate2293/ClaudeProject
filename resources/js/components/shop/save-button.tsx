@@ -1,3 +1,4 @@
+import PulseHeart from '@/components/PulseHeart';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
@@ -37,6 +38,25 @@ export function SaveButton({ productId, productName, variant = 'overlay', classN
         if (next) router.post(route('saved.store'), { product_id: productId }, options);
         else router.delete(route('saved.destroy', productId), options);
     };
+
+    // On the product page, React Bits' PulseHeart: the heart shrinks to a dot and swells back in the new state.
+    if (variant === 'inline') {
+        return (
+            <PulseHeart
+                liked={optimistic}
+                onChange={toggle}
+                showCount={false}
+                label={optimistic ? `Remove ${productName} from saved items` : `Save ${productName}`}
+                size={22}
+                corner={999}
+                likedColor="var(--brand)"
+                idleColor="var(--muted-foreground)"
+                pillColor="var(--secondary)"
+                textColor="var(--foreground)"
+                className={className}
+            />
+        );
+    }
 
     return (
         <button

@@ -186,6 +186,7 @@ export interface AccountOrder {
     href: string;
     items: {
         id: number;
+        productId: number | null;
         name: string;
         colour: string;
         size: string;

@@ -3,6 +3,7 @@ import { Container } from '@/components/shop/container';
 import { Breadcrumbs, type Crumb } from '@/components/shop/page-header';
 import { Price } from '@/components/shop/price';
 import { SwingTag } from '@/components/shop/product-card';
+import { RatingSummary } from '@/components/shop/product-rating';
 import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
 import { SaveButton } from '@/components/shop/save-button';
@@ -21,9 +22,10 @@ import { useState } from 'react';
 interface ProductShowProps {
     product: Product;
     related: Product[];
+    rating: { average: number; count: number } | null;
 }
 
-export default function ProductShow({ product, related }: ProductShowProps) {
+export default function ProductShow({ product, related, rating }: ProductShowProps) {
     const { shop, cart } = usePage<SharedData>().props;
     const { freeShippingThreshold } = shop;
     const [colourName, setColourName] = useState(product.colours[0]?.name);
@@ -55,6 +57,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                             <SaveButton productId={product.id} productName={product.name} variant="inline" className="mt-1 shrink-0" />
                         </div>
                         <Price amount={product.price} compareAt={product.compareAtPrice} className="mt-4 text-lg" />
+                        <RatingSummary rating={rating} />
 
                         <p className="text-muted-foreground mt-6 max-w-prose leading-relaxed">{product.description}</p>
 

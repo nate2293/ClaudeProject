@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Ratings\Ratings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -29,7 +30,7 @@ class ProductController extends Controller
         Product::query()->pluck('id')->each(fn (int $id) => Cache::forget(self::relatedCacheKey($id)));
     }
 
-    public function show(Product $product): Response
+    public function show(Product $product, Ratings $ratings): Response
     {
         abort_unless($product->is_active, 404);
 
@@ -38,6 +39,7 @@ class ProductController extends Controller
         return Inertia::render('products/show', [
             'product' => new ProductResource($product),
             'related' => ProductResource::collection($this->related($product)),
+            'rating' => $ratings->summary($product),
         ]);
     }
 
