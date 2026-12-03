@@ -46,7 +46,7 @@ export function CatalogueToolbar({ baseUrl, filters, types, facets, total }: Cat
 
     return (
         <div className="mb-8 flex flex-col gap-4 border-b pb-6 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter products">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 pt-1" role="group" aria-label="Filter products">
                 <FilterPill active={!filters.type} onClick={() => apply({ type: null })}>
                     Everything
                 </FilterPill>
@@ -99,18 +99,25 @@ export function CatalogueToolbar({ baseUrl, filters, types, facets, total }: Cat
 }
 
 /** A toggle button; `aria-pressed` tells assistive technology which filters are on. */
+/**
+ * A filter tab in the "shift highlight" style: the chosen one sits lifted on a
+ * green base; the others tip on hover or focus to show a dark base beneath.
+ */
 function FilterPill({ active, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { active: boolean }) {
     return (
-        <button
-            type="button"
-            aria-pressed={active}
-            className={cn(
-                'rounded-pill border px-3 py-1.5 text-sm font-medium transition-colors',
-                active ? 'bg-foreground text-background border-foreground' : 'hover:border-foreground/40 bg-background',
-                className,
-            )}
-            {...props}
-        />
+        <span className={cn('rounded-lg transition-colors', active ? 'bg-primary' : 'bg-foreground', className)}>
+            <button
+                type="button"
+                aria-pressed={active}
+                className={cn(
+                    'bg-background focus-visible:ring-ring block origin-top-left rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none',
+                    active
+                        ? 'border-primary text-primary -translate-y-1'
+                        : 'border-foreground text-foreground hover:-rotate-2 focus-visible:-rotate-2 motion-reduce:hover:rotate-0',
+                )}
+                {...props}
+            />
+        </span>
     );
 }
 
