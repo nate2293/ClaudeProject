@@ -1,12 +1,13 @@
 import { AnimatedNavbar } from '@/components/ui/animated-navbar';
 import { Button } from '@/components/ui/button';
 import CartIcon from '@/components/ui/cart-icon';
+import HeartIcon from '@/components/ui/heart-icon';
 import { footerLinks, primaryNav, storeName } from '@/data/storefront';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Heart, Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { AccountMenu } from './account-menu';
 import { openStylist } from './stylist-widget';
@@ -44,6 +45,24 @@ function HeaderSearch({ initial }: { initial: string }) {
                 </button>
             </div>
         </form>
+    );
+}
+
+/** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
+function SavedLink({ count }: { count: number }) {
+    const icon = useAnimatedIcon();
+
+    return (
+        <Button variant="ghost" size="icon" asChild className="relative [&_svg]:size-5!">
+            <Link href={route('saved.index')} aria-label={`Saved items, ${count} ${count === 1 ? 'item' : 'items'}`} {...icon.triggers}>
+                <HeartIcon ref={icon.ref} size={20} className="pointer-events-none size-5" />
+                {count > 0 && (
+                    <span className="bg-foreground text-background absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums">
+                        {count > 9 ? '9+' : count}
+                    </span>
+                )}
+            </Link>
+        </Button>
     );
 }
 
@@ -106,16 +125,7 @@ export function SiteHeader() {
                             <Sparkles className="size-5!" />
                         </Button>
                     )}
-                    <Button variant="ghost" size="icon" asChild className="relative">
-                        <Link href={route('saved.index')} aria-label={`Saved items, ${saved.length} ${saved.length === 1 ? 'item' : 'items'}`}>
-                            <Heart className="size-5!" />
-                            {saved.length > 0 && (
-                                <span className="bg-foreground text-background absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums">
-                                    {saved.length > 9 ? '9+' : saved.length}
-                                </span>
-                            )}
-                        </Link>
-                    </Button>
+                    <SavedLink count={saved.length} />
                     <AccountMenu />
                     <CartLink count={cart.count} />
                 </div>
