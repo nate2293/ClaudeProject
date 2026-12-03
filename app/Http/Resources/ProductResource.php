@@ -33,6 +33,10 @@ class ProductResource extends JsonResource
             'swatch' => $this->swatch,
             // Listings: whether anything can be bought (see Product::scopeWithStockStatus).
             'inStock' => $this->when(isset($this->in_stock), fn () => (bool) $this->in_stock),
+            // Listings: average stars and how many, null until rated (see Product::scopeWithRatingSummary).
+            'rating' => $this->when(isset($this->ratings_count), fn () => $this->ratings_count > 0
+                ? ['average' => round((float) $this->ratings_avg_rating, 1), 'count' => (int) $this->ratings_count]
+                : null),
             // Product page: units per variant, capped at the per-line maximum so
             // exact stock counts aren't published.
             'stock' => $this->whenLoaded('stockLevels', fn () => $this->stockLevels->map(fn (StockLevel $level) => [

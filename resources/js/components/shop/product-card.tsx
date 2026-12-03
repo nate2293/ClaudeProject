@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import type { Product, ProductBadge } from '@/types/shop';
 import { router } from '@inertiajs/react';
 import { Price } from './price';
+import { CardRating } from './product-rating';
 import { SaveButton } from './save-button';
 
 export const badgeLabels: Record<ProductBadge, { label: string; className?: string }> = {
@@ -56,7 +57,16 @@ export function ProductCard({
     return (
         <AnimatedEcommerceProduct
             title={product.name}
-            description={product.type}
+            description={
+                product.rating ? (
+                    <span className="flex flex-wrap items-center gap-x-2">
+                        {product.type}
+                        <CardRating rating={product.rating} />
+                    </span>
+                ) : (
+                    product.type
+                )
+            }
             href={product.href}
             colourways={product.colours}
             image={product.image}

@@ -14,7 +14,7 @@ export interface Colourway {
 
 export interface AnimatedEcommerceProductProps {
     title: string;
-    description?: string;
+    description?: ReactNode;
     /** Where the title and picture link to. */
     href?: string;
     colourways: Colourway[];
@@ -262,7 +262,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
                         title
                     )}
                 </h3>
-                {description && <p className="text-muted-foreground text-sm">{description}</p>}
+                {description && <div className="text-muted-foreground text-sm">{description}</div>}
 
                 {colourways.length > 1 && (
                     <div role="radiogroup" aria-label={`Colour: ${active.name}`} className="mt-2.5 -ml-1 flex flex-wrap items-center gap-0.5">

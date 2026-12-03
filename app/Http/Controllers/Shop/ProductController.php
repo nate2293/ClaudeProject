@@ -40,6 +40,7 @@ class ProductController extends Controller
             'product' => new ProductResource($product),
             'related' => ProductResource::collection($this->related($product)),
             'rating' => $ratings->summary($product),
+            'reviews' => $ratings->reviews($product),
         ]);
     }
 
@@ -67,6 +68,7 @@ class ProductController extends Controller
             ->whereKey($ids)
             ->with('category', 'stockLevels')
             ->withStockStatus()
+            ->withRatingSummary()
             ->get()
             ->sortBy(fn (Product $related) => array_search($related->id, $ids, true))
             ->values();

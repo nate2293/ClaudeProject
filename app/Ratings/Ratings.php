@@ -17,6 +17,12 @@ class Ratings
 {
     public const MAX = 5;
 
+    /** Longest written review, in characters. */
+    public const REVIEW_MAX = 500;
+
+    /** Reviews shown on a product page. */
+    public const REVIEWS_SHOWN = 10;
+
     public function canRate(User $user, int $productId): bool
     {
         return Order::query()
@@ -27,8 +33,12 @@ class Ratings
             ->exists();
     }
 
-    /** Sets the customer's rating; 0 clears it. */
-    public function rate(User $user, int $productId, int $rating): void
+    /**
+     * Sets the customer's rating; 0 clears it, review and all. The review is
+     * only changed when one is passed (an empty string removes it), so
+     * re-choosing stars keeps what they wrote.
+     */
+    public function rate(User $user, int $productId, int $rating, ?string $review = null): void
     {
         if ($rating === 0) {
             ProductRating::where(['user_id' => $user->id, 'product_id' => $productId])->delete();
@@ -36,21 +46,63 @@ class Ratings
             return;
         }
 
-        ProductRating::updateOrCreate(['user_id' => $user->id, 'product_id' => $productId], ['rating' => $rating]);
+        $values = ['rating' => $rating];
+        if ($review !== null) {
+            $values['review'] = trim($review) === '' ? null : trim($review);
+        }
+
+        ProductRating::updateOrCreate(['user_id' => $user->id, 'product_id' => $productId], $values);
     }
 
     /**
      * The customer's own ratings for these products.
      *
      * @param  iterable<int>  $productIds
-     * @return array<int, int> product id => rating
+     * @return array<int, array{rating: int, review: ?string}> product id => their rating and review
      */
     public function given(User $user, iterable $productIds): array
     {
         return ProductRating::where('user_id', $user->id)
             ->whereIn('product_id', collect($productIds)->filter()->unique()->values())
-            ->pluck('rating', 'product_id')
+            ->get(['product_id', 'rating', 'review'])
+            ->mapWithKeys(fn (ProductRating $r) => [$r->product_id => ['rating' => $r->rating, 'review' => $r->review]])
             ->all();
+    }
+
+    /**
+     * The latest written reviews for a piece. Reviewers are shown by first
+     * name and initial only ("Sam K."), never their full name or email.
+     *
+     * @return list<array{id: int, rating: int, review: string, author: string, date: string}>
+     */
+    public function reviews(Product $product, int $limit = self::REVIEWS_SHOWN): array
+    {
+        return ProductRating::where('product_id', $product->id)
+            ->whereNotNull('review')
+            ->with('user:id,name')
+            ->latest('updated_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (ProductRating $r) => [
+                'id' => $r->id,
+                'rating' => $r->rating,
+                'review' => $r->review,
+                'author' => self::shortName($r->user?->name),
+                'date' => $r->updated_at->toDateString(),
+            ])
+            ->all();
+    }
+
+    /** "Sam Kerr" -> "Sam K.", "Sam" -> "Sam", nothing -> "A customer". */
+    public static function shortName(?string $name): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+        if ($parts === []) {
+            return 'A customer';
+        }
+
+        return count($parts) > 1 ? $parts[0].' '.mb_strtoupper(mb_substr(end($parts), 0, 1)).'.' : $parts[0];
     }
 
     /** @return array{average: float, count: int}|null null until someone has rated it */

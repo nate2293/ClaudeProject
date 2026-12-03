@@ -42,7 +42,7 @@ class HomeController extends Controller
     {
         return Inertia::render('home', [
             'featuredProducts' => ProductResource::collection(
-                Product::active()->where('is_featured', true)->with('category', 'stockLevels')->withStockStatus()->latest('id')->take(8)->get(),
+                Product::active()->where('is_featured', true)->with('category', 'stockLevels')->withStockStatus()->withRatingSummary()->latest('id')->take(8)->get(),
             ),
             // The newest pieces that have a photo, for the sideways-scrolling gallery.
             'newIn' => ProductResource::collection(

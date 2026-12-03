@@ -60,6 +60,8 @@ export interface Product {
     category?: { name: string; slug: string; href: string };
     /** Listings only: false when every variant is sold out. */
     inStock?: boolean;
+    /** Listings: average stars and how many; null until someone has rated it. */
+    rating?: { average: number; count: number } | null;
     /** Product page only: units per variant, capped at the per-line maximum. */
     stock?: VariantStock[];
 }
@@ -73,7 +75,7 @@ export interface VariantStock {
 export interface CatalogueFilters {
     q: string | null;
     type: string | null;
-    sort: 'featured' | 'newest' | 'price-asc' | 'price-desc';
+    sort: 'featured' | 'newest' | 'price-asc' | 'price-desc' | 'rating';
     sale: boolean;
     colour: string | null;
     size: string | null;

@@ -86,7 +86,7 @@ class Wishlist
     public function items(): Collection
     {
         $entries = $this->entries();
-        $products = Product::active()->whereKey(array_keys($entries))->with('category', 'stockLevels')->withStockStatus()->get()->keyBy('id');
+        $products = Product::active()->whereKey(array_keys($entries))->with('category', 'stockLevels')->withStockStatus()->withRatingSummary()->get()->keyBy('id');
 
         return collect(array_reverse($entries, true))
             ->filter(fn ($outfit, $productId) => $products->has($productId))

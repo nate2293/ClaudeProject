@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductRating;
 use App\Models\StockLevel;
 use App\Search\ProductSearch;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -31,7 +32,7 @@ class CatalogueQuery
     /** @return LengthAwarePaginator<int, Product> */
     public function paginate(int $perPage): LengthAwarePaginator
     {
-        $query = $this->scoped()->with('category', 'stockLevels')->withStockStatus();
+        $query = $this->scoped()->with('category', 'stockLevels')->withStockStatus()->withRatingSummary();
 
         $query
             ->when($this->filters->type, fn (Builder $q, string $type) => $q->where('type', $type))
@@ -157,6 +158,13 @@ class CatalogueQuery
             'newest' => $query->latest('id'),
             'price-asc' => $query->orderBy('price')->orderBy('id'),
             'price-desc' => $query->orderByDesc('price')->orderBy('id'),
+            // Highest average first, more ratings breaking ties, unrated pieces last. Subqueries
+            // with coalesce rather than the withAvg alias, so unrated pieces sort the same on
+            // every database (PostgreSQL puts nulls first when sorting descending).
+            'rating' => $query
+                ->orderByDesc(ProductRating::selectRaw('coalesce(avg(rating), 0)')->whereColumn('product_id', 'products.id'))
+                ->orderByDesc(ProductRating::selectRaw('count(*)')->whereColumn('product_id', 'products.id'))
+                ->orderBy('id'),
             default => $query->orderByDesc('is_featured')->orderBy('id'),
         };
     }

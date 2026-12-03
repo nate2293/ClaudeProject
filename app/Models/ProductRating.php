@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One customer's 1–5 rating of a piece they bought. */
+/** One customer's 1–5 rating of a piece they bought, with an optional short written review. */
 class ProductRating extends Model
 {
-    protected $fillable = ['user_id', 'product_id', 'rating'];
+    protected $fillable = ['user_id', 'product_id', 'rating', 'review'];
 
     protected function casts(): array
     {

@@ -11,7 +11,13 @@ import { ChevronLeft, RotateCcw, Truck } from 'lucide-react';
 import { formatDate } from './index';
 
 /** ratings: the customer's ratings by product id, or null when the order hasn't been sent (nothing to rate yet). */
-export default function OrderDetails({ order, ratings }: { order: AccountOrder; ratings: Record<number, number> | null }) {
+export default function OrderDetails({
+    order,
+    ratings,
+}: {
+    order: AccountOrder;
+    ratings: Record<number, { rating: number; review: string | null }> | null;
+}) {
     return (
         <AccountLayout title={`Order ${order.reference}`}>
             <Link href={route('account.orders')} className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm">
@@ -104,7 +110,8 @@ export default function OrderDetails({ order, ratings }: { order: AccountOrder; 
                                                 <RateProduct
                                                     productId={item.productId}
                                                     productName={item.name}
-                                                    value={ratings[item.productId] ?? 0}
+                                                    value={ratings[item.productId]?.rating ?? 0}
+                                                    review={ratings[item.productId]?.review}
                                                 />
                                             )}
                                         </div>

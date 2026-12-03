@@ -85,6 +85,23 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** @return HasMany<ProductRating, $this> */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(ProductRating::class);
+    }
+
+    /**
+     * Adds `ratings_avg_rating` and `ratings_count`, so listings can show each
+     * piece's stars without a query per product.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeWithRatingSummary(Builder $query): void
+    {
+        $query->withAvg('ratings', 'rating')->withCount('ratings');
+    }
+
     /** @return HasMany<StockLevel, $this> */
     public function stockLevels(): HasMany
     {

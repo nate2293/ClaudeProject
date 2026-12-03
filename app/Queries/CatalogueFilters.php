@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
  */
 final readonly class CatalogueFilters
 {
-    public const SORTS = ['featured', 'newest', 'price-asc', 'price-desc'];
+    public const SORTS = ['featured', 'newest', 'price-asc', 'price-desc', 'rating'];
 
     private const MAX_SEARCH_LENGTH = 100;
 

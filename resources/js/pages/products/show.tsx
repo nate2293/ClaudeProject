@@ -3,7 +3,7 @@ import { Container } from '@/components/shop/container';
 import { Breadcrumbs, type Crumb } from '@/components/shop/page-header';
 import { Price } from '@/components/shop/price';
 import { SwingTag } from '@/components/shop/product-card';
-import { RatingSummary } from '@/components/shop/product-rating';
+import { RatingSummary, type Review, ReviewList } from '@/components/shop/product-rating';
 import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
 import { SaveButton } from '@/components/shop/save-button';
@@ -23,9 +23,11 @@ interface ProductShowProps {
     product: Product;
     related: Product[];
     rating: { average: number; count: number } | null;
+    /** The latest written reviews. */
+    reviews: Review[];
 }
 
-export default function ProductShow({ product, related, rating }: ProductShowProps) {
+export default function ProductShow({ product, related, rating, reviews }: ProductShowProps) {
     const { shop, cart } = usePage<SharedData>().props;
     const { freeShippingThreshold } = shop;
     const [colourName, setColourName] = useState(product.colours[0]?.name);
@@ -111,6 +113,20 @@ export default function ProductShow({ product, related, rating }: ProductShowPro
                     </div>
                 </div>
             </Container>
+
+            {reviews.length > 0 && rating && (
+                <section aria-labelledby="reviews-heading" className="border-t">
+                    <Container className="max-w-3xl py-12 sm:py-16">
+                        <h2 id="reviews-heading" className="font-display text-2xl sm:text-3xl">
+                            Reviews
+                        </h2>
+                        <RatingSummary rating={rating} />
+                        <div className="mt-8">
+                            <ReviewList reviews={reviews} />
+                        </div>
+                    </Container>
+                </section>
+            )}
 
             {related.length > 0 && (
                 <div className="border-t">
