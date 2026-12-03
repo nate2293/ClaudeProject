@@ -1,4 +1,3 @@
-import ExpandableSearchBar from '@/components/lightswind/expandable-search-bar';
 import { AnimatedNavbar } from '@/components/ui/animated-navbar';
 import { Button } from '@/components/ui/button';
 import CartIcon from '@/components/ui/cart-icon';
@@ -7,8 +6,9 @@ import { footerLinks, primaryNav, storeName } from '@/data/storefront';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { AccountMenu } from './account-menu';
+import { HeaderSearch } from './header-search';
 
 /** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
 function SavedLink({ count }: { count: number }) {
@@ -81,14 +81,7 @@ export function SiteHeader() {
             }
             actions={
                 <div className="hidden items-center gap-0.5 lg:flex">
-                    <ExpandableSearchBar
-                        expandedWidth="16rem"
-                        label="Search the shop"
-                        placeholder="Jumpers, linen, navy…"
-                        defaultValue={query}
-                        onSubmit={(q) => router.get(route('shop.index'), { q })}
-                        className="mr-2"
-                    />
+                    <HeaderSearch initial={query} />
                     <SavedLink count={saved.length} />
                     <AccountMenu />
                     <CartLink count={cart.count} />

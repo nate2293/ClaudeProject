@@ -8,6 +8,7 @@ use App\Http\Controllers\Shop\LaunchAlertController;
 use App\Http\Controllers\Shop\NewsletterController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\SavedItemsController;
+use App\Http\Controllers\Shop\SearchSuggestionController;
 use App\Http\Controllers\Shop\StockAlertController;
 use App\Http\Controllers\Shop\StylistController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -24,6 +25,8 @@ Route::get('/', HomeController::class)->name('home');
 // Catalogue
 Route::get('shop', [CatalogueController::class, 'index'])->name('shop.index');
 Route::get('shop/{category:slug}', [CatalogueController::class, 'category'])->name('shop.category');
+// Live suggestions under the header search, as the shopper types.
+Route::get('search/suggestions', SearchSuggestionController::class)->middleware('throttle:120,1')->name('search.suggestions');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 
 // Bag

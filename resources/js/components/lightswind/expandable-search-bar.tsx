@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 import { Search, X } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { type FormEvent, type InputHTMLAttributes, useEffect, useId, useRef, useState } from 'react';
 
 interface ExpandableSearchBarProps {
     placeholder?: string;
@@ -16,6 +16,8 @@ interface ExpandableSearchBarProps {
     defaultValue?: string;
     /** Accessible name for the field. */
     label?: string;
+    /** Extra attributes for the field, e.g. combobox roles and key handling for a suggestions list. */
+    inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
 /**
@@ -31,6 +33,7 @@ export function ExpandableSearchBar({
     expandedWidth = '18rem',
     defaultValue = '',
     label = 'Search',
+    inputProps,
 }: ExpandableSearchBarProps) {
     const [isExpanded, setIsExpanded] = useState(defaultValue !== '');
     const [value, setValue] = useState(defaultValue);
@@ -131,6 +134,7 @@ export function ExpandableSearchBar({
                         {label}
                     </label>
                     <input
+                        {...inputProps}
                         ref={inputRef}
                         id={inputId}
                         type="search"
