@@ -1,52 +1,16 @@
 import { AnimatedNavbar } from '@/components/ui/animated-navbar';
 import { Button } from '@/components/ui/button';
 import CartIcon from '@/components/ui/cart-icon';
+import ExpandableSearchBar from '@/components/ui/expandable-search-bar';
 import HeartIcon from '@/components/ui/heart-icon';
 import { footerLinks, primaryNav, storeName } from '@/data/storefront';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Search, Sparkles } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { AccountMenu } from './account-menu';
 import { openStylist } from './stylist-widget';
-
-/** A small underlined search field; Enter searches the shop. */
-function HeaderSearch({ initial }: { initial: string }) {
-    const [q, setQ] = useState(initial);
-
-    const submit = (event: FormEvent) => {
-        event.preventDefault();
-        if (q.trim()) router.get(route('shop.index'), { q: q.trim() });
-    };
-
-    return (
-        <form role="search" onSubmit={submit} className="mr-2">
-            <label htmlFor="header-search" className="sr-only">
-                Search the shop
-            </label>
-            <div className="relative">
-                <input
-                    id="header-search"
-                    type="search"
-                    value={q}
-                    onChange={(event) => setQ(event.target.value)}
-                    placeholder="Search"
-                    enterKeyHint="search"
-                    className="border-foreground/45 placeholder:text-foreground/80 focus:border-foreground w-40 border-0 border-b bg-transparent py-1.5 pr-7 text-[15px] transition-[border-color,box-shadow] outline-none focus:shadow-[0_1px_0_0_var(--foreground)] xl:w-52 [&::-webkit-search-cancel-button]:hidden"
-                />
-                <button
-                    type="submit"
-                    aria-label="Search"
-                    className="text-foreground/70 hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-0 -translate-y-1/2 rounded-sm p-0.5 outline-none focus-visible:ring-2"
-                >
-                    <Search className="size-4" />
-                </button>
-            </div>
-        </form>
-    );
-}
 
 /** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
 function SavedLink({ count }: { count: number }) {
@@ -119,7 +83,16 @@ export function SiteHeader() {
             }
             actions={
                 <div className="hidden items-center gap-0.5 lg:flex">
-                    <HeaderSearch initial={query} />
+                    <ExpandableSearchBar
+                        expandDirection="left"
+                        width={260}
+                        label="Search the shop"
+                        placeholder="Jumpers, linen, navy…"
+                        defaultOpen={query !== ''}
+                        defaultValue={query}
+                        onSearch={(q) => router.get(route('shop.index'), { q })}
+                        className="mr-2"
+                    />
                     {shop.stylistEnabled && (
                         <Button variant="ghost" size="icon" onClick={() => openStylist()} aria-label="Ask the AI stylist">
                             <Sparkles className="size-5!" />
