@@ -2,6 +2,7 @@ import { NewsletterFooter } from '@/components/ui/newsletter-footer';
 import { footerLinks, storeName } from '@/data/storefront';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
+import { SocialLinks } from './social-links';
 
 /** Sign up through the double opt-in endpoint: the address joins only after the emailed link is clicked. */
 function subscribe(email: string) {
@@ -45,6 +46,7 @@ export function SiteFooter({ className }: { className?: string }) {
                     .
                 </>
             }
+            extra={<SocialLinks links={shop.social} />}
             legal={
                 <>
                     <p>

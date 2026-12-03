@@ -33,6 +33,8 @@ export interface NewsletterFooterProps {
      * message is shown under the field.
      */
     onSubscribe?: (email: string) => Promise<void>;
+    /** Shown under the sign-up, e.g. social media links. */
+    extra?: ReactNode;
     /** Bottom bar: copyright and legal lines. */
     legal?: ReactNode;
     className?: string;
@@ -62,6 +64,7 @@ export function NewsletterFooter({
     buttonLabel = 'Subscribe',
     placeholder = 'you@example.com',
     onSubscribe = () => Promise.resolve(),
+    extra,
     legal = `© ${new Date().getFullYear()} Acme Inc. All rights reserved.`,
     className,
     innerClassName = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8',
@@ -159,6 +162,7 @@ export function NewsletterFooter({
                     </div>
 
                     {newsletterNote && <p className="text-muted-foreground mt-3 text-xs">{newsletterNote}</p>}
+                    {extra && <div className="mt-6">{extra}</div>}
                 </section>
             </div>
 

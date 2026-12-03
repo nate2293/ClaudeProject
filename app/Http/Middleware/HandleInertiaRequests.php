@@ -65,6 +65,8 @@ class HandleInertiaRequests extends Middleware
                 'stylistEnabled' => OutfitStylist::isConfigured(),
                 'maxQuantity' => config('shop.max_quantity_per_line'),
                 'lowStockThreshold' => config('shop.stock.low_stock_threshold'),
+                // Configured social profiles only, in the order they're listed in config/shop.php.
+                'social' => array_filter(config('shop.social', [])),
                 'business' => [
                     'legalName' => config('shop.business.legal_name'),
                     'address' => config('shop.business.address'),

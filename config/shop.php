@@ -24,6 +24,17 @@ return [
     |
     */
 
+    /*
+    | Social media profiles, linked from icons in the footer. Leave one blank
+    | and its icon isn't shown.
+    */
+    'social' => [
+        'instagram' => env('SHOP_INSTAGRAM_URL'),
+        'tiktok' => env('SHOP_TIKTOK_URL'),
+        'pinterest' => env('SHOP_PINTEREST_URL'),
+        'facebook' => env('SHOP_FACEBOOK_URL'),
+    ],
+
     'business' => [
         'legal_name' => env('SHOP_LEGAL_NAME', env('APP_NAME', 'Loom & Lane')),
         'address' => env('SHOP_ADDRESS'),

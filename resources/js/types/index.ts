@@ -42,6 +42,7 @@ export interface SharedData {
         standardShippingRate: number;
         maxQuantity: number;
         lowStockThreshold: number;
+        social: SocialLinks;
         business: BusinessDetails;
     };
     cart: { count: number; subtotal: number };
@@ -65,6 +66,9 @@ export interface User {
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
 }
+
+/** Links to the shop's social media profiles; only the configured ones are present. */
+export type SocialLinks = Partial<Record<'instagram' | 'tiktok' | 'pinterest' | 'facebook', string>>;
 
 /** Legal business details from config/shop.php, shown on policy pages. Null when not yet configured. */
 export interface BusinessDetails {
