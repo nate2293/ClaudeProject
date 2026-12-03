@@ -8,9 +8,7 @@ import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Sparkles } from 'lucide-react';
 import { AccountMenu } from './account-menu';
-import { openStylist } from './stylist-widget';
 
 /** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
 function SavedLink({ count }: { count: number }) {
@@ -55,7 +53,7 @@ function CartLink({ count }: { count: number }) {
  */
 export function SiteHeader() {
     const { props, url } = usePage<SharedData>();
-    const { navigation, cart, shop, saved } = props;
+    const { navigation, cart, saved } = props;
     const query = new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? '';
 
     const items = [{ label: 'Home', href: route('home') }, ...primaryNav(navigation)].map((link) => ({
@@ -93,11 +91,6 @@ export function SiteHeader() {
                         onSearch={(q) => router.get(route('shop.index'), { q })}
                         className="mr-2"
                     />
-                    {shop.stylistEnabled && (
-                        <Button variant="ghost" size="icon" onClick={() => openStylist()} aria-label="Ask the AI stylist">
-                            <Sparkles className="size-5!" />
-                        </Button>
-                    )}
                     <SavedLink count={saved.length} />
                     <AccountMenu />
                     <CartLink count={cart.count} />
