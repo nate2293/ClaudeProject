@@ -1,4 +1,4 @@
-import { OrderProgress } from '@/components/account/order-progress';
+import { OrderTimeline } from '@/components/account/order-progress';
 import { OrderSummary } from '@/components/shop/cart/order-summary';
 import { ProductImage } from '@/components/shop/product-image';
 import { RateProduct } from '@/components/shop/product-rating';
@@ -69,12 +69,25 @@ export default function OrderDetails({
                     <div className="mt-5 border-t pt-5">
                         <p className="font-display text-lg">{order.progress.title}</p>
                         <p className="text-muted-foreground mt-1 text-sm">{order.progress.detail}</p>
-                        <OrderProgress progress={order.progress} />
+                        <OrderTimeline order={order} />
                         {order.tracking?.number && (
-                            <p className="mt-4 text-sm">
-                                Tracking number <span className="font-medium">{order.tracking.number}</span>
-                                {order.tracking.carrier && <> with {order.tracking.carrier}</>}
-                            </p>
+                            <div className="bg-secondary/50 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 text-sm">
+                                <p>
+                                    {order.tracking.carrier ? <>{order.tracking.carrier} tracking number</> : 'Tracking number'}{' '}
+                                    <span className="font-medium tabular-nums">{order.tracking.number}</span>
+                                </p>
+                                {order.tracking.url && (
+                                    <a
+                                        href={order.tracking.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-foreground inline-flex items-center gap-1.5 font-medium underline underline-offset-4"
+                                    >
+                                        Track with {order.tracking.carrier ?? 'the courier'}
+                                        <span className="sr-only"> (opens in a new tab)</span>
+                                    </a>
+                                )}
+                            </div>
                         )}
                     </div>
                 </AccountPanel>

@@ -185,6 +185,8 @@ export interface AccountOrder {
     vat: { rate: string; amount: number } | null;
     refunded: number;
     tracking: { carrier: string | null; number: string | null; url: string | null } | null;
+    /** Placed, packed, sent and delivered, each with when it happened (null until it has). */
+    timeline: { key: 'placed' | 'packed' | 'shipped' | 'delivered'; label: string; at: string | null; done: boolean }[];
     /** Only on the order page. */
     deliverTo?: { name: string | null; lines: string[] };
     href: string;

@@ -55,6 +55,7 @@ class Order extends Model
             'refunded_at' => 'datetime',
             'packed_at' => 'datetime',
             'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 

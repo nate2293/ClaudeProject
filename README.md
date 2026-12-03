@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 237 tests |
+| **Tests** | PHPUnit, 245 tests |
 
 ## Why it exists
 
@@ -20,7 +20,9 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
 - **Ratings and reviews:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear) and can add a short written review. Product pages show the average and the latest reviews (by first name and initial only), product cards show the average, and the shop can be sorted by Top rated.
-- **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in.
+- **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in. Lists can be shared as a link (copy, share sheet or email), handy for gift hints; links show the list as it was and last six months.
+- **Recently viewed:** the last pieces a shopper opened, in a sideways-scrolling row on product pages and the cart (kept in the session, so guests have it too).
+- **Order tracking:** a placed → packed → sent → delivered timeline with dates on the order page, and the courier's tracking link.
 - **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, a live countdown, and "Add to calendar" (Google Calendar or an .ics file with a reminder). A flip calendar in the heading marks launch days; picking one slides the row to what lands that day. They go on sale by themselves on the day.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
 - **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the cart; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
@@ -90,6 +92,16 @@ php artisan shop:launch wax-jacket "2027-01-15 09:00"   # coming soon until then
 php artisan shop:launch wax-jacket                      # show when it launches
 php artisan shop:launch wax-jacket --now                # put it on sale straight away
 ```
+
+**Delivery** (customers see each step, with dates and a tracking link, on their order page):
+
+```bash
+php artisan shop:fulfil LL-AB12CD34 packed
+php artisan shop:fulfil LL-AB12CD34 shipped --carrier="Royal Mail" --tracking=AB123456789GB
+php artisan shop:fulfil LL-AB12CD34 delivered
+```
+
+Royal Mail, Parcelforce, DPD, Evri, DHL, UPS, FedEx and Yodel get a tracking link automatically; for others add `--url=`.
 
 **Returns** (there's no admin panel, so staff use the command line):
 

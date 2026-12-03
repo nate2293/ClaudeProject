@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ReturnRequest;
 use App\Returns\Returns;
+use App\Shipping\Couriers;
 use App\Support\Media;
 use App\Support\Vat;
 use Illuminate\Http\Request;
@@ -48,8 +49,9 @@ class AccountOrderResource extends JsonResource
             'vat' => $this->vat_rate ? ['rate' => Vat::label($this->vat_rate), 'amount' => $this->vat_amount] : null,
             'refunded' => $this->amount_refunded,
             'tracking' => $this->tracking_number || $this->tracking_url
-                ? ['carrier' => $this->carrier, 'number' => $this->tracking_number, 'url' => $this->tracking_url]
+                ? ['carrier' => $this->carrier, 'number' => $this->tracking_number, 'url' => $this->tracking_url ?: Couriers::trackingUrl($this->carrier, $this->tracking_number)]
                 : null,
+            'timeline' => $this->timeline(),
             'deliverTo' => $this->when($request->routeIs('account.orders.show'), fn () => [
                 'name' => $this->customer_name,
                 'lines' => collect($this->shipping_address ?? [])->only(['line1', 'line2', 'city', 'state', 'postal_code', 'country'])->filter()->values(),
@@ -70,6 +72,36 @@ class AccountOrderResource extends JsonResource
         ];
     }
 
+    /**
+     * The order's journey for the timeline, each step with when it happened
+     * (null until it has). Steps can be recorded out of order, e.g. sent
+     * without being marked packed, so a later step also counts earlier ones done.
+     *
+     * @return list<array{key: string, label: string, at: ?string, done: bool}>
+     */
+    private function timeline(): array
+    {
+        $steps = [
+            ['key' => 'placed', 'label' => 'Placed', 'at' => $this->paid_at ?? $this->created_at],
+            ['key' => 'packed', 'label' => 'Packed', 'at' => $this->packed_at],
+            ['key' => 'shipped', 'label' => 'Sent', 'at' => $this->shipped_at],
+            ['key' => 'delivered', 'label' => 'Delivered', 'at' => $this->delivered_at],
+        ];
+        $reached = match (true) {
+            $this->delivered_at !== null => 3,
+            $this->fulfilment_status === FulfilmentStatus::Shipped => 2,
+            $this->fulfilment_status === FulfilmentStatus::Packed => 1,
+            default => 0,
+        };
+
+        return collect($steps)->map(fn (array $step, int $i) => [
+            'key' => $step['key'],
+            'label' => $step['label'],
+            'at' => $i <= $reached ? $step['at']?->toIso8601String() : null,
+            'done' => $i <= $reached,
+        ])->all();
+    }
+
     private function isFullyRefunded(): bool
     {
         return $this->status === OrderStatus::Refunded;
@@ -84,23 +116,27 @@ class AccountOrderResource extends JsonResource
 
         return match (true) {
             $this->isFullyRefunded() => [
-                'step' => 0, 'steps' => 3, 'tone' => 'muted', 'title' => 'Refunded',
+                'step' => 0, 'steps' => 4, 'tone' => 'muted', 'title' => 'Refunded',
                 'detail' => 'This order was refunded'.($this->refunded_at ? ' on '.$this->refunded_at->format('j F Y') : '').'.',
             ],
             $this->status === OrderStatus::Processing => [
-                'step' => 0, 'steps' => 3, 'tone' => 'waiting', 'title' => 'Payment processing',
+                'step' => 0, 'steps' => 4, 'tone' => 'waiting', 'title' => 'Payment processing',
                 'detail' => 'Your bank is confirming the payment. We’ll start on your order as soon as it clears.',
             ],
+            $this->delivered_at !== null => [
+                'step' => 4, 'steps' => 4, 'tone' => 'done', 'title' => 'Delivered',
+                'detail' => 'Delivered '.$this->delivered_at->format('l j F').'.'.$refundNote,
+            ],
             $this->fulfilment_status === FulfilmentStatus::Shipped => [
-                'step' => 3, 'steps' => 3, 'tone' => 'done', 'title' => 'On its way',
+                'step' => 3, 'steps' => 4, 'tone' => 'done', 'title' => 'On its way',
                 'detail' => 'Sent '.$this->shipped_at?->format('l j F').($this->carrier ? " with {$this->carrier}" : '').'.'.$refundNote,
             ],
             $this->fulfilment_status === FulfilmentStatus::Packed => [
-                'step' => 2, 'steps' => 3, 'tone' => 'active', 'title' => 'Packed',
+                'step' => 2, 'steps' => 4, 'tone' => 'active', 'title' => 'Packed',
                 'detail' => 'Your order is packed and will leave us soon.'.$refundNote,
             ],
             default => [
-                'step' => 1, 'steps' => 3, 'tone' => 'active', 'title' => 'Order confirmed',
+                'step' => 1, 'steps' => 4, 'tone' => 'active', 'title' => 'Order confirmed',
                 'detail' => 'We’re getting your order ready. We’ll email you when it’s sent.'.$refundNote,
             ],
         };
