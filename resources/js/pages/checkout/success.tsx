@@ -20,7 +20,7 @@ export default function CheckoutSuccess({ order }: { order: Order }) {
                     <p className="text-muted-foreground mt-4">
                         {paid
                             ? 'Your payment was successful and we’re getting your order ready.'
-                            : 'We’re waiting for your bank to confirm the payment. Your bag is kept until it does. Refresh this page to see the latest status.'}
+                            : 'We’re waiting for your bank to confirm the payment. Your cart is kept until it does. Refresh this page to see the latest status.'}
                     </p>
                     <p className="mt-6 text-sm">
                         Order reference <span className="bg-muted rounded-pill px-3 py-1 font-mono font-medium">{order.reference}</span>

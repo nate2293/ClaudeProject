@@ -72,7 +72,7 @@ class AddToCartRequest extends FormRequest
             $validator->errors()->add('size', 'Sorry, that size is sold out in this colour.');
         } elseif ($inBag + $this->integer('quantity') > $available) {
             $validator->errors()->add('quantity', $inBag > 0
-                ? "Only {$available} left, and you already have {$inBag} in your bag."
+                ? "Only {$available} left, and you already have {$inBag} in your cart."
                 : "Only {$available} left in this size.");
         }
     }

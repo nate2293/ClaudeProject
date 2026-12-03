@@ -116,7 +116,7 @@ function ToolbarItem({
 
 /**
  * The shop's navigation on phones and tablets (where the header capsule doesn't
- * fit): a floating toolbar with Home, Search, Bag and Account, and a menu
+ * fit): a floating toolbar with Home, Search, Cart and Account, and a menu
  * button that grows a panel of every department, help page, account link and
  * the theme switch out of the toolbar.
  *

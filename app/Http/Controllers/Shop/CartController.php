@@ -28,7 +28,7 @@ class CartController extends Controller
 
         $this->cart->add($product, $request->string('colour')->toString(), $request->string('size')->toString(), $request->integer('quantity'));
 
-        return back()->with('success', "{$product->name} was added to your bag.");
+        return back()->with('success', "{$product->name} was added to your cart.");
     }
 
     public function update(UpdateCartLineRequest $request, string $line): RedirectResponse
@@ -46,6 +46,6 @@ class CartController extends Controller
 
         $this->cart->remove($line);
 
-        return back()->with('success', 'Item removed from your bag.');
+        return back()->with('success', 'Item removed from your cart.');
     }
 }

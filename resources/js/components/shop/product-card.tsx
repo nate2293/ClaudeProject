@@ -23,7 +23,7 @@ export function SwingTag({ badge, className }: { badge: ProductBadge; className?
     );
 }
 
-/** Adds one unit to the bag, resolving or rejecting with the server's message. */
+/** Adds one unit to the cart, resolving or rejecting with the server's message. */
 export function addToBag(product: Product, colour: string, size: string): Promise<void> {
     return new Promise((resolve, reject) => {
         router.post(
@@ -33,7 +33,7 @@ export function addToBag(product: Product, colour: string, size: string): Promis
                 preserveScroll: true,
                 preserveState: true,
                 onSuccess: () => resolve(),
-                onError: (errors) => reject(new Error(errors.size ?? errors.quantity ?? errors.colour ?? 'Couldn’t add this to your bag.')),
+                onError: (errors) => reject(new Error(errors.size ?? errors.quantity ?? errors.colour ?? 'Couldn’t add this to your cart.')),
             },
         );
     });

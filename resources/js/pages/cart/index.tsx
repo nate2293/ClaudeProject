@@ -20,14 +20,14 @@ export default function CartIndex({ cart }: { cart: Cart }) {
     }
 
     return (
-        <ShopLayout title="Your bag">
+        <ShopLayout title="Your cart">
             <Container className="py-10 sm:py-14">
-                <h1 className="font-display text-4xl sm:text-5xl">Your bag</h1>
+                <h1 className="font-display text-4xl sm:text-5xl">Your cart</h1>
 
                 {cart.lines.length === 0 ? (
                     <EmptyState
                         icon={ShoppingBag}
-                        title="Your bag is empty"
+                        title="Your cart is empty"
                         description="Looks like you haven’t added anything yet. Explore the collection to find something you’ll love."
                         action={
                             <Button asChild size="lg">
@@ -37,7 +37,7 @@ export default function CartIndex({ cart }: { cart: Cart }) {
                     />
                 ) : (
                     <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
-                        <section aria-label="Items in your bag" className="lg:col-span-7">
+                        <section aria-label="Items in your cart" className="lg:col-span-7">
                             <ul className="divide-y border-y">
                                 {cart.lines.map((line) => (
                                     <CartLineItem key={line.key} line={line} maxQuantity={shop.maxQuantity} />
@@ -65,7 +65,7 @@ export default function CartIndex({ cart }: { cart: Cart }) {
                                     </Button>
                                     {cart.hasStockIssues && (
                                         <p className="text-brand mt-3 text-center text-sm font-medium">
-                                            Some items have less stock than your bag asks for. Update them above to continue.
+                                            Some items have less stock than your cart asks for. Update them above to continue.
                                         </p>
                                     )}
                                     <p className="text-muted-foreground mt-3 text-center text-xs">

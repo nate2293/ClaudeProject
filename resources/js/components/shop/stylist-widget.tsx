@@ -37,7 +37,7 @@ export function sizeOptions(product: Product, colour: string): { size: string; a
     }));
 }
 
-/** One piece of an outfit: picture, name, colour, price, why, and sizes to add straight to the bag. */
+/** One piece of an outfit: picture, name, colour, price, why, and sizes to add straight to the cart. */
 function OutfitPiece({ product, colour, reason }: { product: Product; colour: string | null; reason: string }) {
     const shown = colour ?? product.colours[0]?.name ?? '';
     const swatch = product.colours.find((c) => c.name === shown)?.hex ?? product.swatch;
@@ -80,7 +80,7 @@ function OutfitPiece({ product, colour, reason }: { product: Product; colour: st
                 {reason && <p className="text-muted-foreground text-xs italic">{reason}</p>}
 
                 {sizes.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1" role="group" aria-label={`Add ${product.name} to bag`}>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1" role="group" aria-label={`Add ${product.name} to cart`}>
                         {sizes.map(({ size, available }) => {
                             const busy = state?.size === size && state.status === 'adding';
                             const added = state?.size === size && state.status === 'added';
@@ -93,7 +93,7 @@ function OutfitPiece({ product, colour, reason }: { product: Product; colour: st
                                     className={cn('h-7 min-w-9 px-2 text-xs', added && 'border-primary text-primary')}
                                     disabled={!available || state?.status === 'adding'}
                                     onClick={() => add(size)}
-                                    aria-label={`${available ? 'Add' : 'Sold out:'} ${product.name} in ${shown}, size ${size}${available ? ', to bag' : ''}`}
+                                    aria-label={`${available ? 'Add' : 'Sold out:'} ${product.name} in ${shown}, size ${size}${available ? ', to cart' : ''}`}
                                 >
                                     {busy ? (
                                         <LoaderCircle aria-hidden className="size-3 animate-spin" />
@@ -107,7 +107,7 @@ function OutfitPiece({ product, colour, reason }: { product: Product; colour: st
                     </div>
                 )}
                 <p aria-live="polite" className={cn('text-xs', error ? 'text-destructive mt-1' : 'sr-only')}>
-                    {error ?? (state?.status === 'added' ? `${product.name} in ${shown}, size ${state.size}, added to your bag.` : '')}
+                    {error ?? (state?.status === 'added' ? `${product.name} in ${shown}, size ${state.size}, added to your cart.` : '')}
                 </p>
             </div>
         </li>
@@ -191,7 +191,7 @@ function TurnExtra({ turn, isLast, onRetry }: { turn: StylistTurn; isLast: boole
 
 /**
  * The AI stylist as a floating chat on every shop page. Outfits arrive as
- * compact product rows with sizes to add straight to the bag. The chat and
+ * compact product rows with sizes to add straight to the cart. The chat and
  * whether it's open survive moving between pages.
  */
 export function StylistWidget() {

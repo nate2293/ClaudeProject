@@ -161,7 +161,7 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                 />
                 <Button ref={submitButton} type="submit" size="lg" className="h-11 flex-1" disabled={processing || soldOut}>
                     {processing ? <LoaderCircle className="animate-spin" /> : <ShoppingBag />}
-                    {soldOut ? 'Sold out' : 'Add to bag'}
+                    {soldOut ? 'Sold out' : 'Add to cart'}
                 </Button>
             </div>
             {!soldOut && <p className="text-muted-foreground -mt-2 text-xs">Hold + or − to keep counting</p>}

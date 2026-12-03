@@ -24,6 +24,6 @@ class InsufficientStock extends RuntimeException
         return collect($this->shortages)->map(fn (array $line) => $line['available'] === 0
             ? "{$line['name']} ({$line['colour']}, {$line['size']}) has just sold out."
             : "{$line['name']} ({$line['colour']}, {$line['size']}) has only {$line['available']} left.",
-        )->implode(' ').' Please update your bag and try again.';
+        )->implode(' ').' Please update your cart and try again.';
     }
 }

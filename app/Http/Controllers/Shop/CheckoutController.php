@@ -28,7 +28,7 @@ class CheckoutController extends Controller
     public function store(Request $request, Cart $cart, StartCheckout $startCheckout): SymfonyResponse
     {
         if ($cart->isEmpty()) {
-            return to_route('cart.index')->with('error', 'Your bag is empty.');
+            return to_route('cart.index')->with('error', 'Your cart is empty.');
         }
 
         $previousReference = $cart->pendingOrderReference();
@@ -78,7 +78,7 @@ class CheckoutController extends Controller
         }
 
         if (in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Failed], true)) {
-            return to_route('cart.index')->with('error', 'Your payment didn’t go through, so your bag has been kept.');
+            return to_route('cart.index')->with('error', 'Your payment didn’t go through, so your cart has been kept.');
         }
 
         // Only empty the bag once money has actually been taken. For delayed payment

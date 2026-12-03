@@ -30,7 +30,7 @@ export interface AnimatedEcommerceProductProps {
     isAvailable?: (colour: string, size: string) => boolean;
     /** Nothing can be bought: the button becomes "Sold out". */
     soldOut?: boolean;
-    /** Add one unit to the bag. Reject with a message to show it under the button. */
+    /** Add one unit to the cart. Reject with a message to show it under the button. */
     onAddToCart?: (choice: { colour: string; size: string }) => Promise<void> | void;
     addLabel?: string;
     className?: string;
@@ -56,7 +56,7 @@ const gradientFor = (hex: string) => `linear-gradient(135deg, ${mix(hex, 0.35)} 
 /**
  * A product card whose colourways can be browsed in place: choosing a colour
  * crossfades the card's gradient to that colour and slides the colourway in
- * (a woven, pinked-edge swatch until there's a photo). "Add to bag" asks for a
+ * (a woven, pinked-edge swatch until there's a photo). "Add to cart" asks for a
  * size inside the card. Respects reduced motion, works by keyboard (arrow keys
  * between colours, Escape to close the size picker) and in light and dark themes.
  */
@@ -74,7 +74,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
         isAvailable = () => true,
         soldOut = false,
         onAddToCart,
-        addLabel = 'Add to bag',
+        addLabel = 'Add to cart',
         className,
     } = { ...defaults, ...props };
 
@@ -138,7 +138,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
             addButton.current?.focus();
         } catch (reason) {
             setStatus('idle');
-            setError(reason instanceof Error ? reason.message : String(reason ?? 'Couldn’t add this to your bag.'));
+            setError(reason instanceof Error ? reason.message : String(reason ?? 'Couldn’t add this to your cart.'));
         }
     }
 
@@ -351,7 +351,7 @@ export function AnimatedEcommerceProduct(props: Partial<AnimatedEcommerceProduct
                 </div>
 
                 <p aria-live="polite" className={cn('text-brand text-xs', error ? 'mt-2' : 'sr-only')}>
-                    {error ?? (status === 'added' ? `${title} in ${active.name} added to your bag.` : '')}
+                    {error ?? (status === 'added' ? `${title} in ${active.name} added to your cart.` : '')}
                 </p>
             </div>
         </article>

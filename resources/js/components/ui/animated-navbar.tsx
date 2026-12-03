@@ -22,7 +22,7 @@ export interface AnimatedNavbarProps {
     items?: AnimatedNavItem[];
     /** Smaller grouped links beside them (help, legal and so on). */
     groups?: AnimatedNavGroup[];
-    /** Right: search, account, bag. */
+    /** Right: search, account, cart. */
     actions?: ReactNode;
     /** Accessible name of the menu's navigation landmark. */
     label?: string;

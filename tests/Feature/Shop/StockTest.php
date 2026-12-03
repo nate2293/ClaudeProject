@@ -202,7 +202,7 @@ class StockTest extends TestCase
 
         $this->addToBag($product, 4)->assertSessionHasErrors(['quantity' => 'Only 3 left in this size.']);
         $this->addToBag($product, 2)->assertSessionHasNoErrors();
-        $this->addToBag($product, 2)->assertSessionHasErrors(['quantity' => 'Only 3 left, and you already have 2 in your bag.']);
+        $this->addToBag($product, 2)->assertSessionHasErrors(['quantity' => 'Only 3 left, and you already have 2 in your cart.']);
 
         $this->level($product)->update(['on_hand' => 0]);
         $this->addToBag($product, 1, size: 'M')->assertSessionHasErrors('size');

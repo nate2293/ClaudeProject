@@ -62,7 +62,7 @@ class StylistTools
             ],
             [
                 'name' => 'show_outfit',
-                'description' => 'Show the shopper an outfit as product cards they can open and add to their bag. Call it once per outfit, '
+                'description' => 'Show the shopper an outfit as product cards they can open and add to their cart. Call it once per outfit, '
                     .'with product ids from search_products. This is how the shopper sees your picks: products only mentioned in '
                     .'text are not shown. Up to '.self::MAX_ITEMS.' pieces per outfit and '.self::MAX_OUTFITS.' outfits per reply.',
                 'strict' => true,

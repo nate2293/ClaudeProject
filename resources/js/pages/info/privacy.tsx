@@ -107,7 +107,7 @@ export default function Privacy() {
                     heading: 'Cookies',
                     body: (
                         <p>
-                            We only use cookies the shop needs to work: one keeps your bag and sign-in (session), one protects forms against forgery
+                            We only use cookies the shop needs to work: one keeps your cart and sign-in (session), one protects forms against forgery
                             (XSRF-TOKEN), and your account area remembers whether its sidebar is open. We don’t use advertising or analytics cookies,
                             so we don’t ask for cookie consent.
                         </p>
