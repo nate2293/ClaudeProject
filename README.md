@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 234 tests |
+| **Tests** | PHPUnit, 237 tests |
 
 ## Why it exists
 
@@ -19,9 +19,9 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Catalogue:** Women, Men, Kids and Accessories departments, colourways, sizes, sale prices, search (database or Meilisearch) with live suggestions under the header search, stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
 - **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
-- **Ratings:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear), and product pages show the average.
+- **Ratings and reviews:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear) and can add a short written review. Product pages show the average and the latest reviews (by first name and initial only), product cards show the average, and the shop can be sorted by Top rated.
 - **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in.
-- **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, and go on sale by themselves on the day.
+- **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, a live countdown, and "Add to calendar" (Google Calendar or an .ics file with a reminder). They go on sale by themselves on the day.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
 - **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the cart; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
 - **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, sideways-scrolling New in, Coming soon, New men's, New women's and New kids' rows, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars, PulseHeart save button and BellToggle "Notify me" bell. Everything respects reduced-motion settings.

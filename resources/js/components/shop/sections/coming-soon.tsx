@@ -4,6 +4,7 @@ import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { type FormEvent, useEffect, useId, useState } from 'react';
+import { AddToCalendar, LaunchCountdown } from '../launch-countdown';
 import { CardArt, cardClass, ProductScrollSection, tint } from './new-in-gallery';
 
 /** Pieces with a launch date still to come, in the same sideways-scrolling row as New in. */
@@ -20,6 +21,7 @@ export function ComingSoonSection({ products, alerted }: { products: Product[]; 
 }
 
 const launchDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const launchTime = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
 
 // A keyboard focus ring that follows the bell's visible pill (the button clips itself as its label changes,
 // which would cut off an ordinary outline): dark then white, so it shows on any photo.
@@ -72,27 +74,34 @@ function ComingSoonCard({ product, alerted }: { product: Product; alerted: boole
             <CardArt product={product}>
                 {product.launchesAt && (
                     <span className="rounded-pill mb-3 inline-block bg-white/90 px-2.5 py-1 text-xs font-medium text-neutral-900">
-                        Coming {launchDate(product.launchesAt)}
+                        Coming {launchDate(product.launchesAt)}, {launchTime(product.launchesAt)}
                     </span>
                 )}
                 <h3 className="font-display text-2xl leading-tight font-semibold">{product.name}</h3>
                 <p className="mt-1 text-sm text-white/85">{formatPrice(product.price)}</p>
 
+                {product.launchesAt && <LaunchCountdown launchesAt={product.launchesAt} className="mt-3" />}
+
                 <div className="mt-4">
-                    <BellToggle
-                        pressed={on}
-                        onChange={ring}
-                        label={`Email me when ${product.name} goes on sale`}
-                        offLabel="Notify me"
-                        onLabel="We’ll email you"
-                        size="sm"
-                        badge={false}
-                        color="#171717"
-                        background="rgb(255 255 255 / 0.95)"
-                        onColor="var(--primary-foreground)"
-                        onBackground="var(--primary)"
-                        className={bellFocus}
-                    />
+                    <div className="flex items-center gap-2">
+                        <BellToggle
+                            pressed={on}
+                            onChange={ring}
+                            label={`Email me when ${product.name} goes on sale`}
+                            offLabel="Notify me"
+                            onLabel="We’ll email you"
+                            size="sm"
+                            badge={false}
+                            color="#171717"
+                            background="rgb(255 255 255 / 0.95)"
+                            onColor="var(--primary-foreground)"
+                            onBackground="var(--primary)"
+                            className={bellFocus}
+                        />
+                        {product.launchesAt && (
+                            <AddToCalendar event={{ id: product.id, name: product.name, launchesAt: product.launchesAt, href: product.href }} />
+                        )}
+                    </div>
 
                     {asking && (
                         <form onSubmit={signUp} className="mt-3 flex gap-2">
