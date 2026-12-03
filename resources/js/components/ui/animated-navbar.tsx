@@ -47,6 +47,21 @@ const EASE_SPRING = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
  * in the menu and Escape closes it. Reduced-motion users get it without the
  * animation.
  */
+/** The label with two aria-hidden halves that slide together on hover (see .menu-split in app.css). */
+function SplitLabel({ text }: { text: string }) {
+    return (
+        <span className="menu-split">
+            <span className="menu-split-text">{text}</span>
+            <span aria-hidden className="menu-split-half">
+                <span>{text}</span>
+            </span>
+            <span aria-hidden className="menu-split-half">
+                <span>{text}</span>
+            </span>
+        </span>
+    );
+}
+
 export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actions, label = 'Main', className }: AnimatedNavbarProps) {
     const [open, setOpen] = useState(false);
     const [origin, setOrigin] = useState({ x: 0, y: 0, r: 0 });
@@ -233,7 +248,7 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                                                 : '-translate-x-3 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',
                                         )}
                                     />
-                                    {item.label}
+                                    <SplitLabel text={item.label} />
                                 </Link>
                             </li>
                         ))}
