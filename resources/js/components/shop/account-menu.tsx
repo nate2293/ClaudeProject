@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -9,12 +8,14 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SpringModal } from '@/components/ui/spring-modal';
 import UserIcon from '@/components/ui/user-icon';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import { useInitials } from '@/hooks/use-initials';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut, Package, UserRound } from 'lucide-react';
+import { useState } from 'react';
 import { GoogleButton } from './google-button';
 
 /** The header's account control: a sign-in dialog for guests, an account menu once signed in. */
@@ -70,22 +71,27 @@ function SignedInMenu() {
 
 function SignInDialog() {
     const icon = useAnimatedIcon();
+    const [open, setOpen] = useState(false);
 
     return (
-        <Dialog>
-            <DialogTrigger asChild>
+        <SpringModal
+            open={open}
+            onOpenChange={setOpen}
+            trigger={
                 <Button variant="ghost" size="icon" aria-label="Sign in" className="[&_svg]:size-5!" {...icon.triggers}>
                     <UserIcon ref={icon.ref} size={20} className="pointer-events-none size-5" />
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-sm">
-                <DialogHeader>
-                    <DialogTitle className="font-display text-2xl">Sign in</DialogTitle>
-                    <DialogDescription>Save your details for faster checkout. You’ll come straight back to this page.</DialogDescription>
-                </DialogHeader>
+            }
+            icon={UserRound}
+            title="Sign in"
+            description="Save your details for faster checkout. You’ll come straight back to this page."
+            className="max-w-md"
+        >
+            {/* The sign-in options are made for a light background, so they sit on a light panel. */}
+            <div className="bg-background text-foreground rounded-tile p-5">
                 <SignInOptions />
-            </DialogContent>
-        </Dialog>
+            </div>
+        </SpringModal>
     );
 }
 
