@@ -1,4 +1,5 @@
 import { InfoPage } from '@/components/shop/info-page';
+import { Link } from '@inertiajs/react';
 
 export default function Contact() {
     return (
@@ -6,6 +7,14 @@ export default function Contact() {
             title="Contact us"
             description="We’re a small team and we’re happy to help."
             sections={[
+                {
+                    heading: 'Quick answers',
+                    body: (
+                        <p>
+                            Delivery times, returns, sizing and more are in our <Link href={route('pages.faq')}>Help &amp; FAQs</Link>.
+                        </p>
+                    ),
+                },
                 {
                     heading: 'Customer care',
                     body: (

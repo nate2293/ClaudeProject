@@ -1,7 +1,12 @@
+import { FaqList } from '@/components/shop/faq';
 import { InfoPage } from '@/components/shop/info-page';
-import { Link } from '@inertiajs/react';
+import { faqTopics } from '@/data/faqs';
+import { type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 
 export default function Returns() {
+    const { shop } = usePage<SharedData>().props;
+
     return (
         <InfoPage
             title="Returns"
@@ -36,6 +41,17 @@ export default function Returns() {
                             Need a different size? Return the original item and place a new order, or{' '}
                             <Link href={route('pages.contact')}>contact us</Link> and we’ll help.
                         </p>
+                    ),
+                },
+                {
+                    heading: 'Common questions',
+                    body: (
+                        <>
+                            <FaqList questions={faqTopics(shop).find((t) => t.id === 'returns')?.questions ?? []} className="mt-4" />
+                            <p className="mt-4">
+                                More answers in <Link href={route('pages.faq', { topic: 'returns' })}>Help &amp; FAQs</Link>.
+                            </p>
+                        </>
                     ),
                 },
             ]}

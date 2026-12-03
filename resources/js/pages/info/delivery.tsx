@@ -1,10 +1,13 @@
+import { FaqList } from '@/components/shop/faq';
 import { InfoPage } from '@/components/shop/info-page';
+import { faqTopics } from '@/data/faqs';
 import { formatPrice } from '@/lib/format';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 
 export default function Delivery() {
-    const { freeShippingThreshold, standardShippingRate } = usePage<SharedData>().props.shop;
+    const { shop } = usePage<SharedData>().props;
+    const { freeShippingThreshold, standardShippingRate } = shop;
 
     return (
         <InfoPage
@@ -30,6 +33,17 @@ export default function Delivery() {
                 {
                     heading: 'International delivery',
                     body: <p>We currently deliver to UK addresses only. We’re working on shipping further afield soon.</p>,
+                },
+                {
+                    heading: 'Common questions',
+                    body: (
+                        <>
+                            <FaqList questions={faqTopics(shop).find((t) => t.id === 'delivery')?.questions ?? []} className="mt-4" />
+                            <p className="mt-4">
+                                More answers in <Link href={route('pages.faq', { topic: 'delivery' })}>Help &amp; FAQs</Link>.
+                            </p>
+                        </>
+                    ),
                 },
                 {
                     heading: 'Need help?',

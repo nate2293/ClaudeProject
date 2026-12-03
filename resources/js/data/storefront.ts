@@ -28,6 +28,7 @@ export function footerLinks(departments: NavLink[]): FooterLinkGroup[] {
         {
             title: 'Help',
             links: [
+                { label: 'Help & FAQs', href: route('pages.faq') },
                 { label: 'Delivery', href: route('pages.delivery') },
                 { label: 'Returns', href: route('pages.returns') },
                 { label: 'Size guide', href: route('pages.size-guide') },

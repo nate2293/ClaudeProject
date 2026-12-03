@@ -122,6 +122,9 @@ class CatalogueTest extends TestCase
         foreach (['delivery', 'returns', 'size-guide', 'contact', 'about', 'privacy', 'terms'] as $page) {
             $this->get(route("pages.{$page}"))->assertOk()->assertInertia(fn (Assert $p) => $p->component("info/{$page}"));
         }
+
+        // Help & FAQs lives at /help.
+        $this->get(route('pages.faq'))->assertOk()->assertInertia(fn (Assert $p) => $p->component('info/faq'));
     }
 
     public function test_products_can_be_filtered_by_colour_size_and_price()

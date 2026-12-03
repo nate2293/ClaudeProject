@@ -88,6 +88,7 @@ Route::inertia('delivery', 'info/delivery')->name('pages.delivery');
 Route::inertia('returns', 'info/returns')->name('pages.returns');
 Route::inertia('size-guide', 'info/size-guide')->name('pages.size-guide');
 Route::inertia('contact', 'info/contact')->name('pages.contact');
+Route::inertia('help', 'info/faq')->name('pages.faq');
 Route::inertia('about', 'info/about')->name('pages.about');
 Route::inertia('privacy', 'info/privacy')->name('pages.privacy');
 Route::inertia('terms', 'info/terms')->name('pages.terms');

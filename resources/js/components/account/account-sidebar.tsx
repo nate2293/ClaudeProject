@@ -22,7 +22,7 @@ const groups = (): Item[][] => [
         { label: 'My orders', hint: 'Track and return', href: route('account.orders'), icon: Package, match: '/account/orders' },
         { label: 'Saved items', hint: 'Pieces you like', href: route('saved.index'), icon: Heart },
         { label: 'Returns policy', hint: 'How returns work', href: route('pages.returns'), icon: RotateCcw },
-        { label: 'Need help?', hint: 'Get in touch', href: route('pages.contact'), icon: LifeBuoy },
+        { label: 'Need help?', hint: 'FAQs and contact', href: route('pages.faq'), icon: LifeBuoy },
     ],
     [
         { label: 'My details', hint: 'Name and email', href: route('profile.edit'), icon: UserRound },

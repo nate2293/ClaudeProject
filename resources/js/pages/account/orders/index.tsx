@@ -115,7 +115,7 @@ export default function Orders({ orders, calendar }: { orders: Paginated<Account
                     <h2 className="font-display text-xl sm:text-2xl">My orders</h2>
                 </div>
                 <Button variant="outline" asChild>
-                    <Link href={route('pages.contact')}>Need help?</Link>
+                    <Link href={route('pages.faq')}>Need help?</Link>
                 </Button>
                 <p className="text-muted-foreground w-full text-sm">
                     Free returns within 30 days.{' '}

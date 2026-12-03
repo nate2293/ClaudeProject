@@ -281,6 +281,7 @@ export function ShopBottomMenu() {
 
                             <Column title="Help">
                                 {[
+                                    { label: 'FAQs', href: route('pages.faq') },
                                     { label: 'Delivery', href: route('pages.delivery') },
                                     { label: 'Returns', href: route('pages.returns') },
                                     { label: 'Size guide', href: route('pages.size-guide') },

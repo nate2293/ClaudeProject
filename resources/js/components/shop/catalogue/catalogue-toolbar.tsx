@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ShiftTab } from '@/components/ui/shift-tab';
 import { cn } from '@/lib/utils';
 import type { CatalogueFacets, CatalogueFilters } from '@/types/shop';
 import { router } from '@inertiajs/react';
@@ -99,26 +100,9 @@ export function CatalogueToolbar({ baseUrl, filters, types, facets, total }: Cat
 }
 
 /** A toggle button; `aria-pressed` tells assistive technology which filters are on. */
-/**
- * A filter tab in the "shift highlight" style: the chosen one sits lifted on a
- * green base; the others tip on hover or focus to show a dark base beneath.
- */
+/** A filter in the shared shift-highlight tab style; pressed when it's on. */
 function FilterPill({ active, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { active: boolean }) {
-    return (
-        <span className={cn('rounded-lg transition-colors', active ? 'bg-primary' : 'bg-foreground', className)}>
-            <button
-                type="button"
-                aria-pressed={active}
-                className={cn(
-                    'bg-background focus-visible:ring-ring block origin-top-left rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none',
-                    active
-                        ? 'border-primary text-primary -translate-y-1'
-                        : 'border-foreground text-foreground hover:-rotate-2 focus-visible:-rotate-2 motion-reduce:hover:rotate-0',
-                )}
-                {...props}
-            />
-        </span>
-    );
+    return <ShiftTab selected={active} aria-pressed={active} wrapperClassName={className} className="py-1.5" {...props} />;
 }
 
 /** How many of the colour, size and price filters are on. */
