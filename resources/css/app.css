@@ -547,3 +547,30 @@
         display: none;
     }
 }
+
+/*
+ * Menu links: hovering or focusing one nudges it right and blurs and dims the
+ * others, so the eye settles on the one under the pointer.
+ */
+.menu-sibling-blur a {
+    transition:
+        filter 0.35s ease,
+        opacity 0.35s ease,
+        translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.menu-sibling-blur:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) {
+    filter: blur(0.05em);
+    opacity: 0.35;
+}
+
+.menu-sibling-blur a:is(:hover, :focus-visible) {
+    opacity: 1;
+    translate: 0.2em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-sibling-blur a {
+        transition-duration: 0.01ms !important;
+    }
+}

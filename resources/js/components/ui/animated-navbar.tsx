@@ -199,7 +199,7 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                 style={{ clipPath: circle(open ? origin.r : 0), transitionTimingFunction: EASE_OUT }}
             >
                 <nav aria-label={label} className="mx-auto flex min-h-full max-w-7xl flex-col justify-center gap-14 px-6 pt-28 pb-16 sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:px-20">
-                    <ul className="space-y-1 pl-10 sm:pl-14">
+                    <ul className="menu-sibling-blur space-y-1 pl-10 sm:pl-14">
                         {items.map((item, index) => (
                             <li
                                 key={item.href}
