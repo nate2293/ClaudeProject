@@ -1,4 +1,5 @@
 import { openStylist } from '@/components/shop/stylist-widget';
+import CartIcon from '@/components/ui/cart-icon';
 import HomeIcon from '@/components/ui/home-icon';
 import MagnifierIcon from '@/components/ui/magnifier-icon';
 import type { AnimatedIconHandle, AnimatedIconProps } from '@/components/ui/types';
@@ -7,7 +8,7 @@ import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn, isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { type LucideIcon, Menu, Monitor, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
+import { type LucideIcon, Menu, Monitor, Moon, Search, Sun, User, X } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from 'motion/react';
 import { type ComponentType, type FormEvent, type ReactNode, type RefAttributes, useEffect, useId, useRef, useState } from 'react';
 
@@ -222,7 +223,13 @@ export function ShopBottomMenu() {
                                 searchBox.current?.focus();
                             }}
                         />
-                        <ToolbarItem label="Bag" icon={ShoppingBag} href={route('cart.index')} badge={cart.count} active={url.startsWith('/cart')} />
+                        <ToolbarItem
+                            label="Bag"
+                            animatedIcon={CartIcon}
+                            href={route('cart.index')}
+                            badge={cart.count}
+                            active={url.startsWith('/cart')}
+                        />
                         <ToolbarItem
                             label={auth.user ? 'Account' : 'Sign in'}
                             icon={User}
