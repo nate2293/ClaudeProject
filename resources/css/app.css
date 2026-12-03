@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('..'); /* Scan only resources/ for classes, not docs or tooling files elsewhere in the repo. */
 /* Self-hosted fonts (no third-party requests): Alef for text and headings, Instrument Sans for the logo. */
 @import '@fontsource/alef/latin-400.css';
 @import '@fontsource/alef/latin-700.css';
