@@ -60,6 +60,10 @@ Route::match(['get', 'post'], 'stock-alerts/stop/{token}', [StockAlertController
 
 // "Notify me" for coming-soon pieces, with the same one-click stop.
 Route::post('launch-alerts', [LaunchAlertController::class, 'store'])->middleware('throttle:10,1')->name('launch-alerts.store');
+Route::delete('launch-alerts/{product}', [LaunchAlertController::class, 'cancel'])
+    ->whereNumber('product')
+    ->middleware('throttle:10,1')
+    ->name('launch-alerts.cancel');
 Route::match(['get', 'post'], 'launch-alerts/stop/{token}', [LaunchAlertController::class, 'destroy'])
     ->middleware('throttle:20,1')
     ->withoutMiddleware(VerifyCsrfToken::class)

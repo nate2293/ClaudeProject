@@ -6,6 +6,7 @@ use App\Mail\ProductLaunched;
 use App\Models\Category;
 use App\Models\LaunchAlert;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -77,6 +78,36 @@ class ComingSoonTest extends TestCase
 
         $alert = LaunchAlert::create(['email' => 'fan@example.com', 'product_id' => $this->upcoming()->id]);
         $this->get(route('launch-alerts.destroy', $alert->token))->assertInertia(fn (Assert $page) => $page->where('state', 'alert-stopped'));
+        $this->assertSame(0, LaunchAlert::count());
+    }
+
+    public function test_the_bell_remembers_and_switches_off_a_guests_alert()
+    {
+        $upcoming = $this->upcoming();
+        $other = $this->upcoming('+2 weeks');
+        LaunchAlert::create(['email' => 'someone@example.com', 'product_id' => $upcoming->id]);
+
+        $this->post(route('launch-alerts.store'), ['product_id' => $upcoming->id, 'email' => 'fan@example.com'])->assertSessionHasNoErrors();
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('launchAlerts', [$upcoming->id]));
+
+        // Switching off a bell that was never on does nothing.
+        $this->delete(route('launch-alerts.cancel', $other->id))->assertRedirect();
+        $this->assertSame(2, LaunchAlert::count());
+
+        $this->delete(route('launch-alerts.cancel', $upcoming->id))->assertRedirect();
+        $this->assertSame(['someone@example.com'], LaunchAlert::pluck('email')->all());
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('launchAlerts', []));
+    }
+
+    public function test_a_signed_in_shoppers_bells_follow_their_account()
+    {
+        $user = User::factory()->create(['email' => 'Fan@Example.com']);
+        $upcoming = $this->upcoming();
+        LaunchAlert::create(['email' => 'fan@example.com', 'product_id' => $upcoming->id]);
+
+        $this->actingAs($user)->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('launchAlerts', [$upcoming->id]));
+
+        $this->actingAs($user)->delete(route('launch-alerts.cancel', $upcoming->id))->assertRedirect();
         $this->assertSame(0, LaunchAlert::count());
     }
 

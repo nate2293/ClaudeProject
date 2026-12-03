@@ -11,6 +11,8 @@ interface HomeProps {
     featuredProducts: Product[];
     newIn: Product[];
     comingSoon: Product[];
+    /** Ids of the coming-soon pieces this shopper has asked to be told about. */
+    launchAlerts: number[];
     /** The newest pieces per department (men's, women's, kids'), only those with enough to show. */
     newByDepartment: { slug: string; title: string; name: string; href: string; products: Product[] }[];
     collection: CollectionFigures;
@@ -22,7 +24,7 @@ const Divider = () => (
     </Container>
 );
 
-export default function Home({ featuredProducts, newIn, comingSoon, newByDepartment, collection }: HomeProps) {
+export default function Home({ featuredProducts, newIn, comingSoon, launchAlerts, newByDepartment, collection }: HomeProps) {
     return (
         <ShopLayout title="Clothes in natural cloth">
             <div className="pb-12 sm:pb-16">
@@ -33,7 +35,7 @@ export default function Home({ featuredProducts, newIn, comingSoon, newByDepartm
                 {comingSoon.length > 0 && (
                     <>
                         <Divider />
-                        <ComingSoonSection products={comingSoon} />
+                        <ComingSoonSection products={comingSoon} alerted={launchAlerts} />
                     </>
                 )}
                 {newByDepartment.map((department) => (
