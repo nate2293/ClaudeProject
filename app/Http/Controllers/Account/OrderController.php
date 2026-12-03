@@ -25,7 +25,37 @@ class OrderController extends Controller
 
         return Inertia::render('account/orders/index', [
             'orders' => AccountOrderResource::collection($orders),
+            'calendar' => $this->calendar($request),
         ]);
+    }
+
+    /**
+     * Every day something happened to one of the customer's orders (placed,
+     * sent, delivered), across all pages of the list, for the order calendar.
+     *
+     * @return list<array{date: string, kind: string, reference: string, href: string}>
+     */
+    private function calendar(Request $request): array
+    {
+        return Order::query()
+            ->forCustomer($request->user())
+            ->visibleToCustomer()
+            ->latest()
+            ->limit(500)
+            ->get(['reference', 'created_at', 'paid_at', 'shipped_at', 'delivered_at'])
+            ->flatMap(fn (Order $order) => collect([
+                'placed' => $order->paid_at ?? $order->created_at,
+                'sent' => $order->shipped_at,
+                'delivered' => $order->delivered_at,
+            ])->filter()->map(fn ($at, string $kind) => [
+                'date' => $at->toDateString(),
+                'kind' => $kind,
+                'reference' => $order->reference,
+                'href' => route('account.orders.show', $order->reference),
+            ])->values())
+            ->sortBy('date')
+            ->values()
+            ->all();
     }
 
     public function show(Request $request, string $reference, Ratings $ratings): Response

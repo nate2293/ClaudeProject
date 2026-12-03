@@ -17,10 +17,19 @@ interface FlipCalendarProps {
     isSelectable?: (date: Date) => boolean;
     /** Days to mark with a dot, e.g. launch days. */
     isMarked?: (date: Date) => boolean;
+    /** What a marked day is, read out after its date, e.g. "launch day" or "LL-AB12 delivered". */
+    describe?: (date: Date) => string | undefined;
     /** Accessible name for the picker, e.g. "Launch dates". */
     label?: string;
     /** Start with the picker open. */
     defaultOpen?: boolean;
+    /** Months the picker can move between (any day in the month). Default: this month onwards. */
+    earliest?: Date;
+    latest?: Date;
+    /** 'popover' drops the picker below the date; 'beside' lays it out next to it, e.g. inside a panel. */
+    placement?: 'popover' | 'beside';
+    /** Name for the open/close button, e.g. "launch calendar". */
+    name?: string;
     className?: string;
 }
 
@@ -45,7 +54,20 @@ function monthGrid(year: number, month: number): (Date | null)[][] {
     return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 }
 
-export function FlipCalendar({ value, onChange, isSelectable = () => true, isMarked, label = 'Choose a date', defaultOpen = false, className }: FlipCalendarProps) {
+export function FlipCalendar({
+    value,
+    onChange,
+    isSelectable = () => true,
+    isMarked,
+    describe,
+    label = 'Choose a date',
+    defaultOpen = false,
+    earliest = new Date(),
+    latest,
+    placement = 'popover',
+    name = 'calendar',
+    className,
+}: FlipCalendarProps) {
     const [index, setIndex] = useState(0);
     const [shown, setShown] = useState(value);
     const [visible, setVisible] = useState(defaultOpen);
@@ -59,8 +81,8 @@ export function FlipCalendar({ value, onChange, isSelectable = () => true, isMar
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className={cn('relative flex flex-col items-end', className)}>
-                <CalendarDisplay index={index} date={value} visible={visible} setVisible={setVisible} pickerId={pickerId} />
+            <div className={cn('relative flex', placement === 'beside' ? 'flex-wrap items-start gap-3' : 'flex-col items-end', className)}>
+                <CalendarDisplay index={index} date={value} visible={visible} setVisible={setVisible} pickerId={pickerId} name={name} />
                 <AnimatePresence>
                     {visible && (
                         <DatePicker
@@ -69,6 +91,10 @@ export function FlipCalendar({ value, onChange, isSelectable = () => true, isMar
                             selected={value}
                             isSelectable={isSelectable}
                             isMarked={isMarked}
+                            describe={describe}
+                            earliest={earliest}
+                            latest={latest}
+                            placement={placement}
                             onSelect={(date) => onChange(date)}
                         />
                     )}
@@ -84,7 +110,9 @@ function CalendarDisplay({
     visible,
     setVisible,
     pickerId,
+    name,
 }: {
+    name: string;
     index: number;
     date: Date;
     visible: boolean;
@@ -103,7 +131,7 @@ function CalendarDisplay({
                     onClick={() => setVisible((was) => !was)}
                     aria-expanded={visible}
                     aria-controls={pickerId}
-                    aria-label={visible ? 'Close the launch calendar' : 'Open the launch calendar'}
+                    aria-label={visible ? `Close the ${name}` : `Open the ${name}`}
                     className="text-primary-foreground hover:text-primary-foreground/75 focus-visible:ring-primary-foreground rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 >
                     {visible ? <X aria-hidden className="size-3.5" /> : <CalendarDays aria-hidden className="size-3.5" />}
@@ -150,21 +178,30 @@ function DatePicker({
     selected,
     isSelectable,
     isMarked,
+    describe,
+    earliest,
+    latest,
+    placement,
     onSelect,
 }: {
+    earliest: Date;
+    latest?: Date;
+    placement: 'popover' | 'beside';
     id: string;
     label: string;
     selected: Date;
     isSelectable: (date: Date) => boolean;
     isMarked?: (date: Date) => boolean;
+    describe?: (date: Date) => string | undefined;
     onSelect: (date: Date) => void;
 }) {
     const [view, setView] = useState({ year: selected.getFullYear(), month: selected.getMonth() });
     const weeks = monthGrid(view.year, view.month);
     const title = new Date(view.year, view.month, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     const move = (step: number) => setView(({ year, month }) => ({ year: year + Math.floor((month + step) / 12), month: (month + step + 12) % 12 }));
-    const today = new Date();
-    const atCurrentMonth = view.year === today.getFullYear() && view.month === today.getMonth();
+    const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth();
+    const atEarliest = view.year * 12 + view.month <= monthIndex(earliest);
+    const atLatest = latest ? view.year * 12 + view.month >= monthIndex(latest) : false;
 
     return (
         <motion.div
@@ -174,13 +211,16 @@ function DatePicker({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            className="border-primary bg-background text-foreground absolute top-full right-0 z-30 mt-2 w-fit rounded-lg border p-3 shadow-lg"
+            className={cn(
+                'border-primary bg-background text-foreground w-fit rounded-lg border p-3',
+                placement === 'popover' && 'absolute top-full right-0 z-30 mt-2 shadow-lg',
+            )}
         >
             <div className="mb-2 flex items-center justify-between">
                 <button
                     type="button"
                     onClick={() => move(-1)}
-                    disabled={atCurrentMonth}
+                    disabled={atEarliest}
                     aria-label="Previous month"
                     className="hover:text-primary rounded-sm p-0.5 disabled:opacity-30"
                 >
@@ -189,7 +229,13 @@ function DatePicker({
                 <span className="text-sm font-medium" aria-live="polite">
                     {title}
                 </span>
-                <button type="button" onClick={() => move(1)} aria-label="Next month" className="hover:text-primary rounded-sm p-0.5">
+                <button
+                    type="button"
+                    onClick={() => move(1)}
+                    disabled={atLatest}
+                    aria-label="Next month"
+                    className="hover:text-primary rounded-sm p-0.5 disabled:opacity-30"
+                >
                     <ArrowRight aria-hidden className="size-4" />
                 </button>
             </div>
@@ -214,7 +260,7 @@ function DatePicker({
                                     type="button"
                                     disabled={!selectable}
                                     aria-pressed={isSelected}
-                                    aria-label={`${date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}${marked ? ', launch day' : ''}`}
+                                    aria-label={[date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), marked && describe?.(date)].filter(Boolean).join(', ')}
                                     onClick={() => onSelect(date)}
                                     className={cn(
                                         'focus-visible:ring-ring relative h-8 rounded text-sm tabular-nums transition-colors focus-visible:ring-2 focus-visible:outline-none',

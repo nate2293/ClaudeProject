@@ -3,17 +3,110 @@ import { Pagination } from '@/components/shop/catalogue/pagination';
 import { EmptyState } from '@/components/shop/empty-state';
 import { ProductImage } from '@/components/shop/product-image';
 import { Button } from '@/components/ui/button';
+import { FlipCalendar } from '@/components/ui/flip-calendar';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
+import { cn } from '@/lib/utils';
 import type { AccountOrder, Paginated } from '@/types/shop';
 import { Link } from '@inertiajs/react';
-import { Package, Truck } from 'lucide-react';
+import { CalendarDays, Package, Truck } from 'lucide-react';
+import { useState } from 'react';
 
 export const formatDate = (iso: string, withWeekday = false) =>
     new Date(iso).toLocaleDateString('en-GB', { ...(withWeekday && { weekday: 'long' }), day: 'numeric', month: 'long', year: 'numeric' });
 
 const MAX_THUMBNAILS = 4;
 
-export default function Orders({ orders }: { orders: Paginated<AccountOrder> }) {
+interface CalendarEvent {
+    /** YYYY-MM-DD */
+    date: string;
+    kind: 'placed' | 'sent' | 'delivered';
+    reference: string;
+    href: string;
+}
+
+const fromDay = (day: string) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d);
+};
+const toDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/**
+ * The order calendar: days something happened to an order (placed, sent,
+ * delivered) are marked; picking one flips the date over, lists what
+ * happened, and outlines those orders when they're on this page.
+ */
+function OrderCalendar({ events, onPick }: { events: CalendarEvent[]; onPick: (references: string[]) => void }) {
+    const days = new Set(events.map((event) => event.date));
+    const [day, setDay] = useState(() => fromDay(events[events.length - 1].date));
+    const [picked, setPicked] = useState(false);
+    const onDay = events.filter((event) => event.date === toDay(day));
+
+    const choose = (date: Date) => {
+        setDay(date);
+        setPicked(true);
+        const references = [...new Set(events.filter((event) => event.date === toDay(date)).map((event) => event.reference))];
+        onPick(references);
+        const card = document.querySelector<HTMLElement>(`[data-order="${references[0]}"]`);
+        card?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    };
+
+    return (
+        <AccountPanel className="mb-2 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+                <div className="max-w-xs">
+                    <h2 className="flex items-center gap-2 font-semibold">
+                        <CalendarDays aria-hidden className="size-5" strokeWidth={1.5} />
+                        Order calendar
+                    </h2>
+                    <p className="text-muted-foreground mt-1 text-sm">
+                        Days you ordered, and when parcels were sent and delivered, are marked. Pick one to see what happened.
+                    </p>
+                    <div className="mt-4 min-h-12 text-sm" role="status">
+                        {picked && (
+                            <>
+                                <p className="font-medium">
+                                    {day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                </p>
+                                <ul className="mt-1 space-y-0.5">
+                                    {onDay.map((event) => (
+                                        <li key={`${event.reference}-${event.kind}`}>
+                                            <Link href={event.href} className="underline underline-offset-4">
+                                                {event.reference}
+                                            </Link>{' '}
+                                            {event.kind}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                    </div>
+                </div>
+                <FlipCalendar
+                    value={day}
+                    onChange={choose}
+                    label="Order days"
+                    name="order calendar"
+                    describe={(date) =>
+                        events
+                            .filter((event) => event.date === toDay(date))
+                            .map((event) => `${event.reference} ${event.kind}`)
+                            .join(', ')
+                    }
+                    placement="beside"
+                    defaultOpen
+                    earliest={fromDay(events[0].date)}
+                    latest={new Date()}
+                    isSelectable={(date) => days.has(toDay(date))}
+                    isMarked={(date) => days.has(toDay(date))}
+                />
+            </div>
+        </AccountPanel>
+    );
+}
+
+export default function Orders({ orders, calendar }: { orders: Paginated<AccountOrder>; calendar: CalendarEvent[] }) {
+    const [highlighted, setHighlighted] = useState<string[]>([]);
+
     return (
         <AccountLayout title="My orders">
             <AccountPanel className="mb-2 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
@@ -31,6 +124,8 @@ export default function Orders({ orders }: { orders: Paginated<AccountOrder> }) 
                     </Link>
                 </p>
             </AccountPanel>
+
+            {calendar.length > 0 && <OrderCalendar events={calendar} onPick={setHighlighted} />}
 
             {orders.data.length === 0 ? (
                 <AccountPanel>
@@ -52,7 +147,7 @@ export default function Orders({ orders }: { orders: Paginated<AccountOrder> }) 
                     </p>
                     <div className="space-y-3">
                         {orders.data.map((order) => (
-                            <OrderCard key={order.reference} order={order} />
+                            <OrderCard key={order.reference} order={order} highlighted={highlighted.includes(order.reference)} />
                         ))}
                     </div>
                     <div className="mt-6">
@@ -64,12 +159,15 @@ export default function Orders({ orders }: { orders: Paginated<AccountOrder> }) 
     );
 }
 
-function OrderCard({ order }: { order: AccountOrder }) {
+function OrderCard({ order, highlighted }: { order: AccountOrder; highlighted: boolean }) {
     const shown = order.items.slice(0, MAX_THUMBNAILS);
     const more = order.items.length - shown.length;
 
     return (
-        <AccountPanel>
+        <AccountPanel
+            data-order={order.reference}
+            className={cn('ring-primary ring-offset-background ring-offset-2 transition-shadow duration-500', highlighted ? 'ring-4' : 'ring-0')}
+        >
             <div className="p-5 sm:p-6">
                 <p className="text-muted-foreground text-xs">Order status</p>
                 <h3 className="font-display mt-1 text-lg">{order.progress.title}</h3>

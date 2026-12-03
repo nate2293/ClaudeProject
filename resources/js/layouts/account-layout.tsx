@@ -1,7 +1,7 @@
 import { AccountSectionsBar, AccountSidebar } from '@/components/account/account-sidebar';
 import { Container } from '@/components/shop/container';
 import ShopLayout from '@/layouts/shop-layout';
-import { type ReactNode } from 'react';
+import { type HTMLAttributes, type ReactNode } from 'react';
 
 /**
  * The signed-in customer's account: the shop's header and footer, a sidebar of
@@ -27,6 +27,10 @@ export default function AccountLayout({ title, children }: { title?: string; chi
 }
 
 /** A white panel inside the account area. */
-export function AccountPanel({ children, className = '' }: { children: ReactNode; className?: string }) {
-    return <section className={`bg-background rounded-card overflow-hidden border ${className}`}>{children}</section>;
+export function AccountPanel({ children, className = '', ...props }: HTMLAttributes<HTMLElement> & { children: ReactNode; className?: string }) {
+    return (
+        <section {...props} className={`bg-background rounded-card overflow-hidden border ${className}`}>
+            {children}
+        </section>
+    );
 }

@@ -69,4 +69,20 @@ class OrderTrackingTest extends TestCase
         $this->assertNull(Couriers::trackingUrl('Bob’s Vans', '123'));
         $this->assertNull(Couriers::trackingUrl('DPD', null));
     }
+
+    public function test_the_orders_list_sends_every_order_day_for_the_calendar()
+    {
+        $user = User::factory()->create();
+        $order = $this->paidOrder();
+        $order->forceFill(['user_id' => $user->id, 'shipped_at' => now()->addDay(), 'fulfilment_status' => FulfilmentStatus::Shipped])->save();
+        $someoneElses = $this->paidOrder();
+
+        $this->actingAs($user)->get(route('account.orders'))->assertInertia(fn (Assert $p) => $p
+            ->has('calendar', 2)
+            ->where('calendar.0.kind', 'placed')
+            ->where('calendar.0.reference', $order->reference)
+            ->where('calendar.1.kind', 'sent')
+            ->where('calendar.1.date', now()->addDay()->toDateString())
+            ->where('calendar', fn ($events) => collect($events)->pluck('reference')->doesntContain($someoneElses->reference)));
+    }
 }

@@ -65,6 +65,8 @@ export function ComingSoonSection({ products, alerted }: { products: Product[]; 
                             value={day}
                             onChange={choose}
                             label="Launch days"
+                            name="launch calendar"
+                            describe={() => 'launch day'}
                             isSelectable={(date) => launchDays.has(dayKey(date))}
                             isMarked={(date) => launchDays.has(dayKey(date))}
                             className="shrink-0"
