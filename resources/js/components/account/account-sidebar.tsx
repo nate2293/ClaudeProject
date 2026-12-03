@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { Heart, KeyRound, LifeBuoy, Link2, LogOut, Mail, MapPin, Package, Palette, RotateCcw, UserRound, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef } from 'react';
 
 interface Item {
     label: string;
@@ -103,38 +102,40 @@ function useActive() {
     return (item: Item) => (item.match ? path.startsWith(item.match) : path === new URL(item.href).pathname);
 }
 
-/** Phones: every account section in one scrollable row above the content. */
+/**
+ * Smaller screens: every account section as a grid of tabs above the content.
+ * The open section's tab sits lifted on a green base; the others tip on hover
+ * to show a dark one underneath (adapted from a "shift highlight" tabs design,
+ * in the shop's colours).
+ */
 export function AccountSectionsBar() {
     const isActive = useActive();
-    const activeRef = useRef<HTMLAnchorElement>(null);
-
-    // Bring the current section into view, e.g. "Contact preferences" at the far end.
-    // Braces matter: newer browsers return a Promise from scrollIntoView, which React would take for a clean-up function.
-    useEffect(() => {
-        activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    }, []);
 
     return (
-        <nav aria-label="Account sections" className="-mx-4 mb-4 overflow-x-auto px-4 lg:hidden">
-            <ul className="flex w-max gap-2">
+        <nav aria-label="Account sections" className="mb-5 lg:hidden">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                 {groups()
                     .flat()
-                    .map((item) => (
-                        <li key={item.label}>
-                            <Link
-                                href={item.href}
-                                ref={isActive(item) ? activeRef : undefined}
-                                aria-current={isActive(item) ? 'page' : undefined}
-                                className={cn(
-                                    'rounded-pill flex items-center gap-2 border px-3.5 py-2 text-sm whitespace-nowrap',
-                                    isActive(item) ? 'bg-primary text-primary-foreground border-primary' : 'bg-background',
-                                )}
-                            >
-                                <item.icon className="size-4" strokeWidth={1.5} aria-hidden />
-                                {item.label}
-                            </Link>
-                        </li>
-                    ))}
+                    .map((item) => {
+                        const active = isActive(item);
+                        return (
+                            <li key={item.label} className={cn('rounded-lg transition-colors', active ? 'bg-primary' : 'bg-foreground')}>
+                                <Link
+                                    href={item.href}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={cn(
+                                        'bg-background focus-visible:ring-ring flex w-full origin-top-left items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-xs font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none sm:text-sm',
+                                        active
+                                            ? 'border-primary text-primary -translate-y-1'
+                                            : 'border-foreground text-foreground hover:-rotate-2 focus-visible:-rotate-2 motion-reduce:hover:rotate-0',
+                                    )}
+                                >
+                                    <item.icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />
+                                    <span className="truncate">{item.label}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
             </ul>
         </nav>
     );
