@@ -36,7 +36,12 @@ export default function SavedItems({ items }: { items: SavedItem[] }) {
                         ? `${items.length} ${items.length === 1 ? 'piece' : 'pieces'} saved for later.`
                         : 'Tap the heart on anything you like to keep it here.'
                 }
-                breadcrumbs={[{ label: 'Home', href: route('home') }, { label: 'Saved items' }]}
+                breadcrumbs={[
+                    { label: 'Home', href: route('home') },
+                    // Saved items is one of the account sections, so signed-in customers see where it sits.
+                    ...(auth.user ? [{ label: 'My account', href: route('account.orders') }] : []),
+                    { label: 'Saved items' },
+                ]}
             />
 
             <Container className="py-10 sm:py-14">

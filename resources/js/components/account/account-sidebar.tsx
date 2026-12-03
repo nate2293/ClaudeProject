@@ -96,6 +96,13 @@ function CardContent({ item, active }: { item: Pick<Item, 'label' | 'hint' | 'ic
     );
 }
 
+/** The account section the current page belongs to, e.g. My orders for an order's page. */
+export function useAccountSection(): { label: string; href: string } | undefined {
+    const isActive = useActive();
+    const item = groups().flat().find(isActive);
+    return item && { label: item.label, href: item.href };
+}
+
 function useActive() {
     const path = usePage().url.split('?')[0];
 

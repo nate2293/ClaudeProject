@@ -54,7 +54,10 @@ export default function StartReturn({ order, items, reasons }: ReturnPageProps) 
         'border-input bg-background focus-visible:ring-ring h-10 rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none';
 
     return (
-        <AccountLayout title={`Return items from ${order.reference}`}>
+        <AccountLayout
+            title={`Return items from ${order.reference}`}
+            crumbs={[{ label: order.reference, href: route('account.orders.show', order.reference) }, { label: 'Return items' }]}
+        >
             <Link
                 href={route('account.orders.show', order.reference)}
                 className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm"

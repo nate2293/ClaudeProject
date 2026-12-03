@@ -19,7 +19,7 @@ export default function OrderDetails({
     ratings: Record<number, { rating: number; review: string | null }> | null;
 }) {
     return (
-        <AccountLayout title={`Order ${order.reference}`}>
+        <AccountLayout title={`Order ${order.reference}`} crumbs={[{ label: order.reference }]}>
             <Link href={route('account.orders')} className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm">
                 <ChevronLeft className="size-4" aria-hidden />
                 All orders
