@@ -8,6 +8,7 @@ import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
 import { SaveButton } from '@/components/shop/save-button';
 import { FeaturedProducts } from '@/components/shop/sections/featured-products';
+import { ProductScrollSection } from '@/components/shop/sections/new-in-gallery';
 import { openStylist } from '@/components/shop/stylist-widget';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -25,9 +26,11 @@ interface ProductShowProps {
     rating: { average: number; count: number } | null;
     /** The latest written reviews. */
     reviews: Review[];
+    /** Pieces viewed before this one, newest first. */
+    recentlyViewed: Product[];
 }
 
-export default function ProductShow({ product, related, rating, reviews }: ProductShowProps) {
+export default function ProductShow({ product, related, rating, reviews, recentlyViewed }: ProductShowProps) {
     const { shop, cart } = usePage<SharedData>().props;
     const { freeShippingThreshold } = shop;
     const [colourName, setColourName] = useState(product.colours[0]?.name);
@@ -134,6 +137,17 @@ export default function ProductShow({ product, related, rating, reviews }: Produ
                         title="You may also like"
                         products={related}
                         action={product.category ? { label: `More ${product.category.name.toLowerCase()}`, href: product.category.href } : undefined}
+                    />
+                </div>
+            )}
+
+            {recentlyViewed.length >= 2 && (
+                <div className="border-t">
+                    <ProductScrollSection
+                        title="Recently viewed"
+                        description="Pieces you’ve looked at lately."
+                        products={recentlyViewed}
+                        minimum={2}
                     />
                 </div>
             )}

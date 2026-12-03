@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Models\SharedList;
 use App\Wishlist\Wishlist;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +23,36 @@ class SavedItemsController extends Controller
                 'product' => (new ProductResource($item['product']))->resolve($request),
                 'outfit' => $item['outfit'],
             ])->values(),
+        ]);
+    }
+
+    /**
+     * Makes a link to a copy of the saved items as they are now. The same list
+     * shared again reuses its link for a day, so repeated taps don't pile up rows.
+     */
+    public function share(Request $request, Wishlist $wishlist): RedirectResponse
+    {
+        $ids = $wishlist->items()->pluck('product.id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+        if ($ids === []) {
+            return back()->with('error', 'Save something first, then share your list.');
+        }
+
+        $fromName = $request->user() ? Str::limit(Str::before(trim($request->user()->name), ' '), 60, '') : null;
+        $list = SharedList::where('created_at', '>', now()->subDay())
+            ->get()
+            ->first(fn (SharedList $existing) => $existing->product_ids === $ids && $existing->from_name === $fromName)
+            ?? SharedList::create(['product_ids' => $ids, 'from_name' => $fromName]);
+
+        return back()->with('share_url', route('saved.shared', $list));
+    }
+
+    /** Someone's shared list: a read-only page of the pieces, open to anyone with the link. */
+    public function shared(Request $request, SharedList $list): Response
+    {
+        return Inertia::render('saved/shared', [
+            'fromName' => $list->from_name,
+            'sharedAt' => $list->created_at->toIso8601String(),
+            'products' => ProductResource::collection($list->products())->resolve($request),
         ]);
     }
 

@@ -48,7 +48,7 @@ export interface SharedData {
     cart: { count: number; subtotal: number };
     /** Ids of the products the visitor has saved. */
     saved: number[];
-    flash: { success: string | null; error: string | null };
+    flash: { success: string | null; error: string | null; shareUrl?: string | null };
     [key: string]: unknown;
 }
 

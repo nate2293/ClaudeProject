@@ -94,6 +94,16 @@ class Cart
     }
 
     /** Whether any line wants more than is available (checkout would be refused). */
+    /**
+     * Ids of the products in the cart, whatever their colour or size.
+     *
+     * @return list<int>
+     */
+    public function productIds(): array
+    {
+        return collect($this->session->get(self::SESSION_KEY, []))->pluck('product_id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+    }
+
     public function hasStockIssues(): bool
     {
         return $this->lines()->contains(fn (CartLine $line) => ! $line->isAvailable());

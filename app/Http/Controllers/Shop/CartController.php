@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\AddToCartRequest;
 use App\Http\Requests\Shop\UpdateCartLineRequest;
 use App\Http\Resources\CartResource;
+use App\Http\Resources\ProductResource;
+use App\Shop\RecentlyViewed;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,10 +17,12 @@ class CartController extends Controller
 {
     public function __construct(private readonly Cart $cart) {}
 
-    public function index(): Response
+    public function index(RecentlyViewed $recentlyViewed): Response
     {
         return Inertia::render('cart/index', [
             'cart' => new CartResource($this->cart),
+            // Pieces they've looked at, less what's already in the cart.
+            'recentlyViewed' => ProductResource::collection($recentlyViewed->products(except: $this->cart->productIds())),
         ]);
     }
 

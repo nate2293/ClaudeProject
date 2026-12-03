@@ -84,6 +84,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
+                // A link just made for sharing saved items.
+                'shareUrl' => $request->session()->get('share_url'),
             ],
         ]);
     }

@@ -48,6 +48,9 @@ Route::post('stylist/stream', [StylistController::class, 'stream'])->middleware(
 
 // Saved items (wishlist): guests keep them in the session until they sign in.
 Route::get('saved', [SavedItemsController::class, 'index'])->name('saved.index');
+// Shared lists: anyone with the link can see them; the token is long and random.
+Route::get('saved/shared/{list}', [SavedItemsController::class, 'shared'])->middleware('throttle:60,1')->name('saved.shared');
+Route::post('saved/share', [SavedItemsController::class, 'share'])->middleware('throttle:10,1')->name('saved.share');
 Route::middleware('throttle:60,1')->group(function () {
     Route::post('saved', [SavedItemsController::class, 'store'])->name('saved.store');
     Route::post('saved/outfit', [SavedItemsController::class, 'storeOutfit'])->name('saved.outfit');

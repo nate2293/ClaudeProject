@@ -2,15 +2,16 @@ import { CartLineItem } from '@/components/shop/cart/cart-line-item';
 import { OrderSummary } from '@/components/shop/cart/order-summary';
 import { Container } from '@/components/shop/container';
 import { EmptyState } from '@/components/shop/empty-state';
+import { ProductScrollSection } from '@/components/shop/sections/new-in-gallery';
 import { Button } from '@/components/ui/button';
 import ShopLayout from '@/layouts/shop-layout';
 import { type SharedData } from '@/types';
-import type { Cart } from '@/types/shop';
+import type { Cart, Product } from '@/types/shop';
 import { Link, router, usePage } from '@inertiajs/react';
 import { LoaderCircle, Lock, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 
-export default function CartIndex({ cart }: { cart: Cart }) {
+export default function CartIndex({ cart, recentlyViewed }: { cart: Cart; recentlyViewed: Product[] }) {
     const { shop } = usePage<SharedData>().props;
     const [redirecting, setRedirecting] = useState(false);
 
@@ -78,6 +79,17 @@ export default function CartIndex({ cart }: { cart: Cart }) {
                     </div>
                 )}
             </Container>
+
+            {recentlyViewed.length >= 2 && (
+                <div className="border-t">
+                    <ProductScrollSection
+                        title="Recently viewed"
+                        description="Pieces you’ve looked at lately."
+                        products={recentlyViewed}
+                        minimum={2}
+                    />
+                </div>
+            )}
         </ShopLayout>
     );
 }

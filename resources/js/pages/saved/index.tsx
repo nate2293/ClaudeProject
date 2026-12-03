@@ -2,6 +2,7 @@ import { Container } from '@/components/shop/container';
 import { EmptyState } from '@/components/shop/empty-state';
 import { PageHeader } from '@/components/shop/page-header';
 import { ProductGrid } from '@/components/shop/product-grid';
+import { ShareSavedList } from '@/components/shop/share-saved-list';
 import { Button } from '@/components/ui/button';
 import ShopLayout from '@/layouts/shop-layout';
 import { type SharedData } from '@/types';
@@ -62,6 +63,7 @@ export default function SavedItems({ items }: { items: SavedItem[] }) {
                     />
                 ) : (
                     <div className="space-y-14">
+                        <ShareSavedList fromName={auth.user?.name.split(' ')[0]} />
                         {outfits.map(([title, products]) => (
                             <section key={title} aria-labelledby={`outfit-${title}`}>
                                 <h2 id={`outfit-${title}`} className="font-display mb-6 flex items-center gap-2 text-2xl">

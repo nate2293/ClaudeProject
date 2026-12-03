@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Ratings\Ratings;
+use App\Shop\RecentlyViewed;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -30,9 +31,13 @@ class ProductController extends Controller
         Product::query()->pluck('id')->each(fn (int $id) => Cache::forget(self::relatedCacheKey($id)));
     }
 
-    public function show(Product $product, Ratings $ratings): Response
+    public function show(Product $product, Ratings $ratings, RecentlyViewed $recentlyViewed): Response
     {
         abort_unless($product->isAvailable(), 404);
+
+        // Read before adding this one, so the row shows where they've been, not where they are.
+        $viewedBefore = $recentlyViewed->products(except: [$product->id]);
+        $recentlyViewed->add($product);
 
         $product->load('category', 'stockLevels');
 
@@ -41,6 +46,7 @@ class ProductController extends Controller
             'related' => ProductResource::collection($this->related($product)),
             'rating' => $ratings->summary($product),
             'reviews' => $ratings->reviews($product),
+            'recentlyViewed' => ProductResource::collection($viewedBefore),
         ]);
     }
 
