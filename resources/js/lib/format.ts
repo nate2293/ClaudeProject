@@ -38,3 +38,8 @@ function formatter(currency: string, decimals: boolean): Intl.NumberFormat {
 export function formatPrice(minorUnits: number, currency: string = defaultCurrency): string {
     return formatter(currency.toUpperCase(), minorUnits % 100 !== 0).format(minorUnits / 100);
 }
+
+/** "1 item", "3 items": a count with its noun in the right form. */
+export function plural(count: number, one: string, many = `${one}s`): string {
+    return `${count} ${count === 1 ? one : many}`;
+}

@@ -4,7 +4,7 @@ import { ProductImage } from '@/components/shop/product-image';
 import { RateProduct } from '@/components/shop/product-rating';
 import { Button } from '@/components/ui/button';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, plural } from '@/lib/format';
 import type { AccountOrder } from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, RotateCcw, Truck } from 'lucide-react';
@@ -75,7 +75,12 @@ export default function OrderDetails({ order, ratings }: { order: AccountOrder; 
 
                 <div className="grid items-start gap-3 xl:grid-cols-[1fr_20rem]">
                     <AccountPanel>
-                        <h3 className="border-b px-5 py-4 font-semibold sm:px-6">{order.items.reduce((n, item) => n + item.quantity, 0)} items</h3>
+                        <h3 className="border-b px-5 py-4 font-semibold sm:px-6">
+                            {plural(
+                                order.items.reduce((n, item) => n + item.quantity, 0),
+                                'item',
+                            )}
+                        </h3>
                         <ul className="divide-y">
                             {order.items.map((item) => (
                                 <li key={item.id} className="flex gap-4 p-5 sm:px-6">
