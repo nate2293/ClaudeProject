@@ -19,6 +19,8 @@ interface ProductScrollSectionProps {
     /** Fewer pieces than this and the section isn't shown. */
     minimum?: number;
     action?: { label: string; href: string };
+    /** Shown at the right of the heading instead of the action link, e.g. the launch calendar. */
+    aside?: ReactNode;
     /** How each piece is drawn; numbered product links by default. */
     renderCard?: (product: Product, index: number) => ReactNode;
 }
@@ -28,7 +30,7 @@ interface ProductScrollSectionProps {
  * scrolls, under a heading that decodes into view. Used for New in, Coming
  * soon and each department's newest pieces.
  */
-export function ProductScrollSection({ title, description, products, minimum = 3, action, renderCard }: ProductScrollSectionProps) {
+export function ProductScrollSection({ title, description, products, minimum = 3, action, aside, renderCard }: ProductScrollSectionProps) {
     if (products.length < minimum) return null;
 
     return (
@@ -54,7 +56,8 @@ export function ProductScrollSection({ title, description, products, minimum = 3
                         </h2>
                         <p className="text-muted-foreground mt-2">{description}</p>
                     </div>
-                    {action && (
+                    {aside}
+                    {!aside && action && (
                         <Link
                             href={action.href}
                             className="shrink-0 text-sm font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
