@@ -1,12 +1,14 @@
 import { openStylist } from '@/components/shop/stylist-widget';
+import HomeIcon from '@/components/ui/home-icon';
+import type { AnimatedIconHandle, AnimatedIconProps } from '@/components/ui/types';
 import { primaryNav } from '@/data/storefront';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn, isCurrentUrl } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { House, type LucideIcon, Menu, Monitor, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
-import { AnimatePresence, motion, MotionConfig, type Variants } from 'motion/react';
-import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type LucideIcon, Menu, Monitor, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from 'motion/react';
+import { type ComponentType, type FormEvent, type ReactNode, type RefAttributes, useEffect, useId, useRef, useState } from 'react';
 
 const themes: { key: Appearance; label: string; icon: LucideIcon }[] = [
     { key: 'light', label: 'Light', icon: Sun },
@@ -49,17 +51,25 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 
 const Item = ({ children }: { children: ReactNode }) => <motion.div variants={itemVariants}>{children}</motion.div>;
 
-/** A labelled icon in the toolbar: a link, or a button for things that open the menu. */
+type AnimatedIcon = ComponentType<AnimatedIconProps & RefAttributes<AnimatedIconHandle>>;
+
+/**
+ * A labelled icon in the toolbar: a link, or a button for things that open the
+ * menu. An animated icon (from itshover) plays when the whole item is hovered,
+ * tapped or focused, not just the icon itself.
+ */
 function ToolbarItem({
     label,
     icon: Icon,
+    animatedIcon: Animated,
     href,
     onClick,
     active,
     badge,
 }: {
     label: string;
-    icon: LucideIcon;
+    icon?: LucideIcon;
+    animatedIcon?: AnimatedIcon;
     href?: string;
     onClick?: () => void;
     active?: boolean;
@@ -69,9 +79,19 @@ function ToolbarItem({
         'focus-visible:ring-ring hover:text-primary relative flex w-12 flex-col items-center gap-1 rounded-md py-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none',
         active ? 'text-foreground' : 'text-muted-foreground',
     );
+    const iconRef = useRef<AnimatedIconHandle>(null);
+    const reduce = useReducedMotion();
+    const play = () => !reduce && iconRef.current?.startAnimation();
+    const settle = () => iconRef.current?.stopAnimation();
+    const triggers = Animated ? { onPointerEnter: play, onPointerDown: play, onPointerLeave: settle, onFocus: play, onBlur: settle } : {};
+
     const inner = (
         <>
-            <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+            {Animated ? (
+                <Animated ref={iconRef} size={20} strokeWidth={1.75} className="pointer-events-none size-5" />
+            ) : (
+                Icon && <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+            )}
             <span className={cn('text-xs', active && 'font-medium')}>{label}</span>
             {badge ? (
                 <span className="bg-foreground text-background absolute -top-0.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums">
@@ -83,11 +103,11 @@ function ToolbarItem({
     );
 
     return href ? (
-        <Link href={href} aria-current={active ? 'page' : undefined} className={className}>
+        <Link href={href} aria-current={active ? 'page' : undefined} className={className} {...triggers}>
             {inner}
         </Link>
     ) : (
-        <button type="button" onClick={onClick} className={className}>
+        <button type="button" onClick={onClick} className={className} {...triggers}>
             {inner}
         </button>
     );
@@ -191,7 +211,7 @@ export function ShopBottomMenu() {
                     </button>
 
                     <div className="flex gap-3 px-4 py-2 sm:gap-6 sm:px-6">
-                        <ToolbarItem label="Home" icon={House} href={route('home')} active={url === '/'} />
+                        <ToolbarItem label="Home" animatedIcon={HomeIcon} href={route('home')} active={url === '/'} />
                         <ToolbarItem
                             label="Search"
                             icon={Search}
