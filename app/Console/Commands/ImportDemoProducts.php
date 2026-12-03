@@ -124,6 +124,7 @@ class ImportDemoProducts extends Command
         }
 
         $this->featureDemoProducts((int) $this->option('feature'));
+        $this->scheduleDemoLaunches();
         // Product pages cache their "you might also like" picks: refresh them to include the new products.
         ProductController::forgetRelatedCaches();
 
@@ -273,6 +274,26 @@ class ImportDemoProducts extends Command
         // The home page shows the newest featured products first, so these lead the
         // gallery without un-featuring the real catalogue (which returns on --remove).
         Product::query()->whereKey($picks->pluck('id'))->update(['is_featured' => true]);
+    }
+
+    /** Demo pieces given a launch date, so the home page's Coming soon row has something in it. */
+    private const DEMO_LAUNCHES = ['demo-tartan-dress-166', 'demo-marni-red-black-suit-181', 'demo-golden-shoes-woman-187', 'demo-heshe-womens-leather-bag-173'];
+
+    /**
+     * Puts the demo launches on sale over the coming weeks, one per week on
+     * Wednesdays at 9am (unless they already have a date still to come). Other
+     * dates can be set with shop:launch.
+     */
+    private function scheduleDemoLaunches(): void
+    {
+        $first = now()->next('Wednesday')->setTime(9, 0);
+
+        foreach (self::DEMO_LAUNCHES as $week => $slug) {
+            $product = Product::firstWhere('slug', $slug);
+            if ($product && ! $product->launches_at?->isFuture()) {
+                $product->update(['launches_at' => $first->copy()->addWeeks($week)]);
+            }
+        }
     }
 
     private function removeDemoProducts(DemoMedia $media): void
