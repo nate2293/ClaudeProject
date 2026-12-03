@@ -20,7 +20,7 @@ class OpenversePhotoFinder
     private const API = 'https://api.openverse.org/v1/images/';
 
     /** Titles that mean a photo is off-topic or unsuitable for a shop. */
-    private const UNSUITABLE = '/\b(contest|wet|funeral|sexy|nude|naked|bikini|lingerie|underwear|costume|cosplay|fetish|llama|animal|dog|cat|horse|astronaut|nasa|football|soccer|united|team|uniform|army|military|police|war|protest|museum|illustration|drawing|painting|engraving|poster|logo|cartoon|sticker|clipart|vector|png|icon)\b/i';
+    private const UNSUITABLE = '/\b(contest|wet|funeral|sexy|nude|naked|bikini|lingerie|underwear|costume|cosplay|fetish|llama|animal|dog|cat|horse|astronaut|nasa|football|soccer|united|team|uniform|army|military|police|war|protest|museum|illustration|drawing|painting|engraving|poster|logo|cartoon|sticker|clipart|vector|png|icon|bellybutton|belly|navel)\b/i';
 
     /** Garment words (and synonyms) a photo's title must contain, by a product's last name word or type. */
     private const GARMENT_SYNONYMS = [
@@ -35,6 +35,15 @@ class OpenversePhotoFinder
         'leather goods' => ['wallet', 'card holder', 'belt'], 'bag' => ['bag', 'tote'], 'tote' => ['tote', 'bag'], 'bags' => ['bag', 'tote'],
         'belt' => ['belt'], 'raincoat' => ['raincoat', 'rain coat', 'rain jacket'], 'top' => ['top', 'shirt', 'breton'],
         'dungarees' => ['dungarees', 'overalls'], 'boots' => ['boots', 'wellies', 'wellington'], 'hat' => ['hat', 'beanie'],
+    ];
+
+    /**
+     * For pieces whose own name only finds poor photos: a search to try first,
+     * and the title words that count as a match for it.
+     */
+    private const SEARCH_HINTS = [
+        // The name finds a museum catalogue shot; a close-up of the cloth suits the shop better.
+        'Kids\' Corduroy Trousers' => ['corduroy cords', ['cords']],
     ];
 
     /** Search words per product type, when the product's own name finds nothing. */
@@ -55,8 +64,15 @@ class OpenversePhotoFinder
     {
         $nouns = self::garmentNouns($product->name, $product->type);
         $nameWords = self::significantWords($product->name);
+        $searches = self::searchesFor($product->name, $product->type, $nouns);
 
-        foreach (self::searchesFor($product->name, $product->type, $nouns) as $query) {
+        if ($hint = self::SEARCH_HINTS[$product->name] ?? null) {
+            [$query, $extraNouns] = $hint;
+            $nouns = [...$nouns, ...$extraNouns];
+            array_unshift($searches, $query);
+        }
+
+        foreach ($searches as $query) {
             $ranked = self::rank($this->search($query), $nouns, $nameWords, $usedUrls);
             if ($ranked !== []) {
                 return $ranked;

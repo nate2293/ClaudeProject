@@ -32,6 +32,7 @@ class OpenversePhotoFinderTest extends TestCase
         $this->assertFalse(Finder::isUsable(['url' => 'https://a/3.jpg', 'title' => 'Coat contest'], $nouns), 'Unsuitable');
         $this->assertFalse(Finder::isUsable(['url' => 'https://a/1.jpg', 'title' => 'Car coat'], $nouns, ['https://a/1.jpg' => true]), 'Already used');
         $this->assertFalse(Finder::isUsable(['url' => '', 'title' => 'Coat'], $nouns), 'No photo');
+        $this->assertFalse(Finder::isUsable(['url' => 'https://a/4.jpg', 'title' => 'Coat and bellybutton'], $nouns), 'Body shot');
     }
 
     public function test_ranking_prefers_closer_titles_and_portrait_photos()
