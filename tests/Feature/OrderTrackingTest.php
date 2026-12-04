@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\FulfilmentStatus;
+use App\Mail\OrderDelivered;
+use App\Mail\OrderShipped;
 use App\Models\User;
 use App\Payments\PaymentGateway;
 use App\Shipping\Couriers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesOrders;
 use Tests\Fakes\FakePaymentGateway;
@@ -60,6 +63,46 @@ class OrderTrackingTest extends TestCase
         $this->artisan('shop:fulfil', ['reference' => $pending->reference, 'step' => 'shipped'])->assertFailed();
         $this->artisan('shop:fulfil', ['reference' => $this->paidOrder()->reference, 'step' => 'lost'])->assertFailed();
         $this->artisan('shop:fulfil', ['reference' => 'NOPE', 'step' => 'packed'])->assertFailed();
+    }
+
+    public function test_the_customer_is_emailed_when_their_order_is_sent_and_when_it_arrives()
+    {
+        $order = $this->paidOrder();
+        Mail::fake();
+        $fulfil = fn (string $step, array $options = []) => $this->artisan('shop:fulfil', ['reference' => $order->reference, 'step' => $step, ...$options])->assertSuccessful();
+
+        $fulfil('packed');
+        Mail::assertNothingQueued();
+
+        $fulfil('shipped', ['--carrier' => 'Royal Mail', '--tracking' => 'AB123456789GB']);
+        Mail::assertQueued(OrderShipped::class, fn (OrderShipped $mail) => $mail->hasTo($order->email)
+            && str_contains($mail->render(), 'https://www.royalmail.com/track-your-item#/tracking-results/AB123456789GB'));
+
+        $fulfil('shipped');
+        Mail::assertQueued(OrderShipped::class, 1);
+        $fulfil('shipped', ['--tracking' => 'CD987654321GB']);
+        Mail::assertQueued(OrderShipped::class, 2);
+
+        $fulfil('delivered');
+        $fulfil('delivered');
+        Mail::assertQueued(OrderDelivered::class, 1);
+    }
+
+    public function test_delivering_straight_away_sends_one_email_and_no_email_keeps_quiet()
+    {
+        $user = User::factory()->create();
+        $order = $this->paidOrder();
+        $order->forceFill(['user_id' => $user->id])->save();
+        Mail::fake();
+
+        $this->artisan('shop:fulfil', ['reference' => $order->reference, 'step' => 'delivered'])->assertSuccessful();
+        Mail::assertNotQueued(OrderShipped::class);
+        Mail::assertQueued(OrderDelivered::class, fn (OrderDelivered $mail) => str_contains($mail->render(), route('account.orders.show', $order->reference)));
+
+        $quiet = $this->paidOrder();
+        $this->artisan('shop:fulfil', ['reference' => $quiet->reference, 'step' => 'shipped', '--no-email' => true])->assertSuccessful();
+        Mail::assertQueued(OrderDelivered::class, 1);
+        Mail::assertNotQueued(OrderShipped::class);
     }
 
     public function test_tracking_links_are_built_for_known_couriers_only()

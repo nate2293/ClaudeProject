@@ -25,7 +25,7 @@
 ![Anthropic PHP SDK](https://img.shields.io/badge/Anthropic_SDK-Tool_Use-191919?style=for-the-badge&logo=anthropic&logoColor=white)
 
 ### Quality & Hosting
-![PHPUnit](https://img.shields.io/badge/PHPUnit-254_tests-3C9CD7?style=for-the-badge&logo=php&logoColor=white)
+![PHPUnit](https://img.shields.io/badge/PHPUnit-259_tests-3C9CD7?style=for-the-badge&logo=php&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Laravel Forge](https://img.shields.io/badge/Laravel_Forge-Deployed-19B69B?style=for-the-badge&logo=laravel&logoColor=white)
 
@@ -145,7 +145,7 @@ $reply->outfits;  // [['title' => …, 'note' => …, 'items' => [['product_id' 
 
 **PostgreSQL, Redis, S3, Meilisearch & Sentry:** Production services. Locally it runs on SQLite with no extra services.
 
-**PHPUnit:** 254 tests, run on SQLite and on PostgreSQL with Redis. Stripe and Claude are faked, so no keys or network are needed.
+**PHPUnit:** 259 tests, run on SQLite and on PostgreSQL with Redis. Stripe and Claude are faked, so no keys or network are needed.
 
 **Vite:** Builds the React, TypeScript and CSS assets.
 
@@ -261,7 +261,7 @@ php artisan shop:fulfil LL-AB12CD34 shipped --carrier="Royal Mail" --tracking=AB
 php artisan shop:fulfil LL-AB12CD34 delivered
 ```
 
-Refresh the order page after each step to watch the timeline move. Royal Mail, Parcelforce, DPD, Evri, DHL, UPS, FedEx and Yodel get a tracking link automatically; for others add `--url=`. Only paid orders can be fulfilled.
+Refresh the order page after each step to watch the timeline move. The customer gets an "on its way" email with a tracking button when it's sent, and a "delivered" email inviting them to rate their pieces (add `--no-email` to skip them). Royal Mail, Parcelforce, DPD, Evri, DHL, UPS, FedEx and Yodel get a tracking link automatically; for others add `--url=`. Only paid orders can be fulfilled.
 
 ---
 
