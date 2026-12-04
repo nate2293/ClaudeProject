@@ -2,6 +2,7 @@ import { ProductImage } from '@/components/shop/product-image';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { EnlargeButton, HoverZoom, Lightbox } from './photo-zoom';
 
 interface ProductGalleryProps {
     /** Photo URLs, main photo first. */
@@ -17,12 +18,28 @@ interface ProductGalleryProps {
 /**
  * The product's photos: swipe (or scroll) between them on touch screens, use
  * the arrows, the thumbnails or the arrow keys elsewhere. With one photo it's
- * just the photo; with none, the cloth swatch.
+ * just the photo; with none, the cloth swatch. Hover magnifies the photo under
+ * the pointer; clicking it, tapping it or "Enlarge" opens the full-screen
+ * lightbox (see photo-zoom.tsx).
  */
 export function ProductGallery({ images, alt, swatch, children }: ProductGalleryProps) {
     const trackRef = useRef<HTMLDivElement>(null);
     const [index, setIndex] = useState(0);
+    const [lightbox, setLightbox] = useState(false);
     const count = images.length;
+    const zoomable = count > 0;
+
+    const lightboxEl = zoomable && (
+        <Lightbox
+            images={images}
+            alt={alt}
+            swatch={swatch}
+            open={lightbox}
+            index={index}
+            onIndexChange={(next) => (count > 1 ? goTo(next) : setIndex(next))}
+            onOpenChange={setLightbox}
+        />
+    );
 
     const goTo = useCallback(
         (next: number) => {
@@ -60,8 +77,10 @@ export function ProductGallery({ images, alt, swatch, children }: ProductGallery
     if (count <= 1) {
         return (
             <div className="bg-muted rounded-card relative aspect-[4/5] overflow-hidden">
-                <ProductImage src={images[0]} alt={alt} swatch={swatch} className="transition-colors duration-300 motion-reduce:transition-none" />
+                <HoverZoom src={images[0]} alt={alt} swatch={swatch} onOpen={zoomable ? () => setLightbox(true) : undefined} />
                 {children}
+                {zoomable && <EnlargeButton onClick={() => setLightbox(true)} className="absolute bottom-3 left-3" />}
+                {lightboxEl}
             </div>
         );
     }
@@ -85,7 +104,7 @@ export function ProductGallery({ images, alt, swatch, children }: ProductGallery
                             aria-hidden={i !== index}
                             className="h-full w-full shrink-0 snap-center"
                         >
-                            <ProductImage src={src} alt={i === 0 ? alt : `${alt}, photo ${i + 1}`} swatch={swatch} />
+                            <HoverZoom src={src} alt={i === 0 ? alt : `${alt}, photo ${i + 1}`} swatch={swatch} onOpen={() => setLightbox(true)} />
                         </div>
                     ))}
                 </div>
@@ -107,6 +126,9 @@ export function ProductGallery({ images, alt, swatch, children }: ProductGallery
                         </button>
                     ))}
                 </div>
+
+                <EnlargeButton onClick={() => setLightbox(true)} className="absolute bottom-3 left-3" />
+                {lightboxEl}
 
                 <p className="bg-background/85 rounded-pill absolute right-3 bottom-3 px-2.5 py-1 text-xs tabular-nums backdrop-blur" aria-hidden>
                     {index + 1} / {count}
