@@ -1,5 +1,6 @@
 import { FreeDeliveryProgress } from '@/components/shop/cart/free-delivery-progress';
 import { ProductImage } from '@/components/shop/product-image';
+import { BarLoader } from '@/components/ui/bar-loader';
 import { Button } from '@/components/ui/button';
 import { formatPrice, plural } from '@/lib/format';
 import { type SharedData } from '@/types';
@@ -129,8 +130,8 @@ export function MiniCart({ children }: { children: ReactNode }) {
 
                             <div className="rounded-tile w-80 border p-5 shadow-xl">
                                 {!cart ? (
-                                    <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                                        <LoaderCircle aria-hidden className="size-4 animate-spin" /> Loading your cart…
+                                    <p className="text-muted-foreground flex items-center gap-3 text-sm">
+                                        <BarLoader size="sm" label="Loading your cart" className="text-primary" /> Loading your cart…
                                     </p>
                                 ) : lines.length === 0 ? (
                                     <div className="text-center">

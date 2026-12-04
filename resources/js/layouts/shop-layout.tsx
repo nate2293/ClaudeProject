@@ -1,4 +1,5 @@
 import { AnnouncementBar } from '@/components/shop/announcement-bar';
+import { CheckoutOverlay } from '@/components/shop/checkout-overlay';
 import { FlashMessage } from '@/components/shop/flash-message';
 import { ShopBottomMenu } from '@/components/shop/shop-bottom-menu';
 import { SiteFooter } from '@/components/shop/site-footer';
@@ -45,6 +46,7 @@ export default function ShopLayout({ title, children, footer = true }: ShopLayou
             </div>
 
             <ShopBottomMenu />
+            <CheckoutOverlay />
             <StylistWidget />
         </>
     );

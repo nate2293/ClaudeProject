@@ -1,4 +1,5 @@
 import ExpandableSearchBar from '@/components/lightswind/expandable-search-bar';
+import { BarLoader } from '@/components/ui/bar-loader';
 import { formatPrice, plural } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
@@ -39,13 +40,16 @@ export function HeaderSearch({ initial }: { initial: string }) {
 
     const trimmed = term.trim();
     const products = results?.products ?? [];
+    const [loading, setLoading] = useState(false);
 
     // Fetch suggestions for what's typed, dropping replies to anything typed before.
     useEffect(() => {
         if (trimmed.length < MIN_LENGTH) {
             setResults(null);
+            setLoading(false);
             return;
         }
+        setLoading(true);
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
@@ -57,8 +61,10 @@ export function HeaderSearch({ initial }: { initial: string }) {
                 const data = await response.json();
                 setResults({ term: trimmed, ...data });
                 setActive(-1);
-            } catch {
-                // Aborted or offline: keep the last suggestions; Enter still searches.
+                setLoading(false);
+            } catch (error) {
+                // Aborted (a newer search is on its way) or offline: keep the last suggestions; Enter still searches.
+                if (!(error instanceof DOMException && error.name === 'AbortError')) setLoading(false);
             }
         }, DEBOUNCE_MS);
 
@@ -82,6 +88,8 @@ export function HeaderSearch({ initial }: { initial: string }) {
     }, []);
 
     const showList = open && trimmed.length >= MIN_LENGTH && results !== null;
+    // The very first search for a term has nothing to show yet, so the list opens on the loader alone.
+    const showLoader = open && trimmed.length >= MIN_LENGTH && loading;
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -127,9 +135,15 @@ export function HeaderSearch({ initial }: { initial: string }) {
                 }}
             />
 
-            {showList && (
+            {(showList || showLoader) && (
                 <div className="border-border bg-background shadow-float rounded-tile absolute top-full right-0 z-50 mt-2 w-[22rem] overflow-hidden border">
-                    {products.length > 0 ? (
+                    {showLoader && (
+                        <div className="text-primary flex items-center gap-3 border-b px-4 py-3">
+                            <BarLoader size="sm" label="Searching" />
+                            <span className="text-muted-foreground text-sm">Searching for “{trimmed}”…</span>
+                        </div>
+                    )}
+                    {!results ? null : products.length > 0 ? (
                         <ul id={listId} role="listbox" aria-label={`Suggestions for ${results.term}`} className="p-1.5">
                             {products.map((product, index) => (
                                 <li
@@ -171,7 +185,7 @@ export function HeaderSearch({ initial }: { initial: string }) {
                         </p>
                     )}
 
-                    {products.length > 0 && (
+                    {results && products.length > 0 && (
                         <Link
                             href={route('shop.index', { q: results.term })}
                             tabIndex={-1}
