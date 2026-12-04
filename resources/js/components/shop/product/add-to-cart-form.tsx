@@ -7,6 +7,7 @@ import type { Product } from '@/types/shop';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle, ShoppingBag } from 'lucide-react';
 import { type FormEvent, useRef } from 'react';
+import { peekCart } from '../mini-cart';
 import { QuantityStepper } from '../quantity-stepper';
 import { BackInStockForm } from './back-in-stock-form';
 
@@ -55,7 +56,8 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
             onSuccess: () => {
                 if (!submitButton.current) return;
                 const swatch = product.colours.find((colour) => colour.name === data.colour)?.hex ?? product.swatch;
-                void flyToBag({ from: submitButton.current, image: product.image, swatch });
+                // The tile flies into the cart icon, then the mini cart drops open to show it landed.
+                void flyToBag({ from: submitButton.current, image: product.image, swatch }).then(peekCart);
             },
         });
     }

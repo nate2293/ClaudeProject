@@ -31,6 +31,8 @@ Route::get('products/{product:slug}', [ProductController::class, 'show'])->name(
 
 // Bag
 Route::get('cart', [CartController::class, 'index'])->name('cart.index');
+// The header's mini cart fetches this when it opens.
+Route::get('cart/summary', [CartController::class, 'summary'])->middleware('throttle:120,1')->name('cart.summary');
 
 // Routes that change the bag take a per-session lock (`block`), so two quick
 // requests can't both read the session and overwrite each other's changes.

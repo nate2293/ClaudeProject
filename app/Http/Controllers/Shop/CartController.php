@@ -9,6 +9,7 @@ use App\Http\Requests\Shop\UpdateCartLineRequest;
 use App\Http\Resources\CartResource;
 use App\Http\Resources\ProductResource;
 use App\Shop\RecentlyViewed;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +25,12 @@ class CartController extends Controller
             // Pieces they've looked at, less what's already in the cart.
             'recentlyViewed' => ProductResource::collection($recentlyViewed->products(except: $this->cart->productIds())),
         ]);
+    }
+
+    /** The cart as JSON, for the mini cart under the header's cart icon. */
+    public function summary(): JsonResponse
+    {
+        return response()->json((new CartResource($this->cart))->resolve());
     }
 
     public function store(AddToCartRequest $request): RedirectResponse

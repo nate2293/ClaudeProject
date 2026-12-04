@@ -3,6 +3,7 @@ import { featureColour } from '@/lib/colour';
 import { cn } from '@/lib/utils';
 import type { Product, ProductBadge } from '@/types/shop';
 import { router } from '@inertiajs/react';
+import { peekCart } from './mini-cart';
 import { Price } from './price';
 import { CardRating } from './product-rating';
 import { SaveButton } from './save-button';
@@ -33,7 +34,10 @@ export function addToBag(product: Product, colour: string, size: string): Promis
             {
                 preserveScroll: true,
                 preserveState: true,
-                onSuccess: () => resolve(),
+                onSuccess: () => {
+                    resolve();
+                    peekCart();
+                },
                 onError: (errors) => reject(new Error(errors.size ?? errors.quantity ?? errors.colour ?? 'Couldn’t add this to your cart.')),
             },
         );

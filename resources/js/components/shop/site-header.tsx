@@ -9,6 +9,7 @@ import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { AccountMenu } from './account-menu';
 import { HeaderSearch } from './header-search';
+import { MiniCart } from './mini-cart';
 
 /** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
 function SavedLink({ count }: { count: number }) {
@@ -84,7 +85,9 @@ export function SiteHeader() {
                     <HeaderSearch initial={query} />
                     <SavedLink count={saved.length} />
                     <AccountMenu />
-                    <CartLink count={cart.count} />
+                    <MiniCart>
+                        <CartLink count={cart.count} />
+                    </MiniCart>
                 </div>
             }
         />

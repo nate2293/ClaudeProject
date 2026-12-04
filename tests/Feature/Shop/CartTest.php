@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -121,5 +122,20 @@ class CartTest extends TestCase
         // Any page, not just the bag: the shared header count must agree with the bag.
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('cart.count', 0));
         $this->assertSame([], session('cart.lines'));
+    }
+
+    public function test_the_mini_cart_gets_the_cart_as_json()
+    {
+        $this->getJson(route('cart.summary'))->assertOk()->assertJson(['lines' => [], 'count' => 0, 'subtotal' => 0]);
+
+        $product = Product::factory()->for(Category::factory())->create(['price' => 4500]);
+        $this->post(route('cart.lines.store'), ['product_id' => $product->id, 'colour' => $product->colours[0]['name'], 'size' => $product->sizes[0], 'quantity' => 2]);
+
+        $this->getJson(route('cart.summary'))
+            ->assertOk()
+            ->assertJsonPath('count', 2)
+            ->assertJsonPath('subtotal', 9000)
+            ->assertJsonPath('lines.0.product.name', $product->name)
+            ->assertJsonPath('lines.0.quantity', 2);
     }
 }

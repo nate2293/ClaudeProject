@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 250 tests |
+| **Tests** | PHPUnit, 251 tests |
 
 ## Why it exists
 
@@ -23,6 +23,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in. Lists can be shared as a link (copy, share sheet or email), handy for gift hints; links show the list as it was and last six months.
 - **Help & FAQs:** a `/help` page of common questions under shift-highlight topic tabs (delivery, returns, sizing, account, our pieces), with figures taken from the shop's settings; Delivery and Returns end with their own questions.
 - **Home page stats and testimonials:** count-up figures (pieces, cloths, free delivery, returns) above the cloth and piece carousels, and a fanned carousel of real customers' 4–5 star reviews that appears once there are at least three (never made up).
+- **Mini cart:** hovering, focusing or adding to the cart drops a flyout under the header's cart icon with the items, subtotal, free-delivery progress and checkout.
 - **Recently viewed:** the last pieces a shopper opened, in a sideways-scrolling row on product pages and the cart (kept in the session, so guests have it too).
 - **Order tracking:** a placed → packed → sent → delivered timeline with dates on the order page, and the courier's tracking link. My orders has a flip calendar marking the days orders were placed, sent and delivered.
 - **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, a live countdown, and "Add to calendar" (Google Calendar or an .ics file with a reminder). A flip calendar in the heading marks launch days; picking one slides the row to what lands that day. They go on sale by themselves on the day.
