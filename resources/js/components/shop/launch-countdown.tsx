@@ -2,6 +2,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { storeName } from '@/data/storefront';
 import { cn } from '@/lib/utils';
 import { CalendarPlus } from 'lucide-react';
+import { useAnimate, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 const SECOND = 1000;
@@ -20,6 +21,43 @@ function useNow() {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * A number that shifts when it changes: the old value slides up and fades
+ * out, then the new one slides up into place (from a Motion "shifting
+ * countdown"). Still for reduced-motion users.
+ */
+function ShiftingNumber({ value }: { value: string }) {
+    const [scope, animate] = useAnimate<HTMLSpanElement>();
+    const [shown, setShown] = useState(value);
+    const still = useReducedMotion();
+
+    useEffect(() => {
+        if (value === shown) return;
+        if (still || !scope.current) {
+            setShown(value);
+            return;
+        }
+        let cancelled = false;
+        (async () => {
+            await animate(scope.current, { y: ['0%', '-50%'], opacity: [1, 0] }, { duration: 0.35 });
+            if (cancelled) return;
+            setShown(value);
+            await animate(scope.current, { y: ['50%', '0%'], opacity: [0, 1] }, { duration: 0.35 });
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [value, shown, still, animate, scope]);
+
+    return (
+        <span className="block overflow-hidden">
+            <span ref={scope} className="block font-mono text-base leading-none font-semibold tabular-nums">
+                {shown}
+            </span>
+        </span>
+    );
+}
 
 /**
  * Days, hours, minutes and seconds until a launch, ticking live. Screen
@@ -47,9 +85,7 @@ export function LaunchCountdown({ launchesAt, className }: { launchesAt: string;
             <div role="timer" aria-hidden className="flex gap-1.5">
                 {parts.map(({ value, unit }) => (
                     <span key={unit} className="min-w-11 rounded-md bg-black/35 px-1.5 py-1 text-center backdrop-blur-sm">
-                        <span className="block font-mono text-base leading-none font-semibold tabular-nums">
-                            {unit === 'days' ? value : pad(value)}
-                        </span>
+                        <ShiftingNumber value={unit === 'days' ? String(value) : pad(value)} />
                         <span className="mt-0.5 block text-[10px] tracking-wide text-white/75 uppercase">{unit}</span>
                     </span>
                 ))}
