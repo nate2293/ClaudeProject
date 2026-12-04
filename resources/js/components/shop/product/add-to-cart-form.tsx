@@ -15,6 +15,8 @@ interface AddToCartFormProps {
     product: Product;
     /** Called when the shopper picks a colour, so the page can show that colourway. */
     onColourChange?: (colour: string) => void;
+    /** Called once the piece is in the cart, e.g. so a quick view can close. */
+    onAdded?: () => void;
 }
 
 /** Units available for a variant; untracked pages (no stock data) count as unlimited. */
@@ -24,7 +26,7 @@ function availability(product: Product, colour: string, size: string, fallback: 
     return product.stock.find((level) => level.colour === colour && level.size === size)?.available ?? 0;
 }
 
-export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
+export function AddToCartForm({ product, onColourChange, onAdded }: AddToCartFormProps) {
     const { maxQuantity, lowStockThreshold } = usePage<SharedData>().props.shop;
     const singleSize = product.sizes.length === 1;
 
@@ -58,6 +60,7 @@ export function AddToCartForm({ product, onColourChange }: AddToCartFormProps) {
                 const swatch = product.colours.find((colour) => colour.name === data.colour)?.hex ?? product.swatch;
                 // The tile flies into the cart icon, then the mini cart drops open to show it landed.
                 void flyToBag({ from: submitButton.current, image: product.image, swatch }).then(peekCart);
+                onAdded?.();
             },
         });
     }

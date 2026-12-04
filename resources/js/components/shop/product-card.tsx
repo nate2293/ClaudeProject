@@ -6,6 +6,7 @@ import { router } from '@inertiajs/react';
 import { peekCart } from './mini-cart';
 import { Price } from './price';
 import { CardRating } from './product-rating';
+import { QuickView } from './quick-view';
 import { SaveButton } from './save-button';
 
 export const badgeLabels: Record<ProductBadge, { label: string; className?: string }> = {
@@ -86,6 +87,11 @@ export function ProductCard({
                         product.badge && <SwingTag badge={product.badge} />
                     )}
                     <SaveButton productId={product.id} productName={product.name} className="absolute top-3 right-3 z-10" />
+                    {!soldOut && (
+                        <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
+                            <QuickView product={product} />
+                        </div>
+                    )}
                 </>
             }
             sizes={product.sizes}

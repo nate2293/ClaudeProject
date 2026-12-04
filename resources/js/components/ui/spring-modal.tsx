@@ -13,17 +13,20 @@ interface SpringModalProps {
     description?: ReactNode;
     icon: LucideIcon;
     /** Shop green for everyday dialogs, the brand brown for ones that need care (e.g. deleting something). */
-    tone?: 'primary' | 'brand';
+    tone?: 'primary' | 'brand' | 'plain';
+    /** The children lay out the title themselves (it's still read out); no icon badge or centred heading. */
+    freeform?: boolean;
     children?: ReactNode;
     className?: string;
 }
 
 const tones = {
+    plain: 'bg-background text-foreground border',
     primary: 'from-primary to-[color-mix(in_srgb,var(--primary)_65%,black)] text-primary-foreground',
     brand: 'from-brand to-[color-mix(in_srgb,var(--brand)_65%,black)] text-brand-foreground',
 };
 
-const iconTones = { primary: 'text-primary', brand: 'text-brand' };
+const iconTones = { primary: 'text-primary', brand: 'text-brand', plain: 'text-primary' };
 
 /**
  * A dialog that springs in from nothing with a little twist, on a gradient
@@ -31,7 +34,7 @@ const iconTones = { primary: 'text-primary', brand: 'text-brand' };
  * modal" in the shop's colours, on Radix Dialog so focus stays inside it,
  * Escape or a click outside closes it, and screen readers announce it.
  */
-export function SpringModal({ open, onOpenChange, trigger, title, description, icon: Icon, tone = 'primary', children, className }: SpringModalProps) {
+export function SpringModal({ open, onOpenChange, trigger, title, description, icon: Icon, tone = 'primary', freeform = false, children, className }: SpringModalProps) {
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
@@ -59,7 +62,11 @@ export function SpringModal({ open, onOpenChange, trigger, title, description, i
                                             className,
                                         )}
                                     >
-                                        <Icon aria-hidden strokeWidth={1.25} className="absolute -top-24 -left-24 z-0 size-[250px] rotate-12 opacity-10" />
+                                        <Icon
+                                            aria-hidden
+                                            strokeWidth={1.25}
+                                            className={cn('absolute -top-24 -left-24 z-0 size-[250px] rotate-12', tone === 'plain' ? 'text-primary opacity-[0.06]' : 'opacity-10')}
+                                        />
                                         <DialogPrimitive.Close
                                             aria-label="Close"
                                             className="absolute top-4 right-4 z-20 rounded-full p-1.5 opacity-75 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none"
@@ -67,14 +74,23 @@ export function SpringModal({ open, onOpenChange, trigger, title, description, i
                                             <X aria-hidden className="size-5" />
                                         </DialogPrimitive.Close>
                                         <div className="relative z-10">
-                                            <div className={cn('bg-background mx-auto mb-3 grid size-16 place-items-center rounded-full', iconTones[tone])}>
-                                                <Icon aria-hidden className="size-8" strokeWidth={1.75} />
-                                            </div>
-                                            <DialogPrimitive.Title className="font-display mb-2 text-center text-3xl leading-tight">{title}</DialogPrimitive.Title>
-                                            {description ? (
-                                                <DialogPrimitive.Description className="mb-6 text-center opacity-90">{description}</DialogPrimitive.Description>
+                                            {freeform ? (
+                                                <>
+                                                    <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+                                                    <DialogPrimitive.Description className="sr-only">{description ?? title}</DialogPrimitive.Description>
+                                                </>
                                             ) : (
-                                                <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+                                                <>
+                                                    <div className={cn('bg-background mx-auto mb-3 grid size-16 place-items-center rounded-full', iconTones[tone])}>
+                                                        <Icon aria-hidden className="size-8" strokeWidth={1.75} />
+                                                    </div>
+                                                    <DialogPrimitive.Title className="font-display mb-2 text-center text-3xl leading-tight">{title}</DialogPrimitive.Title>
+                                                    {description ? (
+                                                        <DialogPrimitive.Description className="mb-6 text-center opacity-90">{description}</DialogPrimitive.Description>
+                                                    ) : (
+                                                        <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+                                                    )}
+                                                </>
                                             )}
                                             {children}
                                         </div>
