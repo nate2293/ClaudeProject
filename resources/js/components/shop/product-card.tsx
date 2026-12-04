@@ -1,5 +1,6 @@
 import { AnimatedEcommerceProduct } from '@/components/ui/animated-e-commerce-product';
 import { featureColour } from '@/lib/colour';
+import { flyToBag } from '@/lib/fly-to-bag';
 import { cn } from '@/lib/utils';
 import type { Product, ProductBadge } from '@/types/shop';
 import { router } from '@inertiajs/react';
@@ -27,7 +28,7 @@ export function SwingTag({ badge, className }: { badge: ProductBadge; className?
 }
 
 /** Adds one unit to the cart, resolving or rejecting with the server's message. */
-export function addToBag(product: Product, colour: string, size: string): Promise<void> {
+export function addToBag(product: Product, colour: string, size: string, flyFrom?: HTMLElement | null): Promise<void> {
     return new Promise((resolve, reject) => {
         router.post(
             route('cart.lines.store'),
@@ -37,7 +38,13 @@ export function addToBag(product: Product, colour: string, size: string): Promis
                 preserveState: true,
                 onSuccess: () => {
                     resolve();
-                    peekCart();
+                    // The piece flies from its photo into the cart icon, then the mini cart shows it landed.
+                    if (flyFrom?.isConnected) {
+                        const swatch = product.colours.find((c) => c.name === colour)?.hex ?? product.swatch;
+                        void flyToBag({ from: flyFrom, image: product.image, swatch }).then(peekCart);
+                    } else {
+                        peekCart();
+                    }
                 },
                 onError: (errors) => reject(new Error(errors.size ?? errors.quantity ?? errors.colour ?? 'Couldn’t add this to your cart.')),
             },
@@ -97,7 +104,11 @@ export function ProductCard({
             sizes={product.sizes}
             soldOut={soldOut}
             isAvailable={(colour, size) => !stock || (stock.find((level) => level.colour === colour && level.size === size)?.available ?? 0) > 0}
-            onAddToCart={({ colour, size }) => addToBag(product, colour, size)}
+            onAddToCart={({ colour, size }) => {
+                // The card's photo, found from the button that was pressed, is where the fly starts.
+                const card = document.activeElement instanceof HTMLElement ? document.activeElement.closest('article') : null;
+                return addToBag(product, colour, size, card?.querySelector<HTMLElement>('.aspect-\\[3\\/4\\]') ?? card);
+            }}
         />
     );
 }
