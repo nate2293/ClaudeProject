@@ -37,20 +37,13 @@ class Category extends Model
      * Name and slug of every category in menu order, cached because it's needed
      * on every page view. URLs are built per request, since they depend on the host.
      *
-     * Each with a photo for the menu: a featured piece's, else the newest
-     * piece with one (null for a department without photos).
-     *
-     * @return list<array{name: string, slug: string, image: ?string}>
+     * @return list<array{name: string, slug: string}>
      */
     public static function navigation(): array
     {
         return Cache::remember(self::NAVIGATION_CACHE_KEY, now()->addDay(), fn () => static::ordered()
-            ->get(['id', 'name', 'slug'])
-            ->map(fn (self $category) => [
-                ...$category->only('name', 'slug'),
-                'image' => $category->products()->active()->whereNotNull('image')
-                    ->orderByDesc('is_featured')->latest('id')->value('image'),
-            ])
+            ->get(['name', 'slug'])
+            ->map(fn (self $category) => $category->only('name', 'slug'))
             ->all());
     }
 

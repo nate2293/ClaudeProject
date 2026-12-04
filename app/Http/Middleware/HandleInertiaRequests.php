@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Cart\Cart;
 use App\Models\Category;
 use App\Stylist\OutfitStylist;
-use App\Support\Media;
 use App\Wishlist\Wishlist;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -55,8 +54,6 @@ class HandleInertiaRequests extends Middleware
             'navigation' => fn () => array_map(fn (array $category) => [
                 'label' => $category['name'],
                 'href' => route('shop.category', $category['slug']),
-                // A department photo for the full-screen menu.
-                'image' => Media::url($category['image'] ?? null),
             ], Category::navigation()),
             'shop' => [
                 'currency' => config('shop.currency'),

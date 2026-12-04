@@ -8,8 +8,6 @@
 export interface NavLink {
     label: string;
     href: string;
-    /** A department photo, shown beside the full-screen menu. */
-    image?: string | null;
 }
 
 export interface FooterLinkGroup {
