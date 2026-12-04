@@ -17,7 +17,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 ## Features
 
 - **Catalogue:** Women, Men, Kids and Accessories departments, colourways, sizes, sale prices, search (database or Meilisearch) with live suggestions under the header search, stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
-- **Bag and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
+- **Cart and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
 - **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
 - **Ratings and reviews:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear) and can add a short written review. Product pages show the average and the latest reviews (by first name and initial only), product cards show the average, and the shop can be sorted by Top rated.
 - **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in. Lists can be shared as a link (copy, share sheet or email), handy for gift hints; links show the list as it was and last six months.
@@ -173,6 +173,44 @@ Everything is set in `.env`. See `.env.example` for the full list.
 Shop rules live in `config/shop.php`: the free-delivery threshold (£75), standard delivery (£4.95), the returns window (30 days) and the maximum quantity per line.
 
 Deploying to production (services, cron, the webhook, monitoring, the backup restore drill) is covered in [docs/deployment.md](docs/deployment.md).
+
+### Deploying on Laravel Forge
+
+A deployment script that works on a small (1 GB) server:
+
+```bash
+$CREATE_RELEASE()
+
+cd $FORGE_RELEASE_DIRECTORY
+
+$FORGE_COMPOSER install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+export NODE_OPTIONS="--max-old-space-size=1024"   # room for vite build
+npm ci || npm install
+npm run build
+
+$FORGE_PHP artisan storage:link
+$FORGE_PHP artisan migrate --force
+$FORGE_PHP artisan optimize
+
+$ACTIVATE_RELEASE()
+
+# Reload PHP so it serves the new release straight away, not the cached old one.
+( flock -w 10 9 || exit 1
+    echo 'Reloading PHP-FPM...'; sudo -S service $FORGE_PHP_FPM reload ) 9>/tmp/fpmlock
+
+$RESTART_QUEUES()
+```
+
+Then, in Forge:
+
+- **Environment:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_TIMEZONE=Europe/London`, the Stripe keys, and optionally `ANTHROPIC_API_KEY`, `MAIL_MAILER=resend` with `RESEND_KEY`, Google sign-in and the `SHOP_*_URL` social links. Never paste these anywhere else.
+- **Scheduler:** `php artisan schedule:run` every minute (launch and restock emails, pruning).
+- **Queue:** one worker on the `database` connection (emails are queued).
+- **Stripe:** a webhook to `https://your-site/stripe/webhook`, its signing secret in `STRIPE_WEBHOOK_SECRET`.
+- **Demo shop:** after the first deploy, run `php artisan shop:import-demo --force` from the Commands tab (it can't answer the production confirmation, so `--force` skips it).
+
+If a deploy finishes but the site looks unchanged, PHP is still serving the previous release: reload PHP-FPM from Forge and hard-refresh. A fresh site with an empty menu (no departments) just needs the demo import.
 
 ## Project layout
 
