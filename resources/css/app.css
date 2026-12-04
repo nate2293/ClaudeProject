@@ -21,6 +21,15 @@
         }
     }
 
+    @keyframes ribbon-reverse {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(0);
+        }
+    }
+
     /* Typewriter hero cursor. */
     --animate-caret: caret-blink 1s step-end infinite;
     @keyframes caret-blink {
