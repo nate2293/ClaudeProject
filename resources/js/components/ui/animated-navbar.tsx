@@ -8,6 +8,8 @@ export interface AnimatedNavItem {
     href: string;
     /** The page this item leads to is the one being viewed. */
     active?: boolean;
+    /** A photo shown beside the menu while this link is hovered or focused (large screens). */
+    image?: string | null;
 }
 
 export interface AnimatedNavGroup {
@@ -49,6 +51,7 @@ const EASE_SPRING = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
  */
 export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actions, label = 'Main', className }: AnimatedNavbarProps) {
     const [open, setOpen] = useState(false);
+    const [preview, setPreview] = useState<AnimatedNavItem | null>(null);
     const [origin, setOrigin] = useState({ x: 0, y: 0, r: 0 });
     const headerRef = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
@@ -199,7 +202,7 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                 style={{ clipPath: circle(open ? origin.r : 0), transitionTimingFunction: EASE_OUT }}
             >
                 <nav aria-label={label} className="mx-auto flex min-h-full max-w-7xl flex-col justify-center gap-14 px-6 pt-28 pb-16 sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:px-20">
-                    <ul className="menu-sibling-blur space-y-1 pl-10 sm:pl-14">
+                    <ul className="menu-sibling-blur space-y-1 pl-10 sm:pl-14" onMouseLeave={() => setPreview(null)}>
                         {items.map((item, index) => (
                             <li
                                 key={item.href}
@@ -217,6 +220,8 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                                 <Link
                                     href={item.href}
                                     onClick={() => close(false)}
+                                    onMouseEnter={() => setPreview(item.image ? item : null)}
+                                    onFocus={() => setPreview(item.image ? item : null)}
                                     aria-current={item.active ? 'page' : undefined}
                                     className={cn(
                                         'group font-display relative inline-block py-1 text-[clamp(2.25rem,6vw,4.75rem)] leading-[1.1] transition-opacity duration-300 outline-none',
@@ -239,10 +244,36 @@ export function AnimatedNavbar({ brand, items = defaultItems, groups = [], actio
                         ))}
                     </ul>
 
+                    {/* The hovered department's photo, crossfading between departments (large screens). */}
+                    <div aria-hidden className="relative hidden aspect-[4/5] w-[min(20rem,24vw)] shrink-0 lg:block">
+                        {items
+                            .filter((item) => item.image)
+                            .map((item) => (
+                                <img
+                                    key={item.href}
+                                    src={item.image ?? undefined}
+                                    alt=""
+                                    loading="lazy"
+                                    className={cn(
+                                        'rounded-card absolute inset-0 h-full w-full object-cover shadow-2xl transition-[opacity,scale,rotate] duration-500 ease-out motion-reduce:transition-none',
+                                        open && preview?.href === item.href ? 'scale-100 rotate-0 opacity-100' : 'scale-95 -rotate-2 opacity-0',
+                                    )}
+                                />
+                            ))}
+                        <span
+                            className={cn(
+                                'bg-primary-foreground text-primary rounded-pill absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 text-sm font-medium whitespace-nowrap shadow-md transition-opacity duration-300',
+                                open && preview ? 'opacity-100' : 'opacity-0',
+                            )}
+                        >
+                            Shop {preview?.label ?? ''}
+                        </span>
+                    </div>
+
                     {groups.length > 0 && (
                         <div
                             className={cn(
-                                'grid grid-cols-2 gap-x-12 gap-y-8 pl-10 transition-[translate,opacity] motion-reduce:transition-none sm:pl-14 lg:pl-0',
+                                'grid grid-cols-2 gap-x-12 gap-y-8 pl-10 transition-[translate,opacity] motion-reduce:transition-none sm:pl-14 lg:shrink-0 lg:pl-0 [&_a]:whitespace-nowrap',
                                 open ? 'translate-y-0 opacity-100 delay-300 duration-700' : 'translate-y-4 opacity-0 duration-300',
                             )}
                             style={{ transitionTimingFunction: EASE_OUT }}
