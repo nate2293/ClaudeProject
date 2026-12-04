@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * The tools the stylist can call. Both work only on the shop's own catalogue:
- * `search_products` reads it, and `show_outfit` puts real products on the
- * shopper's screen. Claude never sees or invents anything else, and nothing
- * here changes the bag or places an order.
+ * The tools the stylist can call, all on the shop's own information:
+ * `search_products` reads the catalogue, `show_outfit` puts real products on
+ * the shopper's screen, and `look_up_shop_info` returns the shop's policies
+ * and help answers (delivery, returns, sizing...). Claude never sees or
+ * invents anything else, and nothing here changes the cart or places an order.
  */
 class StylistTools
 {
@@ -90,6 +91,22 @@ class StylistTools
                     'additionalProperties' => false,
                 ],
             ],
+            [
+                'name' => 'look_up_shop_info',
+                'description' => 'Look up Loom & Lane\'s own policies and help answers before replying to any question about them, '
+                    .'so you quote the shop exactly rather than guessing. Topics: '
+                    .collect(ShopHelp::TOPICS)->map(fn (string $covers, string $topic) => "{$topic} ({$covers})")->join('; ')
+                    .'. Call it once per topic you need.',
+                'strict' => true,
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'topic' => ['type' => 'string', 'enum' => array_keys(ShopHelp::TOPICS), 'description' => 'Which topic to look up.'],
+                    ],
+                    'required' => ['topic'],
+                    'additionalProperties' => false,
+                ],
+            ],
         ];
     }
 
@@ -104,6 +121,9 @@ class StylistTools
         return match ($name) {
             'search_products' => $this->searchProducts($input),
             'show_outfit' => $this->showOutfit($input),
+            'look_up_shop_info' => ($help = ShopHelp::topic((string) ($input['topic'] ?? ''))) !== null
+                ? self::result($help)
+                : self::error('Unknown topic. Use one of: '.implode(', ', array_keys(ShopHelp::TOPICS)).'.'),
             default => self::error("Unknown tool: {$name}."),
         };
     }

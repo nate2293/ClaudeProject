@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 253 tests |
+| **Tests** | PHPUnit, 254 tests |
 
 ## Why it exists
 
@@ -33,7 +33,7 @@ Small clothing brands need more than a template shop. They need checkout that ne
 - **Order tracking:** a placed → packed → sent → delivered timeline with dates on the order page, and the courier's tracking link. My orders has a flip calendar marking the days orders were placed, sent and delivered.
 - **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, a live countdown, and "Add to calendar" (Google Calendar or an .ics file with a reminder). A flip calendar in the heading marks launch days; picking one slides the row to what lands that day. They go on sale by themselves on the day.
 - **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
-- **AI stylist:** a floating chat on every page with streamed replies. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the cart; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
+- **AI stylist:** a floating chat on every page with streamed replies. Besides outfits, it answers questions about delivery, returns, sizing, care, payment, accounts and alerts by looking up the shop's own policies (`app/Stylist/ShopHelp.php`, with the size charts shared with the size guide in `resources/js/data/size-charts.json`) rather than guessing. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the cart; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
 - **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, sideways-scrolling New in, Coming soon, New men's, New women's and New kids' rows, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars, PulseHeart save button and BellToggle "Notify me" bell. Everything respects reduced-motion settings.
 - **Compliance:** VAT on receipts (recalculated after discounts), double opt-in newsletter, policy pages, and security headers with a nonce-based CSP.
 

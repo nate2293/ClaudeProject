@@ -22,7 +22,7 @@ export function openStylist(message?: string) {
     window.dispatchEvent(new CustomEvent<string | undefined>(OPEN_STYLIST_EVENT, { detail: message }));
 }
 
-const suggestions = ['Winter walk outfit', 'Wedding guest look', 'Smart-casual under £200', 'Weekend away in Edinburgh'];
+const suggestions = ['Winter walk outfit', 'Wedding guest look', 'Smart-casual under £200', 'What size am I?', 'How do returns work?'];
 
 /**
  * Each size of a product in one colour, and whether it can be bought. Uses the
@@ -244,7 +244,7 @@ export function StylistWidget() {
             title="Loom & Lane stylist"
             status={{ label: 'Online', online: true }}
             icon={<Sparkles />}
-            greeting="Hi! Tell me the occasion, the weather or your budget, and I’ll put an outfit together from what’s in stock."
+            greeting="Hi! Tell me the occasion, the weather or your budget, and I’ll put an outfit together from what’s in stock. I can also help with sizing, delivery and returns."
             messages={messages}
             suggestions={suggestions}
             suggestionsOnlyAtStart

@@ -82,7 +82,7 @@ class StylistTest extends TestCase
         $this->assertCount(3, $this->claude->requests);
         $first = $this->claude->requests[0];
         $this->assertSame('claude-opus-5-5', $first['model']);
-        $this->assertSame(['search_products', 'show_outfit'], array_column($first['tools'], 'name'));
+        $this->assertSame(['search_products', 'show_outfit', 'look_up_shop_info'], array_column($first['tools'], 'name'));
         $this->assertTrue($first['tools'][0]['strict']);
         $this->assertSame('default', $first['fallbacks']);
 
@@ -93,6 +93,38 @@ class StylistTest extends TestCase
 
         // Unknown ids were reported back to Claude rather than shown.
         $this->assertStringContainsString('Left out unknown ids', $this->toolResult($this->claude->requests[2])['content']);
+    }
+
+    public function test_the_stylist_answers_shop_questions_from_the_shops_own_policies()
+    {
+        config(['shop.shipping.standard_rate' => 495, 'shop.shipping.free_threshold' => 7500, 'shop.return_days' => 30]);
+
+        $this->claude->replies = [
+            FakeClaude::toolUse('toolu_1', 'look_up_shop_info', ['topic' => 'returns']),
+            FakeClaude::toolUse('toolu_2', 'look_up_shop_info', ['topic' => 'sizing']),
+            FakeClaude::toolUse('toolu_3', 'look_up_shop_info', ['topic' => 'refunds-and-more']),
+            FakeClaude::text('You have 30 days to return it, and with a 95cm chest you\'re a size L.'),
+        ];
+
+        $this->postJson(route('stylist.messages'), $this->chat('Can I return a jumper, and what size am I with a 95cm chest?'))
+            ->assertOk()
+            ->assertJsonPath('reply', 'You have 30 days to return it, and with a 95cm chest you\'re a size L.')
+            ->assertJsonCount(0, 'outfits');
+
+        // The stylist is told to look policies up rather than guess.
+        $this->assertStringContainsString('look_up_shop_info', $this->claude->requests[0]['system']);
+
+        // Claude saw the shop's own returns policy and the size guide's figures.
+        $returns = $this->toolResult($this->claude->requests[1]);
+        $this->assertStringContainsString('within 30 days of delivery', $returns['content']);
+        $sizing = $this->toolResult($this->claude->requests[2]);
+        $this->assertStringContainsString('M: UK 10-12, Chest (cm) 91-97', $sizing['content']);
+        $this->assertStringContainsString('UK 7: EU 40–41, Foot length (cm) 25.5', $sizing['content']);
+
+        // An unknown topic is reported back as an error, with the real ones listed.
+        $unknown = $this->toolResult($this->claude->requests[3]);
+        $this->assertTrue($unknown['is_error']);
+        $this->assertStringContainsString('delivery, returns, sizing', $unknown['content']);
     }
 
     public function test_a_sold_out_colour_is_swapped_for_one_in_stock()
