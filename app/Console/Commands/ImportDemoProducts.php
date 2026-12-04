@@ -38,7 +38,8 @@ class ImportDemoProducts extends Command
         {--feature=6 : How many demo products to feature on the home page (0 for none)}
         {--photos-only : Only add Openverse photos to products that have none}
         {--no-photos : Skip the Openverse photo step}
-        {--refresh-photos : Replace the photos sourced earlier (use with --photos-only)}';
+        {--refresh-photos : Replace the photos sourced earlier (use with --photos-only)}
+        {--force : Run on a production site without asking, e.g. from the Forge Commands tab, which cannot answer questions}';
 
     protected $description = 'Import sample clothing from the DummyJSON test API (testing only)';
 
@@ -70,7 +71,9 @@ class ImportDemoProducts extends Command
 
     private function confirmedOutsideProduction(): bool
     {
-        return ! app()->isProduction() || $this->confirm('This adds fake products to a production shop. Continue?');
+        return ! app()->isProduction()
+            || $this->option('force')
+            || $this->confirm('This adds fake products to a production shop. Continue? (Use --force to skip this question.)');
     }
 
     private function removeEverything(DemoMedia $media): int

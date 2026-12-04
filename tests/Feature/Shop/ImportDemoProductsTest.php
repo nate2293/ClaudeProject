@@ -83,6 +83,20 @@ class ImportDemoProductsTest extends TestCase
         $this->assertSame(3 + count(KidsCatalogue::PRODUCTS), Product::where('slug', 'like', 'demo-%')->count());
     }
 
+    public function test_production_asks_first_unless_forced()
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('shop:import-demo', ['--no-photos' => true])
+            ->expectsConfirmation('This adds fake products to a production shop. Continue? (Use --force to skip this question.)', 'no')
+            ->assertFailed();
+        $this->assertSame(0, Product::count());
+
+        // Forge's Commands tab can't answer questions, so --force goes ahead.
+        $this->artisan('shop:import-demo', ['--no-photos' => true, '--force' => true])->assertSuccessful();
+        $this->assertGreaterThan(0, Product::count());
+    }
+
     public function test_kids_pieces_go_in_a_kids_department()
     {
         $this->artisan('shop:import-demo', ['--no-photos' => true])->assertSuccessful();

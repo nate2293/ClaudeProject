@@ -82,6 +82,7 @@ php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to 
 php artisan shop:import-demo                                  # import or refresh (safe to run again)
 php artisan shop:import-demo --photos-only --refresh-photos   # re-pick the Openverse photos
 php artisan shop:import-demo --remove                         # take them all out again
+php artisan shop:import-demo --force                          # on a production site (Forge Commands can't answer the confirmation)
 ```
 
 Products that still have no photo (DummyJSON has no knitwear, scarves and so on) get an openly licensed one from [Openverse](https://openverse.org). Credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
