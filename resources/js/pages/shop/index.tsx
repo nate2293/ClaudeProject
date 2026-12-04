@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/shop/empty-state';
 import { PageHeader, type Crumb } from '@/components/shop/page-header';
 import { ProductGrid } from '@/components/shop/product-grid';
 import { Button } from '@/components/ui/button';
+import { useGridDensity } from '@/hooks/use-grid-density';
 import ShopLayout from '@/layouts/shop-layout';
 import type { CatalogueFacets, CatalogueFilters, Category, Paginated, Product } from '@/types/shop';
 import { Link } from '@inertiajs/react';
@@ -30,6 +31,7 @@ function headingFor(category: Category | null, filters: CatalogueFilters) {
 }
 
 export default function ShopIndex({ category, products, types, colours, sizes, priceRange, filters }: ShopIndexProps) {
+    const [density, setDensity] = useGridDensity();
     const baseUrl = category ? category.href : route('shop.index');
     const heading = headingFor(category, filters);
 
@@ -48,11 +50,13 @@ export default function ShopIndex({ category, products, types, colours, sizes, p
                     types={types}
                     facets={{ colours, sizes, priceRange }}
                     total={products.meta.total}
+                    density={density}
+                    onDensityChange={setDensity}
                 />
 
                 {products.data.length > 0 ? (
                     <>
-                        <ProductGrid products={products.data} />
+                        <ProductGrid products={products.data} density={density} />
                         <Pagination meta={products.meta} links={products.links} />
                     </>
                 ) : (

@@ -1,10 +1,17 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ShiftTab } from '@/components/ui/shift-tab';
+import { type GridDensity } from '@/hooks/use-grid-density';
 import { cn } from '@/lib/utils';
 import type { CatalogueFacets, CatalogueFilters } from '@/types/shop';
 import { router } from '@inertiajs/react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Grid2x2, Grid3x3, Square, X } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
+
+const densityOptions: { value: GridDensity; label: string; icon: typeof Square }[] = [
+    { value: 'large', label: 'Large: fewer across', icon: Square },
+    { value: 'standard', label: 'Standard', icon: Grid2x2 },
+    { value: 'compact', label: 'Compact: more across', icon: Grid3x3 },
+];
 
 const sortOptions: { value: CatalogueFilters['sort']; label: string }[] = [
     { value: 'featured', label: 'Featured' },
@@ -21,6 +28,8 @@ interface CatalogueToolbarProps {
     types: string[];
     facets: CatalogueFacets;
     total: number;
+    density?: GridDensity;
+    onDensityChange?: (density: GridDensity) => void;
 }
 
 /** Serialise filters into a clean query string, dropping defaults and empty values. */
@@ -39,7 +48,7 @@ function toQuery(filters: CatalogueFilters): Record<string, string | number> {
     return query;
 }
 
-export function CatalogueToolbar({ baseUrl, filters, types, facets, total }: CatalogueToolbarProps) {
+export function CatalogueToolbar({ baseUrl, filters, types, facets, total, density, onDensityChange }: CatalogueToolbarProps) {
     function apply(changes: Partial<CatalogueFilters>) {
         // Changing any filter resets pagination by omitting `page`.
         router.get(baseUrl, toQuery({ ...filters, ...changes }), { preserveState: true, preserveScroll: true, replace: true });
@@ -81,6 +90,25 @@ export function CatalogueToolbar({ baseUrl, filters, types, facets, total }: Cat
                 <p className="text-muted-foreground text-sm" aria-live="polite">
                     {total} {total === 1 ? 'product' : 'products'}
                 </p>
+
+                {density && onDensityChange && (
+                    <div role="radiogroup" aria-label="Products across" className="flex items-center gap-2 pt-1">
+                        {densityOptions.map(({ value, label, icon: Icon }) => (
+                            <ShiftTab
+                                key={value}
+                                role="radio"
+                                aria-checked={density === value}
+                                aria-label={label}
+                                title={label}
+                                selected={density === value}
+                                onClick={() => onDensityChange(value)}
+                                className="px-2 py-1.5"
+                            >
+                                <Icon aria-hidden className="size-4" />
+                            </ShiftTab>
+                        ))}
+                    </div>
+                )}
 
                 <Select value={filters.sort} onValueChange={(value) => apply({ sort: value as CatalogueFilters['sort'] })}>
                     <SelectTrigger className="w-48" aria-label="Sort products">
