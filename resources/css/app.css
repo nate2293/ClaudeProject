@@ -11,6 +11,16 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* Announcement ribbon: each copy slides its own width, so three side by side loop without a gap. */
+    @keyframes ribbon {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-100%);
+        }
+    }
+
     /* Typewriter hero cursor. */
     --animate-caret: caret-blink 1s step-end infinite;
     @keyframes caret-blink {
