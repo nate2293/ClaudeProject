@@ -1,136 +1,117 @@
-# Loom & Lane
+<div align="center">
 
-A UK online clothing shop with an AI stylist. Shoppers browse the collection, pay through Stripe Checkout, manage orders in their account, and can ask a Claude-powered stylist to put an outfit together from what's in stock. The stylist shows its picks as real product cards they can add to their bag. Built with Laravel 12, Inertia 2, React 19, TypeScript, Tailwind CSS v4 and shadcn/ui.
+# 🧵 Loom & Lane
 
-| Area | Details |
-| --- | --- |
-| **Stack** | Laravel 12 · Inertia 2 · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Motion · React Bits |
-| **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
-| **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
-| **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 254 tests |
+**UK Clothing Shop with an AI Stylist**
 
-## Why it exists
+### Backend
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Production-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Local-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Cache_&_Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 
-Small clothing brands need more than a template shop. They need checkout that never oversells, accounts and emails that meet UK rules, and a way to help shoppers who don't know where to start. Loom & Lane puts those pieces into one codebase. Stock is held during checkout, orders reconcile with Stripe even when webhooks fail, the newsletter is double opt-in, and the policy pages draw on the shop's real business details. The AI stylist turns "what should I wear to a winter wedding?" into a complete, in-stock outfit.
+### Frontend
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Inertia.js](https://img.shields.io/badge/Inertia.js-2-9553E9?style=for-the-badge)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Motion](https://img.shields.io/badge/Motion-Animation-FFF312?style=for-the-badge&logo=framer&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-Build_Tool-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-## Features
+### Payments & AI
+![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-Opus_5.5-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
+![Anthropic PHP SDK](https://img.shields.io/badge/Anthropic_SDK-Tool_Use-191919?style=for-the-badge&logo=anthropic&logoColor=white)
 
-- **Catalogue:** Women, Men, Kids and Accessories departments, colourways, sizes, sale prices, search (database or Meilisearch) with live suggestions under the header search, stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price.
-- **Cart and checkout:** a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while the shopper pays, and webhooks processed on the queue with a reconciliation job as backup.
-- **Accounts:** email or Google sign-in, order history, saved addresses (pre-filled at checkout), self-service returns, saved items and contact preferences.
-- **Ratings and reviews:** customers rate pieces from their order page once the order has been sent (one rating each, which they can change or clear) and can add a short written review. Product pages show the average and the latest reviews (by first name and initial only), product cards show the average, and the shop can be sorted by Top rated.
-- **Saved items:** a heart on every product. Guests' saved items move into their account when they sign in. Lists can be shared as a link (copy, share sheet or email), handy for gift hints; links show the list as it was and last six months.
-- **Help & FAQs:** a `/help` page of common questions under shift-highlight topic tabs (delivery, returns, sizing, account, our pieces), with figures taken from the shop's settings; Delivery and Returns end with their own questions.
-- **Home page stats and testimonials:** count-up figures (pieces, cloths, free delivery, returns) above the cloth and piece carousels, and a fanned carousel of real customers' 4–5 star reviews that appears once there are at least three (never made up).
-- **Mini cart:** hovering, focusing or adding to the cart drops a flyout under the header's cart icon with the items, subtotal, free-delivery progress and checkout.
-- **Quick view:** a button over each product card photo opens the piece's photos, colours, sizes and Add to cart in the spring modal, without leaving the listing.
-- **Announcement ribbon:** shop news (free delivery and returns, new collections, sizing) drifting across the top of every page; it pauses on hover and can be hidden.
-- **Photo zoom:** product photos magnify under the pointer, and open in a full-screen lightbox (arrows, swipe, click to zoom and look around).
-- **Find my size and sticky add to cart:** product pages suggest a size from the shopper's measurements (remembered in their account or browser), and on phones a bar keeps Add to cart in reach.
-- **Menu photos and grid density:** the full-screen menu shows a department photo on hover, and the shop grid can be large, standard or compact.
-- **Recently viewed:** the last pieces a shopper opened, in a sideways-scrolling row on product pages and the cart (kept in the session, so guests have it too).
-- **Order tracking:** a placed → packed → sent → delivered timeline with dates on the order page, and the courier's tracking link. My orders has a flip calendar marking the days orders were placed, sent and delivered.
-- **Coming soon:** pieces with a launch date show in a Coming soon row on the landing page with a "Notify me" bell (React Bits' BellToggle) that rings when switched on and stops the email when switched off, a live countdown, and "Add to calendar" (Google Calendar or an .ics file with a reminder). A flip calendar in the heading marks launch days; picking one slides the row to what lands that day. They go on sale by themselves on the day.
-- **Back-in-stock alerts:** "email me when it's back" on sold-out sizes, sent once.
-- **AI stylist:** a floating chat on every page with streamed replies. Besides outfits, it answers questions about delivery, returns, sizing, care, payment, accounts and alerts by looking up the shop's own policies (`app/Stylist/ShopHelp.php`, with the size charts shared with the size guide in `resources/js/data/size-charts.json`) rather than guessing. Claude searches the catalogue with tools and shows outfits as product rows with sizes to add to the cart; it never adds anything itself. Shoppers can save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar.
-- **Interface motion:** page curtains between pages, a footer that is revealed as the page scrolls away, sideways-scrolling New in, Coming soon, New men's, New women's and New kids' rows, a "decrypting" New in heading, a hold-to-repeat quantity stepper with rolling digits, an add-to-bag animation into the bag icon, and React Bits' PeekRating stars, PulseHeart save button and BellToggle "Notify me" bell. Everything respects reduced-motion settings.
-- **Compliance:** VAT on receipts (recalculated after discounts), double opt-in newsletter, policy pages, and security headers with a nonce-based CSP.
+### Quality & Hosting
+![PHPUnit](https://img.shields.io/badge/PHPUnit-254_tests-3C9CD7?style=for-the-badge&logo=php&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Laravel Forge](https://img.shields.io/badge/Laravel_Forge-Deployed-19B69B?style=for-the-badge&logo=laravel&logoColor=white)
 
-## Installation
+</div>
 
-Requires PHP 8.2+, Composer, Node 20+ and npm (on a Mac: `brew install php composer node`). Local development uses SQLite and needs no other services.
+---
 
-```bash
-git clone https://github.com/nate2293/ClaudeProject.git loom-lane
-cd loom-lane
-composer install
-npm install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite   # the local database file
-php artisan migrate --seed       # tables and the sample catalogue
-php artisan storage:link
-php artisan shop:import-demo     # optional: sample clothing with photos
-composer dev                     # app, queue worker, logs and Vite together; leave it running
+## 💡 Overview
+
+Loom & Lane is a full-stack online clothing shop built with Laravel, React, TypeScript and Inertia.js, selling clothes in natural cloth that are made to last.
+
+Shoppers browse Women, Men, Kids and Accessories, filter by type, colour, size and price, save pieces, and pay through Stripe Checkout. Stock is held while they pay, orders reconcile with Stripe even when webhooks fail, and each order can be followed from placed to delivered in the shopper's account.
+
+The shop includes an **AI stylist** built with the Anthropic PHP SDK and Claude. Shoppers describe an occasion, the weather or a budget, and the stylist searches the live catalogue with tools and shows real, in-stock outfits as product cards they can add to their cart. It also answers questions about delivery, returns and sizing from the shop's own policies.
+
+The project focuses on full-stack Laravel development, React and TypeScript, payments, tool-calling AI, accessible animated UI components, UK compliance, testing and production deployment.
+
+---
+
+## ✨ Features
+
+🛍️ **Catalogue:** Departments, colourways, sizes, sale prices, stock per colour and size, photo galleries, and filters for type, colour, size (in stock) and price, with a large, standard or compact grid.
+
+🔎 **Search with live suggestions:** An expanding search bar shows matching products (photo, name, price) as you type, using the database or Meilisearch.
+
+🛒 **Cart & checkout:** A flyout mini cart, a free-delivery progress bar, Stripe-hosted payment with promotion codes, stock held while paying, and a "Taking you to secure payment…" overlay.
+
+✈️ **Add-to-cart animation:** The piece flies from its photo into the cart icon, then the mini cart drops open to show it landed.
+
+👀 **Quick view & photo zoom:** Open a piece's photos, colours, sizes and Add to cart from any product card, and magnify photos under the pointer or in a full-screen lightbox.
+
+📏 **Find my size:** A size guide with Clothing, Kids, Shoes and Kids' shoes charts, and a size suggestion on every product page from the shopper's measurements, remembered in their account.
+
+📱 **Phone-friendly:** A floating bottom nav with animated icons, and a sticky Add to cart bar on product pages.
+
+⭐ **Ratings & reviews:** Customers rate and review pieces once their order has been sent. Product pages show the average and reviews, cards show stars, and the shop can be sorted by Top rated.
+
+💬 **Testimonials:** The home page shows a fanned carousel of real customers' 4–5 star reviews once there are at least three (never made up). [See how to make them appear](#-making-testimonials-appear).
+
+📦 **Order tracking:** A placed → packed → sent → delivered timeline with dates and the courier's tracking link, plus an order calendar in My orders.
+
+⏳ **Coming soon:** Pieces with a launch date get a live countdown, a "Notify me" bell, Add to calendar and a flip launch calendar, and go on sale by themselves on the day.
+
+❤️ **Saved items:** A heart on every piece with a notification and Undo, shareable saved lists for gift hints, and back-in-stock emails for sold-out sizes.
+
+🕘 **Recently viewed:** The last pieces a shopper opened, on product pages and the cart (guests too).
+
+❓ **Help & FAQs:** A `/help` page of common questions under topic tabs, with figures taken from the shop's settings.
+
+🤖 **AI stylist:** A floating chat that builds in-stock outfits and answers shop questions, with streamed replies. [More below](#-ai-stylist).
+
+✨ **Interface motion:** Page curtains, a revealed footer, sideways-scrolling rows, count-up stats, an announcement ribbon, loaders and shimmering placeholders, built with Motion, React Bits and other component libraries. Everything respects reduced-motion settings.
+
+🔐 **Accounts:** Email or Google sign-in, saved addresses (pre-filled at checkout), self-service returns, contact preferences and account deletion.
+
+🇬🇧 **UK compliance:** VAT on receipts (recalculated after discounts), a double opt-in newsletter, policy pages from the shop's real business details, and security headers with a nonce-based CSP.
+
+---
+
+## 🤖 AI Stylist
+
+The shop includes a stylist built on the Anthropic PHP SDK, using **Claude Opus 5.5** with tool use.
+
+Shopper messages are sent from the React chat to Laravel, which runs the conversation with Claude and streams the reply back. Claude can call three tools, all run by Laravel on the shop's own data:
+
+- **search_products:** Searches the live catalogue (name, type, department, colours, sizes, price and stock). Only products it returns can be suggested.
+- **show_outfit:** Puts an outfit on the shopper's screen as real product cards, with sizes to add to the cart. The stylist never adds anything itself.
+- **look_up_shop_info:** Returns the shop's own answers on delivery, returns, sizing, care, payment, accounts, alerts and contact, so it quotes the shop exactly instead of guessing.
+
+```text
+Shopper asks for "a warm outfit for a winter walk, under £300"
+        ↓
+Laravel → Claude
+        ↓
+search_products (knitwear, outerwear…) → live catalogue
+        ↓
+show_outfit → product cards in the chat
+        ↓
+"Here's a warm layered look…" (streamed)
 ```
 
-Open <http://127.0.0.1:8000>.
+Questions like "Can I return sale items?" or "What size am I with a 95cm chest?" go through `look_up_shop_info` (`app/Stylist/ShopHelp.php`), which is built from the shop's settings and the same size charts as the size guide (`resources/js/data/size-charts.json`).
 
-The shop works without any keys. To turn on the extras, add your own keys to `.env`:
+Shoppers can also save a whole outfit, ask to "complete the look" from a product page, or upload a photo to find something similar. Claude never sees the API key, the database or anything the tools don't return.
 
-| To get | Add to `.env` | Notes |
-| --- | --- | --- |
-| The AI stylist | `ANTHROPIC_API_KEY` | A key from [console.anthropic.com](https://console.anthropic.com). Without it, the ✦ chat button is hidden. |
-| Checkout | `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Stripe **test** keys. See "Take a test payment" below. |
-| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; email sign-up works without it. |
-
-Use your own keys and never commit `.env`. Each copy of the shop has its own database, so accounts, orders and ratings aren't shared between copies.
-
-## Usage
-
-**Take a test payment.** Add Stripe **test** keys to `.env`, forward webhooks, and pay with the card `4242 4242 4242 4242`:
-
-```bash
-stripe listen --forward-to localhost:8000/stripe/webhook
-```
-
-**Manage stock** from the command line:
-
-```bash
-php artisan shop:stock merino-crew-neck-jumper                        # show stock per variant
-php artisan shop:stock merino-crew-neck-jumper 12 --colour=Navy --size=M
-php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to every variant
-```
-
-**Fill the shop with sample clothing** (testing only). This imports about 40 products with photos from the free [DummyJSON](https://dummyjson.com) API, plus a Kids department (DummyJSON has none, so those pieces are written into the importer). They aren't real products, and the photos aren't licensed for a live shop:
-
-```bash
-php artisan shop:import-demo                                  # import or refresh (safe to run again)
-php artisan shop:import-demo --photos-only --refresh-photos   # re-pick the Openverse photos
-php artisan shop:import-demo --remove                         # take them all out again
-php artisan shop:import-demo --force                          # on a production site (Forge Commands can't answer the confirmation)
-php artisan shop:sample-reviews                               # sample reviews to see ratings and testimonials (development only)
-php artisan shop:sample-reviews --remove                      # take them out again
-```
-
-Products that still have no photo (DummyJSON has no knitwear, scarves and so on) get an openly licensed one from [Openverse](https://openverse.org). Credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
-
-**Coming soon.** Give a piece a launch date and it leaves the shop and appears in the landing page's Coming soon tab, where shoppers can ask to be emailed. It goes on sale by itself on the day, and `shop:notify-launches` (every five minutes) sends the emails:
-
-```bash
-php artisan shop:launch wax-jacket "2027-01-15 09:00"   # coming soon until then ("+2 weeks" works too)
-php artisan shop:launch wax-jacket                      # show when it launches
-php artisan shop:launch wax-jacket --now                # put it on sale straight away
-```
-
-**Delivery** (customers see each step, with dates and a tracking link, on their order page):
-
-```bash
-php artisan shop:fulfil LL-AB12CD34 packed
-php artisan shop:fulfil LL-AB12CD34 shipped --carrier="Royal Mail" --tracking=AB123456789GB
-php artisan shop:fulfil LL-AB12CD34 delivered
-```
-
-Royal Mail, Parcelforce, DPD, Evri, DHL, UPS, FedEx and Yodel get a tracking link automatically; for others add `--url=`.
-
-**Returns** (there's no admin panel, so staff use the command line):
-
-```bash
-php artisan shop:return                     # list open returns
-php artisan shop:return R-AB12CD34 received # the parcel has arrived
-php artisan shop:return R-AB12CD34 refunded # after refunding in the Stripe Dashboard
-```
-
-**Back-in-stock emails** go out from the scheduler every five minutes (`php artisan shop:notify-restocks`), and straight after `shop:stock` restocks a size.
-
-**Check email is set up:**
-
-```bash
-php artisan shop:test-email you@example.com
-```
-
-**Use the AI stylist.** Set `ANTHROPIC_API_KEY` in `.env` and a ✦ chat button appears on every shop page. You can also call it from code:
+You can call the stylist from code too:
 
 ```php
 use App\Stylist\OutfitStylist;
@@ -139,25 +120,237 @@ $reply = app(OutfitStylist::class)->reply([
     ['role' => 'user', 'content' => 'A warm outfit for a winter walk, under £300'],
 ]);
 
-$reply->text;     // "I've put together a warm layered look…"
 $reply->outfits;  // [['title' => …, 'note' => …, 'items' => [['product_id' => 12, 'colour' => 'Navy', 'reason' => …]]]]
 ```
 
-**Run the tests:**
+---
+
+## 👩‍💻 Tech Stack
+
+**Laravel 12:** Routing, controllers, queues, the scheduler, mail, authentication and application logic.
+
+**PHP 8.4:** Server-side language throughout the backend (8.2 or newer is supported).
+
+**React 19 & TypeScript:** The interactive frontend and its reusable, typed components.
+
+**Inertia.js 2:** Connects Laravel routes and controllers with React pages, without a separate API.
+
+**Tailwind CSS 4 & shadcn/ui:** Styling and accessible base components.
+
+**Motion, React Bits and component libraries:** Animations and interactive components.
+
+**Stripe:** Hosted checkout, webhooks, refunds and disputes.
+
+**Anthropic PHP SDK & Claude:** The AI stylist's tool-calling conversations.
+
+**PostgreSQL, Redis, S3, Meilisearch & Sentry:** Production services. Locally it runs on SQLite with no extra services.
+
+**PHPUnit:** 254 tests, run on SQLite and on PostgreSQL with Redis. Stripe and Claude are faked, so no keys or network are needed.
+
+**Vite:** Builds the React, TypeScript and CSS assets.
+
+**Git, GitHub Actions & Laravel Forge:** Source control, CI and production deployment.
+
+---
+
+## 📦 Getting Started
+
+To get a local copy up and running, follow these steps.
+
+### 🚀 Prerequisites
+
+- PHP 8.2 or higher
+- Composer
+- Node.js 20 or higher, and npm
+
+On a Mac: `brew install php composer node`. Local development uses SQLite and needs no other services.
+
+---
+
+## 🛠️ Installation
+
+Clone the repository:
 
 ```bash
-composer test               # SQLite in memory; Stripe and Claude are faked, so no keys or network needed
-composer test:services      # PostgreSQL + Redis, as in production
+git clone https://github.com/nate2293/ClaudeProject.git loom-lane
+
+cd loom-lane
 ```
 
-## Configuration
+Install PHP and frontend dependencies:
 
-Everything is set in `.env`. See `.env.example` for the full list.
+```bash
+composer install
+
+npm install
+```
+
+Create the environment file and application key:
+
+```bash
+cp .env.example .env
+
+php artisan key:generate
+```
+
+Create the database, its tables and the starter catalogue:
+
+```bash
+touch database/database.sqlite
+
+php artisan migrate --seed
+
+php artisan storage:link
+```
+
+Optionally, fill the shop with sample clothing and photos (about 40 products plus a Kids department):
+
+```bash
+php artisan shop:import-demo
+```
+
+---
+
+## 🔑 API Configuration
+
+The shop works without any keys. To turn on the extras, add your own keys to `.env`:
+
+| To get | Add to `.env` | Notes |
+| --- | --- | --- |
+| 🤖 The AI stylist | `ANTHROPIC_API_KEY` | From [console.anthropic.com](https://console.anthropic.com). Without it, the ✦ chat button is hidden. |
+| 💳 Checkout | `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Stripe **test** keys. See [Test payments](#-test-payments). |
+| 🔐 Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; email sign-up works without it. |
+
+Keys stay on the Laravel server and are never sent to the browser.
+
+Use your own keys and **never commit your `.env` file**. Each copy of the shop has its own database, so accounts, orders and reviews aren't shared between copies.
+
+---
+
+## 📖 Usage
+
+### ✔ Running the App
+
+Start the app, the queue worker, logs and Vite together, and leave it running:
+
+```bash
+composer dev
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 💳 Test Payments
+
+Add Stripe **test** keys to `.env`, forward webhooks in a second terminal, and pay with the card `4242 4242 4242 4242` (any future date, any CVC):
+
+```bash
+stripe listen --forward-to localhost:8000/stripe/webhook
+```
+
+### 🚚 Simulating a Delivery
+
+Nothing moves past "Order placed" on its own: there's no warehouse or courier attached, so you play the warehouse. Copy the order reference from **My account → My orders** (it starts with `LL-`) and run:
+
+```bash
+php artisan shop:fulfil LL-AB12CD34 packed
+php artisan shop:fulfil LL-AB12CD34 shipped --carrier="Royal Mail" --tracking=AB123456789GB
+php artisan shop:fulfil LL-AB12CD34 delivered
+```
+
+Refresh the order page after each step to watch the timeline move. Royal Mail, Parcelforce, DPD, Evri, DHL, UPS, FedEx and Yodel get a tracking link automatically; for others add `--url=`. Only paid orders can be fulfilled.
+
+---
+
+## 💬 Making Testimonials Appear
+
+The home page's **"What customers say"** section only shows **real reviews**, so a freshly cloned shop won't have it. It appears once there are **at least three reviews** that:
+
+- are **4 or 5 stars**,
+- include **written words** (stars alone don't count), and
+- are for pieces that are still on sale.
+
+They can come from one order with three pieces or from separate orders.
+
+**The real way (as a customer would):**
+
+1. Add Stripe test keys and start `stripe listen` (see [Test payments](#-test-payments)).
+2. Register an account, add three pieces to your cart and check out with `4242 4242 4242 4242`.
+3. Copy the order reference from **My orders** and mark it sent: `php artisan shop:fulfil LL-AB12CD34 shipped` (reviews open once an order has been sent).
+4. Open the order, tap 4 or 5 stars under each piece, choose **Add a short review**, write a sentence and save.
+5. Refresh the home page and scroll to the bottom.
+
+**The quick way (development only):** add six sample reviews from sample accounts, and remove them again when you're done:
+
+```bash
+php artisan shop:sample-reviews            # add sample reviews (running it again replaces them)
+php artisan shop:sample-reviews --remove   # take them out again
+```
+
+`shop:sample-reviews` refuses to run on a production site: reviews shown to real shoppers must come from real customers.
+
+---
+
+## 🧰 Shop Commands
+
+There's no admin panel, so staff use the command line.
+
+**Stock:**
+
+```bash
+php artisan shop:stock merino-crew-neck-jumper                        # show stock per variant
+php artisan shop:stock merino-crew-neck-jumper 12 --colour=Navy --size=M
+php artisan shop:stock merino-crew-neck-jumper 5 --add                 # add to every variant
+```
+
+**Sample clothing** (testing only; products come from [DummyJSON](https://dummyjson.com) and photos from [Openverse](https://openverse.org), and aren't licensed for a live shop):
+
+```bash
+php artisan shop:import-demo                                  # import or refresh (safe to run again)
+php artisan shop:import-demo --photos-only --refresh-photos   # re-pick the Openverse photos
+php artisan shop:import-demo --remove                         # take them all out again
+php artisan shop:import-demo --force                          # on a production site (Forge Commands can't answer the confirmation)
+```
+
+Photo credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
+
+**Coming soon launches:**
+
+```bash
+php artisan shop:launch wax-jacket "2027-01-15 09:00"   # coming soon until then ("+2 weeks" works too)
+php artisan shop:launch wax-jacket                      # show when it launches
+php artisan shop:launch wax-jacket --now                # put it on sale straight away
+```
+
+**Returns:**
+
+```bash
+php artisan shop:return                     # list open returns
+php artisan shop:return R-AB12CD34 received # the parcel has arrived
+php artisan shop:return R-AB12CD34 refunded # after refunding in the Stripe Dashboard
+```
+
+**Email check:**
+
+```bash
+php artisan shop:test-email you@example.com
+```
+
+Launch and back-in-stock emails go out from the scheduler every five minutes (`shop:notify-launches`, `shop:notify-restocks`).
+
+---
+
+## ⚙️ Configuration
+
+Everything is set in `.env` (see `.env.example` for the full list). Shop rules such as the free-delivery threshold (£75), standard delivery (£4.95) and the returns window (30 days) live in `config/shop.php`.
 
 | Variable | What it does |
 | --- | --- |
-| `APP_URL`, `APP_ENV`, `APP_DEBUG` | Standard Laravel settings |
-| `DB_CONNECTION`, `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | SQLite/file/database locally; PostgreSQL and Redis in production |
+| `APP_URL`, `APP_ENV`, `APP_DEBUG`, `APP_TIMEZONE` | Standard Laravel settings (use `Europe/London` in production) |
+| `DB_CONNECTION`, `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | SQLite and the database locally; PostgreSQL (or MySQL) and Redis in production |
 | `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Payments. Use test keys locally. |
 | `ANTHROPIC_API_KEY` | Turns on the AI stylist. Leave empty to keep it off. |
 | `STYLIST_MODEL` | Claude model for the stylist (default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper) |
@@ -165,18 +358,67 @@ Everything is set in `.env`. See `.env.example` for the full list.
 | `MAIL_MAILER`, `RESEND_KEY`, `MAIL_FROM_ADDRESS` | Order and newsletter email (`log` locally) |
 | `SCOUT_DRIVER` | `null` for database search, `meilisearch` for a search engine |
 | `SHOP_MEDIA_DISK`, `AWS_*` | Product images: `public` locally, `s3` in production |
-| `SHOP_LEGAL_NAME`, `SHOP_ADDRESS`, `SHOP_COMPANY_NUMBER`, `SHOP_VAT_NUMBER`, `SHOP_ICO_NUMBER` | Business details shown on policy pages and in the footer |
+| `SHOP_LEGAL_NAME`, `SHOP_ADDRESS`, `SHOP_COMPANY_NUMBER`, `SHOP_VAT_NUMBER`, `SHOP_ICO_NUMBER` | Business details on policy pages and in the footer |
 | `SHOP_INSTAGRAM_URL`, `SHOP_TIKTOK_URL`, `SHOP_PINTEREST_URL`, `SHOP_FACEBOOK_URL` | Social icons in the footer; a blank one is hidden |
 | `SHOP_VAT_RATE_BPS` | VAT rate in basis points (`2000` = 20%) |
-| `SHOP_PROMOTION_CODES` | Let customers enter promotion codes on Stripe's payment page (default `true`). Create the codes in the Stripe Dashboard under Product catalogue, Coupons. |
+| `SHOP_PROMOTION_CODES` | Promotion codes on Stripe's payment page (default `true`; create them in the Stripe Dashboard) |
 | `SHOP_RESERVATION_MINUTES` | How long stock is held during checkout (default 30) |
 | `SENTRY_LARAVEL_DSN` | Error monitoring |
 
-Shop rules live in `config/shop.php`: the free-delivery threshold (£75), standard delivery (£4.95), the returns window (30 days) and the maximum quantity per line.
+---
 
-Deploying to production (services, cron, the webhook, monitoring, the backup restore drill) is covered in [docs/deployment.md](docs/deployment.md).
+## 🏗️ Application Architecture
 
-### Deploying on Laravel Forge
+```text
+React + TypeScript (pages and components)
+        ↓
+Inertia.js
+        ↓
+Laravel routes → controllers
+        ↓
+Actions · Cart · Ratings · Search · Stylist
+     ↙        ↓          ↘
+ Stripe    Database    Anthropic (Claude)
+```
+
+```text
+app/Actions, app/Cart, app/Payments   checkout, cart and Stripe
+app/Stylist                           the AI stylist, its tools and shop help
+app/Ratings                           who can rate a piece, summaries and testimonials
+app/Search                            database or Meilisearch product search
+app/Demo                              sample-data importer (DummyJSON products, Openverse photos)
+resources/js/pages                    Inertia pages (React)
+resources/js/components               shop sections and shared UI components
+resources/js/data                     size charts, FAQs and storefront links
+config/shop.php                       shop rules and business details
+docs/deployment.md                    production guide
+```
+
+---
+
+## 🧪 Testing
+
+```bash
+composer test               # SQLite in memory; Stripe and Claude are faked, so no keys or network needed
+composer test:services      # PostgreSQL + Redis, as in production
+```
+
+Every push runs the tests and linters on GitHub Actions.
+
+---
+
+## 🔐 Security
+
+- Stripe, Anthropic and Google keys live only in `.env` (or Forge's Environment) and never reach the browser or GitHub.
+- Card details are entered on Stripe's own page; the shop never sees or stores them.
+- Stripe webhooks are verified with their signing secret.
+- Security headers with a nonce-based Content Security Policy, and rate limits on sign-in, the stylist and account changes.
+
+---
+
+## 🚀 Production Deployment
+
+The shop is deployed with **Laravel Forge**. Production secrets are set in Forge's environment, never stored in GitHub. The full guide (services, cron, webhooks, monitoring, backups) is in [docs/deployment.md](docs/deployment.md).
 
 A deployment script that works on a small (1 GB) server:
 
@@ -206,40 +448,54 @@ $RESTART_QUEUES()
 
 Then, in Forge:
 
-- **Environment:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_TIMEZONE=Europe/London`, the Stripe keys, and optionally `ANTHROPIC_API_KEY`, `MAIL_MAILER=resend` with `RESEND_KEY`, Google sign-in and the `SHOP_*_URL` social links. Never paste these anywhere else.
+- **Environment:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_TIMEZONE=Europe/London`, the Stripe keys, and optionally `ANTHROPIC_API_KEY`, `MAIL_MAILER=resend` with `RESEND_KEY`, Google sign-in and the social links.
 - **Scheduler:** `php artisan schedule:run` every minute (launch and restock emails, pruning).
 - **Queue:** one worker on the `database` connection (emails are queued).
-- **Stripe:** a webhook to `https://your-site/stripe/webhook`, its signing secret in `STRIPE_WEBHOOK_SECRET`.
-- **Demo shop:** after the first deploy, run `php artisan shop:import-demo --force` from the Commands tab (it can't answer the production confirmation, so `--force` skips it).
+- **Stripe:** a webhook to `https://your-site/stripe/webhook`, with its signing secret in `STRIPE_WEBHOOK_SECRET`.
+- **Demo shop:** after the first deploy, run `php artisan shop:import-demo --force` from the Commands tab.
 
-If a deploy finishes but the site looks unchanged, PHP is still serving the previous release: reload PHP-FPM from Forge and hard-refresh. A fresh site with an empty menu (no departments) just needs the demo import.
+If a deploy finishes but the site looks unchanged, PHP is still serving the previous release: reload PHP-FPM from Forge and hard-refresh. A fresh site with an empty menu just needs the demo import.
 
-## Project layout
+---
 
-```text
-app/Actions, app/Cart, app/Payments   checkout, bag and Stripe
-app/Stylist                           the AI stylist and its tools
-app/Demo                              sample-data importer (DummyJSON products, Openverse photos)
-app/Ratings                           who can rate a piece, and rating summaries
-resources/js/pages                    Inertia pages (React)
-resources/js/components/ui            shared components (buttons, navbar, footer…)
-resources/js/components/*.jsx         React Bits components added with `npx shadcn add @react-bits/…`
-config/shop.php                       shop rules and business details
-docs/deployment.md                    production guide
-```
+## 🙏 Credits
 
-## Contributing
+**Anthropic:** Claude powers the AI stylist through the Anthropic PHP SDK.
 
-1. Branch from `main` and keep changes focused.
-2. Before you open a pull request, run:
+**Stripe:** Hosted checkout and payments.
+
+**DummyJSON & Openverse:** Sample products, and openly licensed photos for pieces without one (credits in `CREDITS.json`).
+
+**React Bits, Motion, shadcn/ui and lucide:** Components, animation and icons behind the interface.
+
+**Laravel, Inertia.js & React:** The framework, the glue and the frontend.
+
+---
+
+## 🤝 Contributing
+
+Contributions and suggestions are welcome.
+
+1. Fork the repository and branch from `main`.
+2. Keep changes focused, and add or update tests for behaviour changes.
+3. Before opening a pull request, run:
 
    ```bash
    composer test && vendor/bin/pint --test
    npx tsc --noEmit && npm run lint && npm run format:check
    ```
 
-3. Add or update tests for behaviour changes, and never commit `.env` or real keys.
+4. Never commit `.env` or real keys.
+5. Push your branch and open a pull request.
 
-## License
+---
 
-No licence has been chosen yet, so all rights are reserved by the owner. (The `"MIT"` in `composer.json` comes from the Laravel starter kit. Update it when a licence is added.)
+## 🐛 Issues
+
+If you run into a problem, open an issue in the GitHub Issues section with a short description, the steps to reproduce it, and any screenshots or error messages.
+
+---
+
+## 📄 License
+
+No licence has been chosen yet, so all rights are reserved by the owner. (The `"MIT"` in `composer.json` comes from the Laravel starter kit; update it when a licence is added.)
