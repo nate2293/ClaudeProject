@@ -43,3 +43,7 @@ export function formatPrice(minorUnits: number, currency: string = defaultCurren
 export function plural(count: number, one: string, many = `${one}s`): string {
     return `${count} ${count === 1 ? one : many}`;
 }
+
+/** "3 December 2026", or "Thursday 3 December 2026" with the weekday. */
+export const formatDate = (iso: string, withWeekday = false) =>
+    new Date(iso).toLocaleDateString('en-GB', { ...(withWeekday && { weekday: 'long' }), day: 'numeric', month: 'long', year: 'numeric' });

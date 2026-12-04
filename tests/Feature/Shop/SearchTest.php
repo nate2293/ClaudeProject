@@ -39,6 +39,13 @@ class SearchTest extends TestCase
     public function test_the_database_is_used_unless_a_search_engine_is_configured()
     {
         $this->assertInstanceOf(DatabaseProductSearch::class, app(ProductSearch::class));
+
+        // SCOUT_DRIVER=null in .env arrives as PHP null, not the string "null": still no engine.
+        foreach ([null, 'null'] as $driver) {
+            config(['scout.driver' => $driver]);
+            $this->app->forgetScopedInstances();
+            $this->assertInstanceOf(DatabaseProductSearch::class, app(ProductSearch::class));
+        }
     }
 
     public function test_the_engine_also_matches_colours_and_category_and_keeps_shop_filters()

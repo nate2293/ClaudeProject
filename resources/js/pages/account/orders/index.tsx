@@ -5,14 +5,12 @@ import { ProductImage } from '@/components/shop/product-image';
 import { Button } from '@/components/ui/button';
 import { FlipCalendar } from '@/components/ui/flip-calendar';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
+import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AccountOrder, Paginated } from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { CalendarDays, Package, Truck } from 'lucide-react';
 import { useState } from 'react';
-
-export const formatDate = (iso: string, withWeekday = false) =>
-    new Date(iso).toLocaleDateString('en-GB', { ...(withWeekday && { weekday: 'long' }), day: 'numeric', month: 'long', year: 'numeric' });
 
 const MAX_THUMBNAILS = 4;
 

@@ -39,7 +39,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Wishlist::class, fn ($app) => new Wishlist($app['session.store'], $app['auth']->user()));
 
         // Database search unless a search engine is configured (SCOUT_DRIVER=meilisearch).
-        $this->app->scoped(ProductSearch::class, fn ($app) => config('scout.driver') === 'null'
+        // "SCOUT_DRIVER=null" in .env reaches config as PHP null, not the string, so both mean "no engine".
+        $this->app->scoped(ProductSearch::class, fn ($app) => in_array(config('scout.driver'), [null, '', 'null'], true)
             ? $app->make(DatabaseProductSearch::class)
             : new ScoutProductSearch($app->make(DatabaseProductSearch::class), (int) config('shop.search.max_results')));
 

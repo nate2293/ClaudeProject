@@ -4,11 +4,10 @@ import { ProductImage } from '@/components/shop/product-image';
 import { RateProduct } from '@/components/shop/product-rating';
 import { Button } from '@/components/ui/button';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
-import { formatPrice, plural } from '@/lib/format';
+import { formatDate, formatPrice, plural } from '@/lib/format';
 import type { AccountOrder } from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, RotateCcw, Truck } from 'lucide-react';
-import { formatDate } from './index';
 
 /** ratings: the customer's ratings by product id, or null when the order hasn't been sent (nothing to rate yet). */
 export default function OrderDetails({

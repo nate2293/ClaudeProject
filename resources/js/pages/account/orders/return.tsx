@@ -3,10 +3,10 @@ import { ProductImage } from '@/components/shop/product-image';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import AccountLayout, { AccountPanel } from '@/layouts/account-layout';
+import { formatDate } from '@/lib/format';
 import { Link, useForm } from '@inertiajs/react';
 import { ChevronLeft, RotateCcw } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { formatDate } from './index';
 
 interface ReturnableItem {
     id: number;
