@@ -86,6 +86,8 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('error'),
                 // A link just made for sharing saved items.
                 'shareUrl' => $request->session()->get('share_url'),
+                // A piece just saved or removed, for the heart notification (with Undo).
+                'saved' => $request->session()->get('saved'),
             ],
         ]);
     }

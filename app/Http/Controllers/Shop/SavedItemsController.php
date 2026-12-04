@@ -61,7 +61,7 @@ class SavedItemsController extends Controller
         $product = $this->activeProduct($request->validate(['product_id' => ['required', 'integer']])['product_id']);
         $wishlist->add($product->id);
 
-        return back()->with('success', "{$product->name} saved.");
+        return back()->with('saved', ['action' => 'saved', 'name' => $product->name, 'productId' => $product->id, 'at' => microtime(true)]);
     }
 
     public function storeOutfit(Request $request, Wishlist $wishlist): RedirectResponse
@@ -83,7 +83,7 @@ class SavedItemsController extends Controller
     {
         $wishlist->remove($product->id);
 
-        return back()->with('success', "{$product->name} removed from your saved items.");
+        return back()->with('saved', ['action' => 'removed', 'name' => $product->name, 'productId' => $product->id, 'at' => microtime(true)]);
     }
 
     private function activeProduct(int $id): Product

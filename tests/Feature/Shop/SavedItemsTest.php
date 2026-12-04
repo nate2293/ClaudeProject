@@ -17,11 +17,12 @@ class SavedItemsTest extends TestCase
     {
         $jumper = Product::factory()->create(['name' => 'Merino Jumper']);
 
-        $this->post(route('saved.store'), ['product_id' => $jumper->id])->assertRedirect()->assertSessionHas('success', 'Merino Jumper saved.');
+        $this->post(route('saved.store'), ['product_id' => $jumper->id])->assertRedirect()->assertSessionHas('saved', fn ($saved) => $saved['action'] === 'saved' && $saved['name'] === 'Merino Jumper' && $saved['productId'] === $jumper->id);
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('saved', [$jumper->id]));
         $this->assertSame(0, SavedItem::count(), 'Guests are kept in the session, not the database.');
 
-        $this->delete(route('saved.destroy', $jumper))->assertRedirect();
+        $this->delete(route('saved.destroy', $jumper))->assertRedirect()
+            ->assertSessionHas('saved', fn ($saved) => $saved['action'] === 'removed' && $saved['productId'] === $jumper->id);
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('saved', []));
     }
 
