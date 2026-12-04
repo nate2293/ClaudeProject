@@ -1,7 +1,6 @@
 import { Container } from '@/components/shop/container';
 import { type CollectionFigures, CollectionFiguresSection } from '@/components/shop/sections/collection-figures';
 import { ComingSoonSection } from '@/components/shop/sections/coming-soon';
-import { CrossedRibbons } from '@/components/shop/sections/crossed-ribbons';
 import { Hero } from '@/components/shop/sections/hero';
 import { NewInGallery, ProductScrollSection } from '@/components/shop/sections/new-in-gallery';
 import { type Testimonial, StaggerTestimonials } from '@/components/ui/stagger-testimonials';
@@ -34,8 +33,7 @@ export default function Home({ featuredProducts, newIn, comingSoon, launchAlerts
             <div className="pb-12 sm:pb-16">
                 <Hero products={featuredProducts} />
                 <CollectionFiguresSection collection={collection} />
-                {/* A bold crossing of two ribbons, in place of a plain divider before New in. */}
-                <CrossedRibbons cloths={collection.cloths} />
+                <Divider />
                 <NewInGallery products={newIn} />
                 {comingSoon.length > 0 && (
                     <>
