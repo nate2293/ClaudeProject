@@ -6,6 +6,7 @@ import { SwingTag } from '@/components/shop/product-card';
 import { RatingSummary, type Review, ReviewList } from '@/components/shop/product-rating';
 import { AddToCartForm } from '@/components/shop/product/add-to-cart-form';
 import { ProductGallery } from '@/components/shop/product/product-gallery';
+import { StickyAddToCart } from '@/components/shop/product/sticky-add-to-cart';
 import { SaveButton } from '@/components/shop/save-button';
 import { FeaturedProducts } from '@/components/shop/sections/featured-products';
 import { ProductScrollSection } from '@/components/shop/sections/new-in-gallery';
@@ -18,7 +19,7 @@ import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { Link, usePage } from '@inertiajs/react';
 import { RotateCcw, Sparkles, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface ProductShowProps {
     product: Product;
@@ -31,6 +32,7 @@ interface ProductShowProps {
 }
 
 export default function ProductShow({ product, related, rating, reviews, recentlyViewed }: ProductShowProps) {
+    const formArea = useRef<HTMLDivElement>(null);
     const { shop, cart } = usePage<SharedData>().props;
     const { freeShippingThreshold } = shop;
     const [colourName, setColourName] = useState(product.colours[0]?.name);
@@ -68,7 +70,10 @@ export default function ProductShow({ product, related, rating, reviews, recentl
 
                         <Separator className="my-8" />
 
-                        <AddToCartForm key={product.id} product={product} onColourChange={setColourName} />
+                        <div ref={formArea}>
+                            <AddToCartForm key={product.id} product={product} onColourChange={setColourName} />
+                        </div>
+                        <StickyAddToCart product={product} formArea={formArea} />
 
                         {cart.subtotal > 0 && <FreeDeliveryProgress subtotal={cart.subtotal} threshold={freeShippingThreshold} className="mt-6" />}
 

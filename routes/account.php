@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\ContactPreferencesController;
+use App\Http\Controllers\Account\MeasurementsController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Account\RatingController;
 use App\Http\Controllers\Account\ReturnController;
@@ -24,6 +25,8 @@ Route::middleware('auth')->prefix('account')->group(function () {
     Route::post('orders/{reference}/return', [ReturnController::class, 'store'])->middleware('throttle:10,1')->name('account.returns.store');
 
     Route::post('ratings', [RatingController::class, 'store'])->middleware('throttle:30,1')->name('account.ratings.store');
+    // "Find my size" on product pages remembers measurements here.
+    Route::patch('measurements', [MeasurementsController::class, 'update'])->middleware('throttle:30,1')->name('account.measurements.update');
 
     Route::get('addresses', [AddressController::class, 'index'])->name('account.addresses');
     Route::post('addresses', [AddressController::class, 'store'])->name('account.addresses.store');

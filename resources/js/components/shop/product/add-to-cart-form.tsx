@@ -1,15 +1,17 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { chartForSizes } from '@/data/size-charts';
 import { flyToBag } from '@/lib/fly-to-bag';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Product } from '@/types/shop';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle, ShoppingBag } from 'lucide-react';
-import { type FormEvent, useRef } from 'react';
+import { type FormEvent, useMemo, useRef } from 'react';
 import { peekCart } from '../mini-cart';
 import { QuantityStepper } from '../quantity-stepper';
 import { BackInStockForm } from './back-in-stock-form';
+import { FindMySize } from './find-my-size';
 
 interface AddToCartFormProps {
     product: Product;
@@ -29,6 +31,7 @@ function availability(product: Product, colour: string, size: string, fallback: 
 export function AddToCartForm({ product, onColourChange, onAdded }: AddToCartFormProps) {
     const { maxQuantity, lowStockThreshold } = usePage<SharedData>().props.shop;
     const singleSize = product.sizes.length === 1;
+    const chart = useMemo(() => chartForSizes(product.sizes), [product.sizes]);
 
     const { data, setData, post, processing, errors } = useForm({
         product_id: product.id,
@@ -142,6 +145,16 @@ export function AddToCartForm({ product, onColourChange, onAdded }: AddToCartFor
                         })}
                     </div>
                     <InputError message={errors.size} className="mt-2" />
+                    {chart && (
+                        <div className="mt-3">
+                            <FindMySize
+                                chart={chart}
+                                sizes={product.sizes}
+                                isAvailable={(size) => availableFor(size) > 0}
+                                onChoose={(size) => setData((current) => ({ ...current, size, quantity: 1 }))}
+                            />
+                        </div>
+                    )}
                 </fieldset>
             )}
 

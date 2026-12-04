@@ -49,6 +49,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'sessions_revoked_at' => 'datetime',
+            'measurements' => 'array',
         ];
     }
 

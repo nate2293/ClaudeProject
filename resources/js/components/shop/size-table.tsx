@@ -36,7 +36,7 @@ const toNumber = (value: string) => (value.trim() === '' ? null : Number(value))
  * given, sizing up when they disagree. Null when nothing is typed, 'over'
  * when a measurement is past the largest size.
  */
-function fit(chart: SizeChart, values: Record<string, string>): number | 'over' | null {
+export function fit(chart: SizeChart, values: Record<string, string>): number | 'over' | null {
     const given = chart.measures.map(({ key }) => [key, toNumber(values[key] ?? '')] as const).filter(([, value]) => value !== null && value > 0);
     if (given.length === 0) return null;
 

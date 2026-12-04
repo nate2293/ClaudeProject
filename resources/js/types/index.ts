@@ -53,6 +53,8 @@ export interface SharedData {
 }
 
 export interface User {
+    /** Remembered body measurements for "Find my size", by size chart. */
+    measurements?: Record<string, Record<string, number>> | null;
     id: number;
     name: string;
     email: string;
