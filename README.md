@@ -8,7 +8,7 @@ A UK online clothing shop with an AI stylist. Shoppers browse the collection, pa
 | **Payments** | Stripe Checkout, webhooks, refunds, disputes, VAT receipts |
 | **AI** | Anthropic PHP SDK, Claude Opus 5.5 with tool use |
 | **Production** | PostgreSQL · Redis · S3 · Meilisearch · Sentry |
-| **Tests** | PHPUnit, 248 tests |
+| **Tests** | PHPUnit, 250 tests |
 
 ## Why it exists
 
@@ -84,6 +84,8 @@ php artisan shop:import-demo                                  # import or refres
 php artisan shop:import-demo --photos-only --refresh-photos   # re-pick the Openverse photos
 php artisan shop:import-demo --remove                         # take them all out again
 php artisan shop:import-demo --force                          # on a production site (Forge Commands can't answer the confirmation)
+php artisan shop:sample-reviews                               # sample reviews to see ratings and testimonials (development only)
+php artisan shop:sample-reviews --remove                      # take them out again
 ```
 
 Products that still have no photo (DummyJSON has no knitwear, scarves and so on) get an openly licensed one from [Openverse](https://openverse.org). Credits and licences are saved in `storage/app/public/products/demo/CREDITS.json`.
