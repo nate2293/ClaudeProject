@@ -85,6 +85,44 @@ The project focuses on full-stack Laravel development, React and TypeScript, pay
 
 ---
 
+## 📸 Screenshots
+
+### Home page
+
+![Home page with the animated Loom & Lane hero](docs/screenshots/home.jpg)
+
+### Catalogue with filters and grid density
+
+![Women's department with type filters, grid density toggle and product cards](docs/screenshots/catalogue.jpg)
+
+### Product page with Find my size
+
+![Product page with photo gallery, sizes, Find my size and Add to cart](docs/screenshots/product.jpg)
+
+### Mini cart after adding a piece
+
+![Mini cart open after adding to cart, with free-delivery progress](docs/screenshots/mini-cart.jpg)
+
+### AI stylist
+
+![AI stylist chat open over the catalogue](docs/screenshots/stylist.jpg)
+
+### On a phone
+
+<p align="center">
+  <img src="docs/screenshots/phone-home.jpg" alt="Home page on a phone with the floating bottom nav" width="280">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/phone-product.jpg" alt="Product page on a phone" width="280">
+</p>
+
+### 404 page
+
+![The shop's own 404 page](docs/screenshots/not-found.jpg)
+
+<sub>Products and photos are sample data from DummyJSON and Openverse, used for testing only.</sub>
+
+---
+
 ## 🤖 AI Stylist
 
 The shop includes a stylist built on the Anthropic PHP SDK, using **Claude Opus 5.5** with tool use.
