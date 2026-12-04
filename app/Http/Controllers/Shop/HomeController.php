@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
+use App\Ratings\Ratings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -55,6 +56,8 @@ class HomeController extends Controller
             // Which of those the shopper has already asked to hear about, so their bells start switched on.
             'launchAlerts' => LaunchAlertController::waitingFor($request),
             'newByDepartment' => $this->newByDepartment(),
+            // Real customers' 4–5 star reviews with words; the section hides until there are enough.
+            'testimonials' => app(Ratings::class)->testimonials(),
             'collection' => $this->collection(Product::active()->latest('id')->get(['id', 'slug', 'name', 'materials', 'colours', 'swatch'])),
         ]);
     }

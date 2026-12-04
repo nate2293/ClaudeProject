@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductRating;
 use App\Models\User;
+use App\Support\Media;
 
 /**
  * Ratings come only from customers who have received the piece: it must be in
@@ -90,6 +91,35 @@ class Ratings
                 'review' => $r->review,
                 'author' => self::shortName($r->user?->name),
                 'date' => $r->updated_at->toDateString(),
+            ])
+            ->all();
+    }
+
+    /**
+     * Real customers' best recent words for the home page: 4 and 5 star
+     * reviews of pieces still on sale, by first name and initial only.
+     *
+     * @return list<array{id: int, rating: int, review: string, author: string, product: string, href: string, image: ?string, swatch: string}>
+     */
+    public function testimonials(int $limit = 12): array
+    {
+        return ProductRating::whereNotNull('review')
+            ->where('rating', '>=', 4)
+            ->whereHas('product', fn ($q) => $q->active())
+            ->with('user:id,name', 'product:id,slug,name,image,swatch,colours')
+            ->latest('updated_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (ProductRating $r) => [
+                'id' => $r->id,
+                'rating' => $r->rating,
+                'review' => $r->review,
+                'author' => self::shortName($r->user?->name),
+                'product' => $r->product->name,
+                'href' => route('products.show', $r->product),
+                'image' => Media::url($r->product->image),
+                'swatch' => $r->product->colours[0]['hex'] ?? $r->product->swatch,
             ])
             ->all();
     }

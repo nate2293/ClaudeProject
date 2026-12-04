@@ -1,9 +1,8 @@
+import { CountUpStats } from '@/components/ui/count-up-stats';
 import { type CarouselItem, HoverGreyscaleCarousel } from '@/components/ui/hover-greyscale-carousel';
-import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Briefcase, Droplets, Feather, Gem, Layers, Leaf, Recycle, Scissors, Shirt, Snowflake, Sprout, Wind } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Container } from '../container';
 
 export interface CollectionFigures {
     pieces: number;
@@ -54,20 +53,23 @@ export function CollectionFiguresSection({ collection }: { collection: Collectio
         colour: piece.swatch ?? 'var(--muted-foreground)',
         href: piece.href,
     }));
-    const facts = [`Free UK delivery over ${formatPrice(collection.freeDeliveryOver)}`, `Free returns within ${collection.returnDays} days`];
 
     return (
         <section aria-label="The collection" className="pb-12 sm:pb-16">
-            <Container>
-                <ul className="text-muted-foreground mb-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-                    {facts.map((fact) => (
-                        <li key={fact} className="flex items-center gap-2">
-                            <span aria-hidden className="bg-primary size-1.5 rounded-full" />
-                            {fact}
-                        </li>
-                    ))}
-                </ul>
-            </Container>
+            <CountUpStats
+                className="pb-12 sm:pb-16"
+                heading={
+                    <>
+                        Clothes in natural cloth, <span className="text-primary">made to last</span>
+                    </>
+                }
+                stats={[
+                    { num: collection.pieces, subheading: 'pieces in the collection' },
+                    { num: collection.cloths.length, subheading: 'natural cloths, from merino to waxed cotton' },
+                    { num: collection.freeDeliveryOver / 100, prefix: '£', subheading: 'and over, free UK delivery' },
+                    { num: collection.returnDays, subheading: 'days of free returns' },
+                ]}
+            />
 
             <div className="overflow-hidden px-4">
                 <Spacer />

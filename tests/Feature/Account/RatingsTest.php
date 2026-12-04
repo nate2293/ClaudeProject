@@ -142,4 +142,22 @@ class RatingsTest extends TestCase
             ->where('products.data.0.rating', ['average' => 4, 'count' => 1])
             ->where('products.data', fn ($products) => collect($products)->firstWhere('id', $unrated->id)['rating'] === null));
     }
+
+    public function test_the_home_page_shows_only_real_good_reviews_with_words_as_testimonials()
+    {
+        $order = $this->orderFor($this->user);
+        $product = $order->items->first()->product;
+        $this->user->update(['name' => 'Priya Shah']);
+        ProductRating::create(['user_id' => $this->user->id, 'product_id' => $product->id, 'rating' => 5, 'review' => 'Wonderful cloth.']);
+        ProductRating::create(['user_id' => User::factory()->create()->id, 'product_id' => $product->id, 'rating' => 3, 'review' => 'It was fine.']);
+        ProductRating::create(['user_id' => User::factory()->create()->id, 'product_id' => $product->id, 'rating' => 5]);
+        $retired = Product::factory()->for($product->category)->create(['is_active' => false]);
+        ProductRating::create(['user_id' => User::factory()->create()->id, 'product_id' => $retired->id, 'rating' => 5, 'review' => 'Gone now.']);
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
+            ->has('testimonials', 1)
+            ->where('testimonials.0.review', 'Wonderful cloth.')
+            ->where('testimonials.0.author', 'Priya S.')
+            ->where('testimonials.0.product', $product->name));
+    }
 }

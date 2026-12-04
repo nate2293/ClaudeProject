@@ -3,6 +3,7 @@ import { type CollectionFigures, CollectionFiguresSection } from '@/components/s
 import { ComingSoonSection } from '@/components/shop/sections/coming-soon';
 import { Hero } from '@/components/shop/sections/hero';
 import { NewInGallery, ProductScrollSection } from '@/components/shop/sections/new-in-gallery';
+import { type Testimonial, StaggerTestimonials } from '@/components/ui/stagger-testimonials';
 import ShopLayout from '@/layouts/shop-layout';
 import type { Product } from '@/types/shop';
 import { Fragment } from 'react';
@@ -16,6 +17,8 @@ interface HomeProps {
     /** The newest pieces per department (men's, women's, kids'), only those with enough to show. */
     newByDepartment: { slug: string; title: string; name: string; href: string; products: Product[] }[];
     collection: CollectionFigures;
+    /** Real customers' 4–5 star reviews with words. */
+    testimonials: Testimonial[];
 }
 
 const Divider = () => (
@@ -24,7 +27,7 @@ const Divider = () => (
     </Container>
 );
 
-export default function Home({ featuredProducts, newIn, comingSoon, launchAlerts, newByDepartment, collection }: HomeProps) {
+export default function Home({ featuredProducts, newIn, comingSoon, launchAlerts, newByDepartment, collection, testimonials }: HomeProps) {
     return (
         <ShopLayout title="Clothes in natural cloth">
             <div className="pb-12 sm:pb-16">
@@ -49,6 +52,22 @@ export default function Home({ featuredProducts, newIn, comingSoon, launchAlerts
                         />
                     </Fragment>
                 ))}
+
+                {/* Shown once there are enough real reviews to fan out; never made up. */}
+                {testimonials.length >= 3 && (
+                    <>
+                        <Divider />
+                        <section aria-labelledby="testimonials-heading" className="pt-12 sm:pt-16">
+                            <Container className="text-center">
+                                <h2 id="testimonials-heading" className="font-display text-3xl leading-tight sm:text-4xl">
+                                    What customers say
+                                </h2>
+                                <p className="text-muted-foreground mt-2">Reviews from people who bought and wore our pieces.</p>
+                            </Container>
+                            <StaggerTestimonials testimonials={testimonials} />
+                        </section>
+                    </>
+                )}
             </div>
         </ShopLayout>
     );
