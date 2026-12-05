@@ -4,6 +4,10 @@
 
 **UK Clothing Shop with an AI Stylist**
 
+[![Live demo](https://img.shields.io/badge/Live_Demo-Visit_the_shop-174D38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://claudeproject-zln924gf.on-forge.com/)
+
+**🌐 [claudeproject-zln924gf.on-forge.com](https://claudeproject-zln924gf.on-forge.com/)**
+
 ### Backend
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white)
@@ -36,6 +40,8 @@
 ## 💡 Overview
 
 Loom & Lane is a full-stack online clothing shop built with Laravel, React, TypeScript and Inertia.js, selling clothes in natural cloth that are made to last.
+
+> 🌐 **Try it live:** [claudeproject-zln924gf.on-forge.com](https://claudeproject-zln924gf.on-forge.com/). It's a demo shop with sample products. Checkout runs in Stripe test mode, so pay with the test card `4242 4242 4242 4242` (any future date, any CVC). No real money is taken and nothing is shipped.
 
 Shoppers browse Women, Men, Kids and Accessories, filter by type, colour, size and price, save pieces, and pay through Stripe Checkout. Stock is held while they pay, orders reconcile with Stripe even when webhooks fail, and each order can be followed from placed to delivered in the shopper's account.
 
