@@ -10,6 +10,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { AccountMenu } from './account-menu';
 import { HeaderSearch } from './header-search';
 import { MiniCart } from './mini-cart';
+import { ThemeToggle } from './theme-toggle';
 
 /** Saved items, with the animated heart (it beats on hover or focus) and how many are saved. */
 function SavedLink({ count }: { count: number }) {
@@ -49,7 +50,7 @@ function CartLink({ count }: { count: number }) {
 
 /**
  * The storefront header: menu on the left, wordmark in the centre, then search,
- * account and cart. Below lg the right-hand side moves to the bottom menu
+ * the light/dark switch, saved items, account and cart. Below lg the right-hand side moves to the bottom menu
  * (ShopBottomMenu), so phones show just the menu button and wordmark.
  */
 export function SiteHeader() {
@@ -83,6 +84,7 @@ export function SiteHeader() {
             actions={
                 <div className="hidden items-center gap-0.5 lg:flex">
                     <HeaderSearch initial={query} />
+                    <ThemeToggle className="mx-1.5" />
                     <SavedLink count={saved.length} />
                     <AccountMenu />
                     <MiniCart>

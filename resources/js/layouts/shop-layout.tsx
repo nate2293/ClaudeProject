@@ -6,6 +6,7 @@ import { ShopBottomMenu } from '@/components/shop/shop-bottom-menu';
 import { SiteFooter } from '@/components/shop/site-footer';
 import { SiteHeader } from '@/components/shop/site-header';
 import { StylistWidget } from '@/components/shop/stylist-widget';
+import { ThemeToggle } from '@/components/shop/theme-toggle';
 import { Head } from '@inertiajs/react';
 import { type ReactNode } from 'react';
 
@@ -50,6 +51,11 @@ export default function ShopLayout({ title, children, footer = true }: ShopLayou
             <CheckoutOverlay />
             <SavedNotification />
             <StylistWidget />
+            {/* Phones and tablets: the light/dark switch floats just above the stylist button. */}
+            <ThemeToggle
+                floating
+                className="fixed right-[1.375rem] bottom-[calc(env(safe-area-inset-bottom)+9.5rem)] z-40 lg:hidden [:root[data-sticky-cart]_&]:hidden"
+            />
         </>
     );
 }
