@@ -77,6 +77,8 @@ The project focuses on full-stack Laravel development, React and TypeScript, pay
 
 🤖 **AI stylist:** A floating chat that builds in-stock outfits and answers shop questions, with streamed replies. [More below](#-ai-stylist).
 
+🌗 **Light & dark mode:** Two matching palettes, a sun and moon toggle in the header (and above the stylist button on phones) with a striped wipe between themes, remembered per visitor. [See the palettes](#-colour--brand-consistency).
+
 ✨ **Interface motion:** Page curtains, a revealed footer, sideways-scrolling rows, count-up stats, an announcement ribbon, loaders and shimmering placeholders, built with Motion, React Bits and other component libraries. Everything respects reduced-motion settings.
 
 🔐 **Accounts:** Email or Google sign-in, saved addresses (pre-filled at checkout), self-service returns, contact preferences and account deletion.
@@ -87,39 +89,101 @@ The project focuses on full-stack Laravel development, React and TypeScript, pay
 
 ## 📸 Screenshots
 
+Every page comes in light and dark mode. Switch with the sun and moon button in the header (or above the stylist button on phones).
+
 ### Home page
 
-![Home page with the animated Loom & Lane hero](docs/screenshots/home.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![Home page with the animated Loom & Lane hero, light mode](docs/screenshots/home-light.jpg) | ![Home page with the animated Loom & Lane hero, dark mode](docs/screenshots/home-dark.jpg) |
 
 ### Catalogue with filters and grid density
 
-![Women's department with type filters, grid density toggle and product cards](docs/screenshots/catalogue.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![Women's department with type filters, grid density toggle and product cards, light mode](docs/screenshots/catalogue-light.jpg) | ![Women's department with type filters, grid density toggle and product cards, dark mode](docs/screenshots/catalogue-dark.jpg) |
 
 ### Product page with Find my size
 
-![Product page with photo gallery, sizes, Find my size and Add to cart](docs/screenshots/product.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![Product page with photo gallery, sizes, Find my size and Add to cart, light mode](docs/screenshots/product-light.jpg) | ![Product page with photo gallery, sizes, Find my size and Add to cart, dark mode](docs/screenshots/product-dark.jpg) |
 
 ### Mini cart after adding a piece
 
-![Mini cart open after adding to cart, with free-delivery progress](docs/screenshots/mini-cart.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![Mini cart open after adding to cart, with free-delivery progress, light mode](docs/screenshots/mini-cart-light.jpg) | ![Mini cart open after adding to cart, with free-delivery progress, dark mode](docs/screenshots/mini-cart-dark.jpg) |
 
 ### AI stylist
 
-![AI stylist chat open over the catalogue](docs/screenshots/stylist.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![AI stylist chat open over the catalogue, light mode](docs/screenshots/stylist-light.jpg) | ![AI stylist chat open over the catalogue, dark mode](docs/screenshots/stylist-dark.jpg) |
 
 ### On a phone
 
-<p align="center">
-  <img src="docs/screenshots/phone-home.jpg" alt="Home page on a phone with the floating bottom nav" width="280">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/phone-product.jpg" alt="Product page on a phone" width="280">
-</p>
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| <img src="docs/screenshots/phone-home-light.jpg" alt="Home page on a phone, light mode" width="240"> <img src="docs/screenshots/phone-product-light.jpg" alt="Product page on a phone, light mode" width="240"> | <img src="docs/screenshots/phone-home-dark.jpg" alt="Home page on a phone, dark mode" width="240"> <img src="docs/screenshots/phone-product-dark.jpg" alt="Product page on a phone, dark mode" width="240"> |
 
 ### 404 page
 
-![The shop's own 404 page](docs/screenshots/not-found.jpg)
+| ☀️ Light | 🌙 Dark |
+| --- | --- |
+| ![The shop's own 404 page, light mode](docs/screenshots/not-found-light.jpg) | ![The shop's own 404 page, dark mode](docs/screenshots/not-found-dark.jpg) |
 
 <sub>Products and photos are sample data from DummyJSON and Openverse, used for testing only.</sub>
+
+---
+
+## 🎨 Colour & Brand Consistency
+
+Loom & Lane uses two deliberate colour palettes, one for each mode, so the shop feels like the same brand whichever way a shopper browses.
+
+### ☀️ Light mode: natural cloth
+
+| Swatch | Colour | Role |
+| --- | --- | --- |
+| ![#F2F2F2](https://img.shields.io/badge/-F2F2F2-F2F2F2?style=flat-square) | `#F2F2F2` soft grey | Page background, like undyed cloth |
+| ![#1A1A1A](https://img.shields.io/badge/-1A1A1A-1A1A1A?style=flat-square) | `#1A1A1A` near black | Main text |
+| ![#174D38](https://img.shields.io/badge/-174D38-174D38?style=flat-square) | `#174D38` forest green | Brand colour: buttons, links, the announcement bar, the menu, focus rings |
+| ![#4D1717](https://img.shields.io/badge/-4D1717-4D1717?style=flat-square) | `#4D1717` deep brown | Second brand colour: sale prices, saved hearts, ratings |
+| ![#5B5F5E](https://img.shields.io/badge/-5B5F5E-5B5F5E?style=flat-square) | `#5B5F5E` slate | Secondary text |
+
+The green and brown come from the natural cloth the shop sells (wool, linen, waxed cotton), so the colours tell the same story as the products.
+
+### 🌙 Dark mode: monochrome minimalism
+
+| Swatch | Colour | Role |
+| --- | --- | --- |
+| ![#121212](https://img.shields.io/badge/-121212-121212?style=flat-square) | `#121212` charcoal black | Page background |
+| ![#E0E0E0](https://img.shields.io/badge/-E0E0E0-E0E0E0?style=flat-square) | `#E0E0E0` light grey | Main text and main buttons |
+| ![#B0B0B0](https://img.shields.io/badge/-B0B0B0-B0B0B0?style=flat-square) | `#B0B0B0` medium grey | Secondary text, sale prices, saved hearts |
+| ![#444444](https://img.shields.io/badge/-444444-444444?style=flat-square) | `#444444` dark grey | Borders and dividers |
+| ![#888888](https://img.shields.io/badge/-888888-888888?style=flat-square) | `#888888` soft grey | Focus rings and form outlines |
+
+Dark mode drops colour almost entirely. With no green or brown competing for attention, the product photos become the only colour on the page, which suits a clothing shop where the pieces should lead.
+
+### How the consistency is achieved
+
+- **One set of design tokens.** Every colour is defined once as a CSS variable in [`resources/css/app.css`](resources/css/app.css): the light palette under `:root`, the dark palette under `.dark`. Components never hard-code colours. They use roles such as `bg-primary`, `text-muted-foreground` and `text-brand`, so switching mode swaps the whole palette at once.
+- **Roles, not colours.** Each token describes a job ("primary action", "secondary text", "accent"), and the same job is done by the same token in both modes. Add to cart is always `primary` (green in light, light grey in dark), and sale prices and hearts are always `brand` (brown in light, grey in dark).
+- **Shared by every layer.** The same colours reach the parts that don't use the CSS directly: order emails use the forest green for headers and buttons, the theme toggle's striped wipe uses each mode's exact background, and the sign-in page's moving background is tinted to match.
+- **Type as part of the brand.** Alef is used for all text and headings, and Instrument Sans only for the Loom & Lane wordmark. Both are self-hosted, so they look the same everywhere with no third-party requests.
+- **Checked for readability.** Every text colour meets WCAG AA contrast (4.5:1 or more) against its background:
+
+| Pairing | Contrast |
+| --- | --- |
+| Light: text `#1A1A1A` on `#F2F2F2` | 15.5 : 1 |
+| Light: green `#174D38` on `#F2F2F2` | 8.7 : 1 |
+| Light: brown `#4D1717` on `#F2F2F2` | 12.9 : 1 |
+| Light: secondary text `#5B5F5E` on `#F2F2F2` | 5.8 : 1 |
+| Dark: text `#E0E0E0` on `#121212` | 14.2 : 1 |
+| Dark: secondary text `#B0B0B0` on `#121212` | 8.6 : 1 |
+| Dark: accent `#888888` on `#121212` | 5.3 : 1 |
+
+- **The shopper chooses.** The site follows the device's light or dark setting by default. The header toggle (sun and moon) or the phone menu overrides it, and the choice is remembered on the next visit.
 
 ---
 
