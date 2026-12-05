@@ -155,7 +155,7 @@ export function GradientCheckbox({ id, label, ...props }: InputHTMLAttributes<HT
 
 /** The primary button's look on the glass card (pass to <Button className=…>). */
 export const gradientButtonClass =
-    'h-12 w-full text-base font-semibold bg-[#174d38] text-[#f2f2f2] hover:bg-[#1d5f45] dark:border dark:border-white/50 dark:bg-white/10 dark:backdrop-blur-md dark:hover:bg-white dark:hover:text-[#2a2a2a] dark:hover:shadow-[0_0_18px_rgb(255_255_255/0.5)]';
+    'h-12 w-full text-base font-semibold bg-[#174d38] text-[#f2f2f2] hover:bg-[#1d5f45] dark:border dark:border-white/50 dark:bg-white/10 dark:backdrop-blur-md dark:hover:bg-white dark:hover:text-[#121212] dark:hover:shadow-[0_0_18px_rgb(255_255_255/0.5)]';
 
 /* ------------------------------------------------------------------------------------------------
  * The page shell: backdrop, a way back to the shop, and the frosted card.

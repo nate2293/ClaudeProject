@@ -119,7 +119,7 @@ export function ThemeToggle({ className, floating = false }: { className?: strin
                             <WipeBand
                                 key={index}
                                 delay={i * 10}
-                                colour={wipe.to === 'dark' ? '#2a2a2a' : '#f2f2f2'}
+                                colour={wipe.to === 'dark' ? '#121212' : '#f2f2f2'}
                                 covering={wipe.phase === 'cover'}
                             />
                         ))}

@@ -37,7 +37,7 @@ export interface AnimatedEcommerceProductProps {
 }
 
 const LIGHT_SURFACE = '#f2f2f2';
-const DARK_SURFACE = '#2a2a2a';
+const DARK_SURFACE = '#121212';
 
 const defaults: AnimatedEcommerceProductProps = {
     title: 'Merino Crew Neck Jumper',
