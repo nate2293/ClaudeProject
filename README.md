@@ -199,7 +199,7 @@ The shop includes a stylist built on the Anthropic PHP SDK, using **Claude Opus 
 
 Shopper messages are sent from the React chat to Laravel, which runs the conversation with Claude and streams the reply back. Claude can call three tools, all run by Laravel on the shop's own data:
 
-- **search_products:** Searches the live catalogue (name, type, department, colours, sizes, price and stock). Only products it returns can be suggested.
+- **search_products:** Searches the live catalogue (name, type, department, colours, sizes, price and stock). Every product it shows is checked against the live catalogue first.
 - **show_outfit:** Puts an outfit on the shopper's screen as real product cards, with sizes to add to the cart. The stylist never adds anything itself.
 - **look_up_shop_info:** Returns the shop's own answers on delivery, returns, sizing, care, payment, accounts, alerts and contact, so it quotes the shop exactly instead of guessing.
 
@@ -230,6 +230,66 @@ $reply = app(OutfitStylist::class)->reply([
 
 $reply->outfits;  // [['title' => …, 'note' => …, 'items' => [['product_id' => 12, 'colour' => 'Navy', 'reason' => …]]]]
 ```
+
+---
+
+## 🧠 RAG & NLP: How the Stylist Understands and Stays Accurate
+
+The AI stylist combines **natural language processing** (understanding what a shopper means) with **retrieval-augmented generation**, or RAG (fetching the shop's real data before answering). The goal is a stylist that talks naturally but never invents products, prices or policies.
+
+### 🗣️ Natural language processing
+
+Claude handles the language work. Laravel doesn't parse text itself:
+
+- **Understanding intent.** A message like *"something warm for a winter wedding in Edinburgh, under £250"* is broken down into what matters: the occasion (formal), the weather (cold, so layers and outerwear), the budget (£250 in total) and sometimes a department.
+- **Turning words into structured queries.** Claude converts that intent into precise tool inputs (`keyword: "wool"`, `type: "Outerwear"`, `max_price: 250`, `in_stock_only: true`) and runs several searches for a full look. This is a form of slot filling: free text becomes the fields of a search form.
+- **Multi-turn conversation.** The chat history is sent with each message, so follow-ups like *"cheaper"*, *"in navy instead"* or *"what about shoes?"* are understood in context.
+- **Reasoning over the results.** Claude adds up prices so a whole outfit stays within budget, picks pieces that work together, and works out a size from measurements (*"I'm 96cm chest, what size?"*).
+- **Understanding images.** Shoppers can upload a photo. The browser shrinks it before sending, Claude's vision describes the garment (type, colour, style), and the stylist searches the catalogue for the closest pieces.
+- **Natural replies.** Short, friendly answers in British English, streamed word by word as they're written.
+
+### 🔎 Retrieval-augmented generation (RAG)
+
+Rather than relying on what Claude learned in training, the stylist **retrieves the shop's own data at the moment it answers**, then generates a reply grounded in it. It uses *agentic RAG*: Claude decides when to retrieve and what to ask for, through tools that Laravel runs.
+
+| Knowledge source | Retrieved with | What comes back |
+| --- | --- | --- |
+| **Live product catalogue** (database) | `search_products` | Up to 20 matching products with id, department, type, price, sale price, colours, sizes, materials and live stock per colour |
+| **Shop knowledge base** ([`app/Stylist/ShopHelp.php`](app/Stylist/ShopHelp.php)) | `look_up_shop_info` | The shop's own answers on delivery, returns, sizing, care, payment, accounts, saved items and contact |
+| **Catalogue outline** | Added to the system prompt | The current departments and product types, so Claude knows what exists before searching |
+
+```text
+Shopper: "Can I return a sale item, and what size am I with a 96cm chest?"
+        ↓
+Claude reads the question and decides it needs two topics
+        ↓
+look_up_shop_info("returns")  →  "unworn with tags, within 30 days, free…"
+look_up_shop_info("sizing")   →  size charts from size-charts.json
+        ↓
+Answer grounded in what came back: "Yes, within 30 days… a 96cm chest is a size M."
+```
+
+**How retrieval works under the hood:**
+
+- **Product search** filters the live database by department, type, price and stock, and matches keywords across names, types and descriptions. Locally that's a database search; in production it can use **Meilisearch** through Laravel Scout, which adds typo tolerance and relevance ranking.
+- **One source of truth.** The knowledge base isn't a copy of the website. It's built from the same settings the site uses (delivery rates, the free-delivery threshold, the returns window, promotion codes, the contact email) and from the same `size-charts.json` file as the size guide. Change a delivery price in `config/shop.php` and the website, emails and stylist all update together.
+
+### 🛡️ Grounding and guardrails
+
+- **Real products only.** Outfits are shown through `show_outfit`, and every product id is checked against the live catalogue before it reaches the screen. Unknown ids are dropped and Claude is told, so it can't show a product that doesn't exist. A sold-out colour is swapped for one that can be bought.
+- **Quote, don't guess.** The system prompt tells Claude to look up policies before answering, quote figures exactly, and point to Contact us when the answer isn't there.
+- **Strict tool schemas.** Tool inputs are validated against strict JSON schemas, the conversation is capped at 8 tool rounds per reply, and outfits are limited in size.
+- **Stays on topic.** The stylist only helps with clothes, outfits and the shop, and can't place orders or change the cart.
+
+### 🤔 Why tool-based RAG instead of embeddings
+
+Many RAG systems turn documents into vector embeddings and search them by meaning. This shop doesn't need that yet:
+
+- **The data is structured.** Products have exact fields (price, size, stock), and filtering on them is more accurate than similarity search.
+- **Stock changes constantly.** Tools query the live database every time, so answers are never out of date and there's no index to rebuild.
+- **The knowledge base is small.** Eight help topics fit in a single lookup, so chunking and vector search would add infrastructure without improving answers.
+
+Meilisearch supports hybrid semantic search, so meaning-based product search (*"something cosy"*) could be added later without changing how the stylist works.
 
 ---
 
