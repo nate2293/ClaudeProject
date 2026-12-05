@@ -1,7 +1,10 @@
 import { InfoPage } from '@/components/shop/info-page';
-import { Link } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 
 export default function Contact() {
+    const { email } = usePage<SharedData>().props.shop.business;
+
     return (
         <InfoPage
             title="Contact us"
@@ -19,9 +22,11 @@ export default function Contact() {
                     heading: 'Customer care',
                     body: (
                         <>
-                            <p>
-                                Email: <a href="mailto:hello@loomandlane.example">hello@loomandlane.example</a>
-                            </p>
+                            {email && (
+                                <p>
+                                    Email: <a href={`mailto:${email}`}>{email}</a>
+                                </p>
+                            )}
                             <p>Phone: 020 7946 0321</p>
                             <p>Monday to Friday, 9am–5pm. We aim to reply to every email within one working day.</p>
                         </>
